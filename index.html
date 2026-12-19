@@ -851,6 +851,14 @@ $('gPerso').onclick = () => { gaveta(false); $('perso').click(); }; $('gSom').on
 $('gCopiar').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('gCopiar').textContent = 'Link copiado'; } catch { $('gCopiar').textContent = 'Copie da barra de endereço'; } setTimeout(() => $('gCopiar').textContent = 'Copiar link da mesa', 2000); };
 for (const b of document.querySelectorAll('[data-a]')) b.onclick = () => aba(b.dataset.a);
 
+/* ---------- saiu versão nova: avisa para recarregar ---------- */
+let avisouNova = false;
+async function verVersao() {
+  if (avisouNova || document.hidden) return;
+  try { const r = await fetch('./', { method: 'HEAD', cache: 'no-cache' }), nova = Date.parse(r.headers.get('last-modified')), minhaV = Date.parse(document.lastModified); if (r.ok && nova > minhaV + 2000) { avisouNova = true; toque('Saiu uma versão nova do site', () => location.reload(), 'versao'); clearTimeout(fimToque); $('toque').lastChild.textContent = 'Atualizar'; } } catch {}
+}
+setTimeout(verVersao, 8000); setInterval(verVersao, 120000); document.addEventListener('visibilitychange', verVersao);
+
 /* ---------- instalar como app ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
 const jaEhApp = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true, ehApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

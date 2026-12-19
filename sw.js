@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   if (r.mode === 'navigate') {
     /* rede primeiro; sem internet (ou demorando demais), abre a última versão guardada */
-    const rede = fetch(r).then(x => guardar('./', x));
+    const rede = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(x => guardar('./', x));   // sem isso o navegador segura a versão velha por até 10 minutos
     const espera = new Promise(ok => setTimeout(ok, 5000)).then(() => caches.match('./')).then(x => x || rede);
     e.respondWith(Promise.race([rede, espera]).catch(() => caches.match('./')));
   } else if (FIXOS.test(r.url)) {
