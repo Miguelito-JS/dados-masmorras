@@ -425,7 +425,15 @@ button:active:not(:disabled){transform:scale(.96)}
  /* tela estendida: a mesa cresce até sobrar só o lugar dos personagens; os botões ficam mais para baixo */
  #app.larga{--t:max(40dvh,calc(100dvh - 56px - 40px - 264px))}.larga #tela,.larga #faixa{position:relative;top:0}
 }
-@media(min-width:1101px){.fd{display:none!important}}
+/* PC e tablet, tela estendida: só a mesa e os personagens */
+@media(min-width:601px){
+ #app.larga{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"topo" "mesa"}
+ .larga #ctl:not(.folha),.larga #log:not(.folha),.larga #abas,.larga #perso,.larga #som,.larga #copiar{display:none}
+ .larga #elenco{justify-content:center;gap:clamp(4px,1.5vw,30px);padding:8px 24px 14px}
+ .larga .per{max-width:230px}.larga .ret{width:min(100%,21dvh,210px)}
+ .larga .per strong{font-size:clamp(15px,1.2vw,21px)}.larga .per .st{font-size:clamp(14px,1vw,17px)}.larga .ret .n{font-size:clamp(22px,2vw,36px)}.larga .ret .n small{font-size:13px}
+}
+@media(min-width:1101px){.fd,.larga #ctl,.larga #log{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -818,10 +826,9 @@ const aba = a => {
 /* o botão Voltar do celular fecha a tela aberta em vez de sair do site */
 const ehFone = matchMedia('(max-width:600px)'), podeCheia = !!document.documentElement.requestFullscreen && document.fullscreenEnabled;
 const estender = v => { $('app').classList.toggle('larga', v); $('estender').setAttribute('aria-pressed', v); $('estender').setAttribute('aria-label', v ? 'Voltar ao tamanho normal' : 'Estender a tela'); if (v) $('app').scrollTop = 0; };
-/* onde o aparelho deixa (Android e PC), também some com a barra do navegador; no iPhone só a mesa cresce */
+/* no PC tira os painéis dos lados; onde o aparelho deixa, também some com a barra do navegador */
 $('estender').onclick = () => { const v = !$('app').classList.contains('larga'); estender(v); salvar('larga', v && ehFone.matches); if (podeCheia) (v ? document.documentElement.requestFullscreen() : document.fullscreenElement ? document.exitFullscreen() : Promise.resolve()).catch(() => {}); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('app').classList.contains('larga')) { estender(false); salvar('larga', false); } });
-const mostraExt = () => $('estender').hidden = !ehFone.matches && !podeCheia; ehFone.addEventListener('change', mostraExt); mostraExt();
 if (ehFone.matches && lerLocal('larga')) estender(true);
 /* ao rolar com a mesa estendida, a página sobe para mostrar os dados caindo */
 const verMesa = () => { if (ehFone.matches && $('app').classList.contains('larga')) $('app').scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -1032,7 +1039,7 @@ function ajustar1(id, k, d) {
   const g = o && gente.get(o.k); if (g) { g.f = vitaisDe(f); mandar({ a:'ajuste', para: o.k, c: k, v: f[k+'A'], em: f.em }); } pintarJogadores(); pintarElenco();
 }
 const editarDe = id => abrirEditor(fichaViva(id), n => { n.em = Date.now(); guardarCopia(n); const d = donoDe(id); if (d?.k) darFicha(id, d.k); pintarJogadores(); pintarElenco(); });
-function verFicha(id) { vendo = id; desenhoF = ''; pintarFicha(); aba('ficha'); }
+function verFicha(id) { if (!ehFone.matches && !celular.matches && $('app').classList.contains('larga')) $('estender').click(); vendo = id; desenhoF = ''; pintarFicha(); aba('ficha'); }
 function pintarFicha() {
   const c = $('fichaP'), t = $('tela').classList; t.toggle('ferido', !!minha && minha.pvA <= minha.pv/2);
   t.toggle('abalado', !!minha && minha.sanA > 0 && minha.sanA <= minha.san/2); t.toggle('louco', !!minha && minha.sanA <= 0);
