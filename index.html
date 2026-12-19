@@ -649,7 +649,7 @@ const PERICIAS = 'Acrobacia,Adestramento,Artes,Atletismo,Atualidades,Ciências,C
 const GRAUS = [[0,'Destreinado'],[5,'Treinado'],[10,'Veterano'],[15,'Expert']];
 const ficha = lerLocal('ficha') || {};           // lembra grau e atributo de cada perícia
 let per = '', grau = 0, atr = 1, bon = 0, bonLivre = 0;
-const pool = { 6: 1 };
+const pool = {};
 const sinal = n => n < 0 ? '−' + -n : '+' + n;
 $('pericia').append(new Option('Sem nome', ''), ...PERICIAS.map(p => new Option(p, p)));
 $('pericia').onchange = e => { per = e.target.value; const d = daFicha(per), f = d || ficha[per]; if (per) { grau = GRAUS.some(g => g[0] === f?.g) ? f.g : 0; atr = Number.isInteger(f?.a) && f.a >= 0 && f.a <= 10 ? f.a : 1; } pintar(); };
