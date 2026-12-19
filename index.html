@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Masmorras Paranormais: dados</title>
 <meta name="description" content="Mesa de dados 3D das Masmorras Paranormais: entre com seu nome e todo mundo vê as rolagens ao vivo.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a0a26">
+<link rel="icon" href="p/app-192.png" type="image/png">
+<link rel="apple-touch-icon" href="p/app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Masmorras">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@700&display=swap">
 <style>
@@ -162,6 +169,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 #gaveta .x{justify-self:end;text-align:center;min-height:44px;font-size:16px;border:0;background:none}
 #gaveta .novo::after{top:22px;right:18px}
 #gaveta h2{margin:12px 0 2px;font-size:16px}
+.comoInst{margin:0;background:#1b1038;border:1px solid var(--roxo);border-radius:10px;padding:10px 14px;color:var(--texto)!important}
 #naMesa{display:grid;gap:6px;margin:0}
 #naMesa span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--n);margin-right:8px;vertical-align:-1px}
 @media(max-width:600px){
@@ -422,7 +430,7 @@ details.cx[open]>summary{margin-bottom:10px}
 </div>
 <div id="editor" hidden role="dialog" aria-modal="true" aria-label="Editar perfil"><form id="edForm"></form></div>
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
-<div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><h2>Na mesa</h2><p id="naMesa"></p></div></div>
+<div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><button type="button" class="leve inst" hidden>Instalar como app</button><p class="comoInst" hidden></p><h2>Na mesa</h2><p id="naMesa"></p></div></div>
 <div id="entrar"><form id="login" autocomplete="off">
  <img class="logo" alt="Masmorras Paranormais">
  <div class="modo" id="modo2"><button type="button" id="mdJog">Jogador</button><button type="button" id="mdMes">Mestre</button></div>
@@ -440,6 +448,8 @@ details.cx[open]>summary{margin-bottom:10px}
  </div>
  </div>
  <button class="forte" id="ok">Entrar na mesa</button>
+ <button type="button" class="inst" hidden>Instalar como app</button>
+ <p class="comoInst" hidden></p>
 </form></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -756,6 +766,18 @@ $('gaveta').onclick = e => { if (e.target === $('gaveta')) gaveta(false); };
 $('gPerso').onclick = () => { gaveta(false); $('perso').click(); }; $('gSom').onclick = () => { $('som').click(); gaveta(false); };
 $('gCopiar').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('gCopiar').textContent = 'Link copiado'; } catch { $('gCopiar').textContent = 'Copie da barra de endereço'; } setTimeout(() => $('gCopiar').textContent = 'Copiar link da mesa', 2000); };
 for (const b of document.querySelectorAll('[data-a]')) b.onclick = () => aba(b.dataset.a);
+
+/* ---------- instalar como app ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
+const jaEhApp = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true, ehApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let convite = null; const botoesInst = document.querySelectorAll('.inst'), mostrarInst = v => botoesInst.forEach(b => b.hidden = !v);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; mostrarInst(!jaEhApp); });
+addEventListener('appinstalled', () => { convite = null; mostrarInst(false); });
+if (ehApple && !jaEhApp) mostrarInst(true);
+botoesInst.forEach(b => b.onclick = async () => {
+  if (convite) { const c = convite; convite = null; mostrarInst(false); c.prompt(); return; }
+  const p = b.nextElementSibling; p.hidden = !p.hidden; p.textContent = 'No iPhone: abra no Safari, toque em Compartilhar (o quadrado com a seta para cima) e depois em Adicionar à Tela de Início.';
+});
 aba('teste');
 
 const pintarSom = () => { $('som').textContent = som ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', som); };

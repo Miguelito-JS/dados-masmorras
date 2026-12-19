@@ -1,0 +1,27 @@
+/* Faz o site abrir como app e mais rápido.
+   A página sempre busca a versão nova primeiro; bibliotecas, fontes e retratos ficam guardados no aparelho. */
+const CAIXA = 'masmorras-1';
+const FIXOS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.gstatic\.com|fonts\.googleapis\.com)\//;
+
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CAIXA).then(c => c.add('./')).catch(() => {})); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== CAIXA).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+
+const guardar = async (chave, r) => { if (r.ok || r.type === 'opaque') (await caches.open(CAIXA)).put(chave, r.clone()); return r; };
+
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET') return;
+  if (r.mode === 'navigate') {
+    /* rede primeiro; sem internet (ou demorando demais), abre a última versão guardada */
+    const rede = fetch(r).then(x => guardar('./', x));
+    const espera = new Promise(ok => setTimeout(ok, 5000)).then(() => caches.match('./')).then(x => x || rede);
+    e.respondWith(Promise.race([rede, espera]).catch(() => caches.match('./')));
+  } else if (FIXOS.test(r.url)) {
+    e.respondWith(caches.match(r).then(x => x || fetch(r).then(y => guardar(r, y))));
+  } else if (u.origin === location.origin && u.pathname.includes('/p/')) {
+    /* mostra o guardado na hora e atualiza por trás, para um desenho novo chegar na próxima vez */
+    const novo = fetch(r).then(y => guardar(r, y));
+    e.waitUntil(novo.catch(() => {}));
+    e.respondWith(caches.match(r).then(x => x || novo));
+  }
+});
