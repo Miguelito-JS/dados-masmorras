@@ -715,7 +715,7 @@ async function enviar(m, qos = 0) {
   const s = b64(iv) + '.' + b64(c);
   clientes.forEach(k => { if (k.connected || m.k === 'rolou') k.publish(topico, s, { qos }); });
 }
-const expulsos = new Set();      // quem o mestre desconectou; se a pessoa entrar de novo, volta com outro número
+const chegaram = new Set(), expulsos = new Set();      // quem o mestre desconectou; se a pessoa entrar de novo, volta com outro número
 async function chegou(buf) {
   let m;
   try {
@@ -730,7 +730,7 @@ async function chegou(buf) {
     if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { const c = guardaPedaco(m.id); if (!c.h || c.de === m.de) { c.p[m.i] = m.d; await montarPista(m.id); } } return; }
     if (m.k === 'falta') { if (Array.isArray(m.f) && (!m.para || m.para === eu.id) && meusPedacos.has(m.id)) await reenviar(m.id, m.f.filter(i => Number.isInteger(i)).slice(0,60)); return; }
     if (m.k === 'copia') { const g = gente.get(m.de); if (mestre && g?.pk) { const f = validarFicha(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (f && g.f?.id === f.id) conferir(f, m.de); } return; }
-    if (m.k === 'recebi') { const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
+    if (m.k === 'recebi') { chegaram.add(m.id); const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
     const novo = !gente.has(m.de);
@@ -1365,7 +1365,7 @@ $('msgF').onsubmit = async e => {
   const nome = respondo?.nome, para = mestre ? [...gente].find(([,g]) => g.nome === nome)?.[0] : mestreId; if (!gente.has(para)) { $('msgS').textContent = (nome || 'O mestre') + ' não está na mesa agora.'; return; }
   const id = uid(); recados.unshift({ id, msg: true, minha: true, quem: nome || 'mestre', txt, so: true, visto: true, quando: Date.now() }); $('msgT').value = ''; respondo = null; if (mestre) guardarAvisos(); pintarRecados();
   await mandarPista(mestre ? { id, tit: 'Mensagem do mestre', txt } : { id, tipo: 'msg', txt }, [para]);
-  for (let i = 0; i < 3; i++) { await new Promise(k => setTimeout(k, 4000)); if (recados.find(x => x.id === id)?.chegou || !gente.has(para)) break; await mandarPista(mestre ? { id, tit: 'Mensagem do mestre', txt } : { id, tipo: 'msg', txt }, [para]); }
+  for (let i = 0; i < 3; i++) { await new Promise(k => setTimeout(k, 4000)); if (chegaram.has(id) || !gente.has(para)) break; await mandarPista(mestre ? { id, tit: 'Mensagem do mestre', txt } : { id, tipo: 'msg', txt }, [para]); }
 };
 function linhaMsg(r) {
   const li = el('li', null, 'msg' + (r.minha ? ' eu' : '')), h = new Date(r.quando).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
