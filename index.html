@@ -376,6 +376,9 @@ details.cx[open]>summary{margin-bottom:10px}
 .jc .lv div{position:relative;height:38px;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--linha);text-align:center;line-height:36px;font-weight:700}
 .jc .lv i{position:absolute;inset:0;transform-origin:left;background:var(--b)}
 .jc .lv span{position:relative;text-shadow:0 1px 3px #000}
+#msgF label{font:700 17px/1.2 var(--titulo)}#msgF .forte{flex:1}#msgS:empty{display:none}
+.linhas li.msg{border-color:#6a3fb5;background:linear-gradient(90deg,#1b1038,#110a18)}.linhas li.msg.eu{background:none;border-color:var(--linha)}
+.linhas .fala{margin:0;white-space:pre-wrap}
 .mesaJ{border:1px solid var(--linha);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
 .mesaJ strong{font:700 16px/1.2 var(--titulo)}
 .mesaJ>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -500,7 +503,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <div class="guias so-pc"><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Mestre</button></div>
   <div id="pLog"><div class="cab"><h2>Histórico</h2><div class="lado"><select id="filtro" aria-label="Mostrar rolagens de"></select><button id="limpar" type="button">Limpar</button></div></div>
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
-  <div id="pRec" class="rola"><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><ul class="linhas" id="recados"></ul></div>
+  <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><ul class="linhas" id="recados"></ul></div>
   <div id="pMestre" class="rola">
    <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
@@ -686,7 +689,7 @@ async function chegou(buf) {
     if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { const c = guardaPedaco(m.id); if (!c.h || c.de === m.de) { c.p[m.i] = m.d; await montarPista(m.id); } } return; }
     if (m.k === 'falta') { if (Array.isArray(m.f) && (!m.para || m.para === eu.id) && meusPedacos.has(m.id)) await reenviar(m.id, m.f.filter(i => Number.isInteger(i)).slice(0,60)); return; }
     if (m.k === 'copia') { const g = gente.get(m.de); if (mestre && g?.pk) { const f = validarFicha(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (f && g.f?.id === f.id) conferir(f, m.de); } return; }
-    if (m.k === 'recebi') { const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
+    if (m.k === 'recebi') { const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
     const novo = !gente.has(m.de);
@@ -714,7 +717,7 @@ function mostrarGente() {
   for (const [id,p] of gente) if (Date.now() - p.visto > 95000) gente.delete(id);
   const chips = () => [{ nome: eu.nome + (mestre ? ' (você, mestre)' : ' (você)'), pele: eu.pele }, ...[...gente].map(([id,p]) => id === mestreId ? { ...p, nome: p.nome + ' (mestre)' } : p)].map(p => { const s = el('span', p.nome); s.style.setProperty('--c', p.pele.c); s.style.setProperty('--n', p.pele.n); return s; });
   $('gente').replaceChildren(...chips()); $('naMesa').replaceChildren(...chips());
-  pintarElenco();
+  pintarElenco(); pintarMsg();
   if (mestre) { pintarPara(); pintarJogadores(); if (ini?.fase === 'rolando' && !document.activeElement?.id.startsWith('npc')) pintarMestreIni(); }
 }
 function estado() {
@@ -849,6 +852,7 @@ const aba = a => {
   $('topoF').hidden = !folha; $('topoF').firstChild.textContent = NOMES[folha] || ''; gaveta(false); if (folha) (naEsq ? $('ctl') : $(PAINEL[folha])).scrollTop = 0;
   for (const b of $('abas').children) b.setAttribute('aria-pressed', b.dataset.a === abaBase);
   for (const b of document.querySelectorAll('.guias [data-a]')) b.setAttribute('aria-pressed', ESQ.includes(b.dataset.a) ? (b.dataset.a === 'ficha') === (abaE === 'ficha') : b.dataset.a === abaD);
+  if (a === 'rec') pintarRecados();
 };
 /* o botão Voltar do celular fecha a tela aberta em vez de sair do site */
 const ehFone = matchMedia('(max-width:600px)'), podeCheia = !!document.documentElement.requestFullscreen && document.fullscreenEnabled;
@@ -1208,6 +1212,7 @@ async function chegaPista(h, de, oficial) {
 }
 /* a notificação toca assim que o aviso chega, sem esperar a imagem inteira */
 function pingar(id, c) {
+  if (c.meta.tipo === 'msg') { if (mestre) toque((gente.get(c.de)?.nome || 'Alguém') + ' mandou uma mensagem', () => aba('rec'), id); return; }
   const nome = String(c.meta.tit || '').slice(0,60), quem = c.oficial ? '' : gente.get(c.de)?.nome;
   toque((quem ? quem + ' mostrou' : c.h.n ? 'Nova pista' : 'Novo recado') + (nome ? ': ' + nome : ''), () => recados.some(x => x.id === id) ? verPista(id) : aba('rec'), id); navigator.vibrate?.([90,60,140]);
 }
@@ -1217,6 +1222,10 @@ async function montarPista(id) {
   if (c.h.n) { const l = []; for (const s of c.p.slice(0,c.h.n)) l.push(await decifrar(c.k, s)); bytes = new Uint8Array(await new Blob(l).arrayBuffer()); if (b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) !== m.sha) return; }
   enviar({ k:'recebi', de: eu.id, id }, 1);
   if (m.tipo === 'ficha') { if (c.oficial) { const era = minha?.id; minha = validarFicha(m.ficha); guardarFicha(); if (era !== minha.id) { aba('ficha'); avisar('Você agora é ' + minha.nome); } } return; }
+  if (m.tipo === 'msg') {
+    if (!mestre || c.oficial) return; const g = gente.get(c.de);
+    recados.unshift({ id, msg: true, de: c.de, quem: g?.nome || 'Alguém', pers: g?.f?.p?.split(' ')[0] || '', txt: String(m.txt || '').slice(0,2000), so: true, quando: Date.now() }); guardarAvisos(); pintarRecados(); return;
+  }
   const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, varios: m.n > 1, quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', quando: Date.now() };
   recados.unshift(r); pintarRecados(); if (aberta) filaPistas.push(id); else verPista(id);
 }
@@ -1238,7 +1247,7 @@ function verPista(id) {
   c.replaceChildren(t, el('p', (r.so ? (r.varios ? 'Só para alguns. ' : 'Só para você. ') : 'Para todos. ') + (r.quem === 'Mestre' ? 'Do mestre.' : r.aviso ? 'Aviso do jogo.' : r.quem + ' mostrou.'), 'fraco'));
   const a = corpoArquivo(r); if (a) c.append(a); if (r.txt) c.append(el('p', r.txt, 'txt'));
   const rod = el('div', null, 'chips'), fe = bt('Fechar', () => fecharPista(), 'forte'); fe.style.flex = '1';
-  if (r.so && !r.aviso) { if (r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar aos outros', () => escolherPerto(r))); }
+  if (!mestre && !r.aviso) { if (r.so && r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar aos outros', () => escolherPerto(r))); }
   rod.append(fe); if (c.querySelector('.quadro')) c.append(el('p', 'Toque na imagem para ampliar.', 'fraco')); c.append(rod); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
 }
 function escolherPerto(r) {
@@ -1252,10 +1261,30 @@ function escolherPerto(r) {
 }
 const proxima = () => { const p = filaPistas.shift(); p ? verPista(p) : (aberta = null, $('pista').hidden = true, $('app').inert = !$('entrar').hidden); };
 function fecharPista() { $('piC').replaceChildren(); if (endereco) { URL.revokeObjectURL(endereco); endereco = null; } proxima(); }
+let respondo = null;      // mestre: { nome } de quem está recebendo a resposta
+function pintarMsg() {
+  const pode = mestre ? !!respondo : gente.has(mestreId); $('msgF').hidden = !!mestre && !respondo; $('msgX').hidden = !respondo;
+  $('msgL').textContent = respondo ? 'Responder para ' + respondo.nome : 'Mensagem para o mestre'; $('msgE').textContent = respondo ? 'Enviar resposta' : 'Enviar para o mestre'; $('msgT').placeholder = respondo ? 'Só ' + respondo.nome + ' vai ler' : 'Só o mestre vai ler';
+  $('msgE').disabled = !pode; if (!mestre) $('msgS').textContent = pode ? '' : 'O mestre não está na mesa agora.';
+}
+$('msgX').onclick = () => { respondo = null; $('msgT').value = ''; $('msgS').textContent = ''; pintarMsg(); };
+$('msgF').onsubmit = async e => {
+  e.preventDefault(); const txt = $('msgT').value.trim(); if (!txt) return $('msgT').focus();
+  const nome = respondo?.nome, para = mestre ? [...gente].find(([,g]) => g.nome === nome)?.[0] : mestreId; if (!gente.has(para)) { $('msgS').textContent = (nome || 'O mestre') + ' não está na mesa agora.'; return; }
+  const id = uid(); recados.unshift({ id, msg: true, minha: true, quem: nome || 'mestre', txt, so: true, visto: true, quando: Date.now() }); $('msgT').value = ''; respondo = null; if (mestre) guardarAvisos(); pintarRecados();
+  await mandarPista(mestre ? { id, tit: 'Mensagem do mestre', txt } : { id, tipo: 'msg', txt }, [para]);
+  for (let i = 0; i < 3; i++) { await new Promise(k => setTimeout(k, 4000)); if (recados.find(x => x.id === id)?.chegou || !gente.has(para)) break; await mandarPista(mestre ? { id, tit: 'Mensagem do mestre', txt } : { id, tipo: 'msg', txt }, [para]); }
+};
+function linhaMsg(r) {
+  const li = el('li', null, 'msg' + (r.minha ? ' eu' : '')), h = new Date(r.quando).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  li.append(el('strong', r.minha ? 'Você para ' + (r.quem === 'mestre' ? 'o mestre' : r.quem) : r.pers ? r.pers + ' (' + r.quem + ')' : r.quem), el('p', r.txt, 'fala'), el('span', h + (r.minha ? r.chegou ? ', chegou' : ', enviada' : ''), 'fraco'));
+  if (!r.minha && mestre) li.append(bt('Responder', () => { respondo = { nome: r.quem }; $('msgS').textContent = ''; pintarMsg(); $('pRec').scrollTo({ top: 0, behavior: 'smooth' }); $('msgT').focus({ preventScroll: true }); })); return li;
+}
 function pintarRecados() {
+  pintarMsg(); if ($('pRec').offsetParent && dentro) for (const r of recados) if (r.msg || r.aviso) r.visto = true;
   $('semRec').hidden = recados.length > 0; const novo = recados.some(r => !r.visto);
   document.querySelectorAll('[data-a=rec],#menu').forEach(b => b.classList.toggle('novo', novo));
-  $('recados').replaceChildren(...recados.map(r => { const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? (r.varios ? 'Só para alguns, ' : 'Só para você, ') : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), bt('Ver de novo', () => verPista(r.id))); return li; }));
+  $('recados').replaceChildren(...recados.map(r => { if (r.msg) return linhaMsg(r); const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? (r.varios ? 'Só para alguns, ' : 'Só para você, ') : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), (() => { const b = el('div', null, 'chips'); b.append(bt('Ver de novo', () => verPista(r.id))); if (!mestre && !r.aviso) b.append(bt('Mostrar aos outros', () => { verPista(r.id); escolherPerto(r); })); for (const x of b.children) x.style.flex = '1'; return b; })()); return li; }));
 }
 
 /* ---------- iniciativa ---------- */
@@ -1375,10 +1404,11 @@ function conferir(f, quem) {
   if (!igual(certo, f)) { certo.em = Date.now(); guardarCopia(certo); remandar(f.id, quem); } else guardarCopia(certo);
   const g = gente.get(quem); if (g) g.f = vitaisDe(certo); pintarJogadores(); pintarElenco();
 }
+const guardarAvisos = () => salvar('avisos', recados.filter(x => x.aviso || x.msg).slice(0,40));
 function avisoNex(a, d, quem) {
   const n = a.nome.split(' ')[0], tit = n + (d.nex > a.nex ? ' subiu' : ' desceu') + ' para NEX ' + d.nex + '%', mud = [['Vida','pv'],['Esforço','pe'],['Sanidade','san']].filter(([,k]) => a[k] !== d[k]).map(([r,k]) => r + ' de ' + a[k] + ' para ' + d[k]);
   const r = { id: uid(), tit, txt: quem + ' mudou o NEX de ' + a.nome + ' de ' + a.nex + '% para ' + d.nex + '%.' + (mud.length ? '\n' + mud.join('\n') : ''), so: true, aviso: true, quem, quando: Date.now() };
-  recados.unshift(r); salvar('avisos', recados.filter(x => x.aviso).slice(0,30)); pintarRecados(); toque(tit, () => verPista(r.id));
+  recados.unshift(r); guardarAvisos(); pintarRecados(); toque(tit, () => verPista(r.id));
 }
 let fimToque, toqueDe = null; function toque(txt, f, id = null) { toqueDe = id; const t = $('toque'); t.replaceChildren(el('strong', txt), el('span', 'Ver')); t.onclick = () => { t.hidden = true; f(); }; t.hidden = true; void t.offsetWidth; t.hidden = false; if (som && audio) [659,880,1175].forEach((h,i) => tom(h, h, .26, .5, i*.11, 'triangle')); clearTimeout(fimToque); fimToque = setTimeout(() => t.hidden = true, 12000); }
 function desconectar(k) { mandar({ a:'sair', para: k }); expulsos.add(k); gente.delete(k); dedoJ = false; mostrarGente(); const antes = ini?.fase; fecharIni(); if (ini?.fase !== antes) iniMudou(); }
@@ -1458,7 +1488,7 @@ const sub = a => { if (a === 'sPis') carregarPistas(); for (const b of $('subs')
 for (const b of $('subs').children) b.onclick = () => sub(b.dataset.s);
 sub('sJog');
 function pintarMestre() { if (!mestre) return; pintarPara(); pintarJogadores(); pintarMestreIni(); }
-function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'Quando um jogador mudar o NEX, o aviso fica guardado aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
+function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
 
 /* ---------- sons: feitos na hora, sem arquivo ---------- */
 let audio, ruido, saida;
