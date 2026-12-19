@@ -41,7 +41,7 @@ input[type=checkbox]:checked{border-color:#fff;background:radial-gradient(circle
  option:checked{background:linear-gradient(90deg,#a80f22,#6a2bc4);color:#fff;font-weight:700}
  option::checkmark{display:none}
 }
-#app{height:100%;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/352px minmax(0,1fr) 290px;grid-template-areas:"topo topo topo" "ctl mesa log"}
+#app{height:100%;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/352px minmax(0,1fr) 330px;grid-template-areas:"topo topo topo" "ctl mesa log"}
 header{grid-area:topo;display:flex;align-items:center;gap:8px 16px;padding:6px 16px;background:linear-gradient(90deg,#3d0610,#1a0a26 45%,#0f1445)}
 header img{height:56px;width:150px;object-fit:cover;object-position:50% 52%;mix-blend-mode:screen}
 #gente{flex:1;display:flex;gap:4px 16px;overflow-x:auto;white-space:nowrap;font-weight:500}
@@ -52,7 +52,9 @@ header img{height:56px;width:150px;object-fit:cover;object-position:50% 52%;mix-
 #estado.on{color:#fff;font-weight:500}
 #estado.on::before{background:#ff2339;animation:pisca 1.3s ease-in-out infinite}
 @keyframes pisca{50%{opacity:.15}}
-#mesa{grid-area:mesa;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#mesa{grid-area:mesa;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
+#ini{grid-row:1}#tela{grid-row:2}#faixa{grid-row:3}
+#pLog{flex:1;min-height:0;display:flex;flex-direction:column}
 #tela{position:relative;overflow:hidden}
 #tela canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #tela.pega canvas{cursor:grabbing}
@@ -126,14 +128,14 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 #prontas button{width:36px;min-height:36px;padding:0;border-radius:50%;background:var(--v);border:2px solid #fff5}
 #hex{width:110px!important}
 #sua select{width:auto}
-@media(max-width:1060px){
+@media(max-width:1100px){
  #app{grid-template:auto minmax(0,1fr) auto minmax(0,320px)/minmax(0,1fr);grid-template-areas:"topo" "mesa" "abas" "ctl"}
  #log{grid-area:ctl}
- #abas{grid-area:abas;display:grid;grid-template-columns:repeat(3,1fr);background:var(--painel)}
- #abas button{border:0;border-radius:0;background:none;border-bottom:3px solid var(--linha);font-weight:700}
+ #abas{grid-area:abas;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--painel)}
+ #abas button{position:relative;padding:4px 2px;font-size:15px;border:0;border-radius:0;background:none;border-bottom:3px solid var(--linha);font-weight:700}
  #abas [aria-pressed=true]{border-color:#b68cff;background:var(--campo)}
- #app:not([data-aba=log]) #log,#app[data-aba=log] #ctl,#app[data-aba=teste] #livre,#app[data-aba=livre] #teste{display:none}
- #ctl{gap:10px;padding:12px 16px}#ctl h2,#log h2{display:none}
+ .fm{display:none!important}.so-pc{display:none!important}
+ #ctl{gap:10px;padding:12px 16px}#teste h2,#livre h2,#pLog h2{display:none}
  #faixa{height:60px}#faixa b{font-size:42px}
  #testes{grid-template-columns:1fr 1fr 1fr}#normal{grid-column:auto;order:0}
 }
@@ -144,6 +146,67 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
  #entrar form{padding:12px 16px 18px}#entrar img{width:240px}
  #copiar{display:none}#peles button{font-size:11.5px;letter-spacing:-.3px}
 }
+/* ---- abas, ficha, iniciativa, recados e painel do mestre ---- */
+.guias{display:flex;gap:6px;flex:none}
+.guias button{flex:1;font-weight:700;padding:4px 6px;position:relative}
+#log>.guias{padding:14px 16px 0}
+.novo::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff2339}
+.rola{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.fraco{color:var(--fraco);margin:0}
+.cx{border:1px solid var(--linha);border-radius:12px;padding:12px;display:grid;gap:10px}
+.vital{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.vital button{padding:0;font-size:22px;line-height:1;width:44px}
+.barra{position:relative;height:34px;border-radius:17px;background:#07040a;border:1px solid var(--linha);overflow:hidden;font-weight:700;text-align:center;line-height:32px}
+.barra i{position:absolute;inset:0;transform-origin:left;background:var(--b)}
+.barra span{position:relative;text-shadow:0 1px 3px #000}
+#atrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+#atrs div{background:var(--campo);border:1px solid var(--linha);border-radius:10px;padding:6px 0;font-size:14px;color:var(--fraco)}
+#atrs b{display:block;font:700 24px/1.1 var(--titulo);color:#fff}
+#atrs button{min-height:34px;padding:0;width:46%;font-size:18px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{padding:4px;font-size:15px}
+#pers{display:grid;gap:6px}
+#pers button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;padding:4px 12px}
+#pers button.sem{color:var(--fraco);background:none}
+#pers b{font:700 16px var(--titulo);white-space:nowrap}
+textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;resize:vertical;min-height:72px}
+#ini{display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#3d0610,#1a0a26 50%,#0f1445);overflow-x:auto}
+#ini>*{flex:none}
+#ini .chip{border:1px solid var(--linha);background:#0c0712;border-radius:18px;padding:5px 12px;white-space:nowrap}
+#ini .chip b{font:700 16px var(--titulo);margin-left:6px}
+#ini .vez{background:#f5f1fb;color:#180c26;border-color:#fff;font-weight:700}
+#ini .npc{border-color:#d93046}
+#ini .chama{background:#d8182f;border-color:#ff6072;font-weight:700;color:#fff}
+#tela.ferido{box-shadow:inset 0 0 0 3px #d8182f}
+#tela::after{content:"";position:absolute;inset:0;pointer-events:none}
+#tela.abalado::after{background:radial-gradient(ellipse at center,#0000 45%,#5b1fbfaa)}
+#tela.louco::after{background:radial-gradient(ellipse at center,#0000 25%,#e0182fbb)}
+.linhas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.linhas li{border:1px solid var(--linha);border-radius:10px;padding:8px 10px;display:grid;gap:6px;overflow-wrap:anywhere}
+.linhas button{font-size:15px}
+#gente,#ini{scrollbar-width:none}#gente::-webkit-scrollbar,#ini::-webkit-scrollbar{display:none}
+.linhas li.ord{display:flex;align-items:center;gap:6px}
+.ord>span{flex:1}
+.ord button{min-width:40px;padding:2px 8px}
+.ord.vez{border-color:#fff;background:#2d1a4d}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.arq{display:flex;align-items:center;gap:10px}
+.arq input{position:absolute;opacity:0;width:1px;height:1px}
+.arq span.bt{border:1px solid var(--linha);background:var(--campo);border-radius:8px;padding:10px 14px;cursor:pointer;flex:none}
+.arq input:focus-visible+span.bt{outline:3px solid #fff}
+#pista{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:14px;background:#030106e8;overflow:auto}
+#pista>div{width:min(760px,100%);background:#0b0611;border:1px solid #6a3fb5;border-radius:14px;padding:18px;display:grid;gap:12px}
+#pista h2{font-size:26px}
+#pista img,#pista video{display:block;max-width:100%;max-height:62vh;margin:0 auto;border-radius:8px}
+#pista audio{width:100%}
+#pista .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;margin:0}
+.perto{margin:0;background:#3a0a16;border:1px solid #d93046;border-radius:10px;padding:10px 12px;font-weight:500}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mini div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;font-size:15px}
+.mini button{padding:0;min-height:38px}
+.mini small{grid-column:1/4;color:var(--fraco)}
+#erroMestre{color:#ff8896;margin:0}
+@media(min-width:1101px){.fd{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -157,9 +220,11 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
   <button id="som" type="button" aria-pressed="true">Som</button>
   <button id="copiar" type="button">Copiar link</button>
  </header>
- <main id="mesa"><div id="tela"></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div></main>
- <nav id="abas"><button type="button" data-a="teste">Teste</button><button type="button" data-a="livre">Dados</button><button type="button" data-a="log">Histórico</button></nav>
+ <main id="mesa"><div id="ini" hidden aria-live="polite"></div><div id="tela"></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div></main>
+ <nav id="abas"><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="teste">Teste</button><button type="button" data-a="livre">Dados</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Mestre</button></nav>
  <div id="ctl">
+  <div class="guias so-pc"><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="teste">Rolar</button></div>
+  <section id="fichaP"></section>
   <section id="teste"><h2>Teste de perícia</h2>
    <div class="lado"><label for="pericia">Perícia</label><select id="pericia" style="max-width:210px"></select></div>
    <div id="graus"></div>
@@ -174,13 +239,32 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
   </section>
   <label class="ck"><input id="secreta" type="checkbox"> Rolagem secreta (só eu vejo)</label>
  </div>
- <section id="log"><div class="cab"><h2>Histórico</h2><div class="lado"><select id="filtro" aria-label="Mostrar rolagens de"></select><button id="limpar" type="button">Limpar</button></div></div>
-  <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></section>
+ <section id="log">
+  <div class="guias so-pc"><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Mestre</button></div>
+  <div id="pLog"><div class="cab"><h2>Histórico</h2><div class="lado"><select id="filtro" aria-label="Mostrar rolagens de"></select><button id="limpar" type="button">Limpar</button></div></div>
+   <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
+  <div id="pRec" class="rola"><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><ul class="linhas" id="recados"></ul></div>
+  <div id="pMestre" class="rola">
+   <div class="cx"><h2>Iniciativa</h2><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
+   <form class="cx" id="mostra"><h2>Mostrar algo</h2>
+    <input type="text" id="mTit" maxlength="80" placeholder="Título (opcional)" aria-label="Título">
+    <textarea id="mTxt" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
+    <label class="arq"><input type="file" id="mArq"><span class="bt">Escolher arquivo</span><span id="mNome" class="fraco">Imagem, PDF, áudio ou vídeo curto</span></label>
+    <div><div style="margin-bottom:6px">Mostrar para</div><div class="chips" id="mPara"></div></div>
+    <label class="ck"><input type="checkbox" id="mPerto" checked> Avisar que só pode mostrar a quem estiver perto</label>
+    <button class="forte" id="mEnv">Mostrar</button><p class="fraco" id="mSit" role="status"></p>
+   </form>
+   <div class="cx" id="cxEnv" hidden><h2>Já mostrado</h2><ul class="linhas" id="enviados"></ul></div>
+   <div class="cx"><h2>Jogadores</h2><p class="fraco" id="semJog">Ninguém entrou ainda.</p><ul class="linhas" id="jogadores"></ul></div>
+  </div>
+ </section>
 </div>
+<div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
 <div id="entrar"><form id="login" autocomplete="off">
  <img class="logo" alt="Masmorras Paranormais">
  <p id="frase">Coloque seu nome, monte seu dado e entre na mesa.</p>
  <label>Seu nome<input id="nome" maxlength="24" required placeholder="Jogador ou personagem"></label>
+ <label>Seu personagem<select id="quem"></select></label>
  <div><div style="margin-bottom:6px">Seu dado</div><div id="peles"></div></div>
  <div id="sua"><span id="grande"></span><label for="corC">Cor do dado <button type="button" class="cor" id="corC" aria-expanded="false" aria-controls="paleta"></button></label><label for="corN">Cor dos números <button type="button" class="cor" id="corN" aria-expanded="false" aria-controls="paleta"></button></label>
   <label>Acabamento <select id="acab"><option value="polido">Polido</option><option value="fosco">Fosco</option><option value="metal">Metal</option><option value="aceso">Números acesos</option></select></label></div>
@@ -190,6 +274,8 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
   <div class="lado"><div id="prontas"></div><input id="hex" type="text" maxlength="7" spellcheck="false" aria-label="Código da cor"></div>
  </div>
  <button class="forte" id="ok">Entrar na mesa</button>
+ <button type="button" id="souMestre" style="border:0;background:none;color:var(--fraco)">Sou o mestre</button>
+ <div id="cxMestre" hidden><label>Senha do mestre<input type="password" id="senha" autocomplete="current-password" style="height:48px;width:100%;background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:0 10px"></label><p id="erroMestre" role="alert"></p></div>
 </form></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -264,7 +350,7 @@ function validar(r) {
   return { id: r.id, nome: String(r.nome || '?').slice(0,24), pele: validarPele(r.pele), rotulo: String(r.rotulo || '').slice(0,60), dados,
     modo: ['maior','menor','soma'].includes(r.modo) ? r.modo : 'soma',
     bonus: Number.isInteger(r.bonus) && Math.abs(r.bonus) < 1000 ? r.bonus : 0,
-    lance: validarLance(r.lance), semente: r.semente >>> 0, quando: Number.isFinite(r.quando) ? r.quando : Date.now() };
+    ini: typeof r.ini === 'string' ? r.ini.slice(0,20) : undefined, lance: validarLance(r.lance), semente: r.semente >>> 0, quando: Number.isFinite(r.quando) ? r.quando : Date.now() };
 }
 
 /* ---------- lista de rolagens ---------- */
@@ -282,6 +368,7 @@ function anotar(r) {
   li.append(v, el('small', c.formula + ', às ' + h + (r.secreta ? ', só você viu' : '') + (c.nat === 20 ? ', 20 natural' : c.nat === 1 ? ', 1 natural' : '')));
   $('lista').insertBefore(li, $('lista').children[i] || null);
   while ($('lista').children.length > 100) $('lista').lastChild.remove();
+  if (r.ini) iniRecebe(r);
   filtrar();
 }
 function faixa(r) {
@@ -312,27 +399,35 @@ async function andar() {
 /* ---------- ao vivo: mensagens cifradas com o nome da mesa ---------- */
 const mesa = decodeURIComponent(location.hash.slice(1)).trim().slice(0,60) || MESA_PADRAO;
 const clientes = []; let chave, topico, timerHist;
-const b64 = u => btoa(String.fromCharCode(...u)), de64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function enviar(m) {
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i+8192)); return btoa(s); }, de64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function enviar(m, qos = 0) {
   if (!chave) return;
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const c = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, chave, new TextEncoder().encode(JSON.stringify(m))));
   const s = b64(iv) + '.' + b64(c);
-  clientes.forEach(k => { if (k.connected || m.k === 'rolou') k.publish(topico, s); });
+  clientes.forEach(k => { if (k.connected || m.k === 'rolou') k.publish(topico, s, { qos }); });
 }
 async function chegou(buf) {
   let m;
   try {
-    const t = new TextDecoder().decode(buf); if (t.length > 60000) return;
+    const t = new TextDecoder().decode(buf); if (t.length > 100000) return;
     const [a,b] = t.split('.');
     m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: de64(a) }, chave, de64(b))));
   } catch { return; }
-  if (m.de === eu.id) return;
+  if (m.de === eu.id || typeof m.de !== 'string') return;
+  try {
+    if (m.k === 'm') return await ordem(m);
+    if (m.k === 'p') return await chegaPista(m.h, m.de, false);
+    if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { guardaPedaco(m.id).p[m.i] = m.d; await montarPista(m.id); } return; }
+    if (m.k === 'recebi') { const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
+  } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
     const novo = !gente.has(m.de);
-    if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), visto: Date.now() });
+    if (m.k === 'oi') for (const [id,g] of gente) if (id !== m.de && g.nome === String(m.nome||'?').slice(0,24)) gente.delete(id);
+    if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: validarVitais(m.f), visto: Date.now() });
     mostrarGente();
     if (m.k === 'oi' && dentro) {
+      if (mestre) { mandar({ a:'sou' }); if (ini) mandar(publica()); }
       if (novo) presenca('aqui');
       clearTimeout(timerHist);
       timerHist = setTimeout(() => { const h = historico.filter(r => !r.secreta).slice(0,25); if (h.length) enviar({ k:'hist', de: eu.id, h }); }, 200 + Math.random()*1200);
@@ -344,10 +439,13 @@ async function chegou(buf) {
     m.h.slice(0,25).forEach(x => { const r = validar(x); if (r && !vistos.has(r.id)) { vistos.add(r.id); anotar(r); } });
   }
 }
-const presenca = k => enviar({ k, de: eu.id, nome: eu.nome, pele: eu.pele });
+const vitais = () => minha && !mestre ? { p: minha.nome, pv: minha.pv, pvA: minha.pvA, pe: minha.pe, peA: minha.peA, san: minha.san, sanA: minha.sanA } : null;
+function validarVitais(f) { if (!f) return null; const o = { p: String(f.p || '').slice(0,40) }; for (const k of ['pv','pe','san']) { o[k] = int(f[k],0,999,1); o[k+'A'] = int(f[k+'A'],0,999,0); } return o; }
+const presenca = k => enviar({ k, de: eu.id, nome: eu.nome, pele: eu.pele, pk: minhaPub, f: vitais() });
 function mostrarGente() {
   for (const [id,p] of gente) if (Date.now() - p.visto > 150000) gente.delete(id);
-  $('gente').replaceChildren(...[{ nome: eu.nome + ' (você)', pele: eu.pele }, ...gente.values()].map(p => { const s = el('span', p.nome); s.style.setProperty('--c', p.pele.c); s.style.setProperty('--n', p.pele.n); return s; }));
+  $('gente').replaceChildren(...[{ nome: eu.nome + (mestre ? ' (você, mestre)' : ' (você)'), pele: eu.pele }, ...[...gente].map(([id,p]) => id === mestreId ? { ...p, nome: p.nome + ' (mestre)' } : p)].map(p => { const s = el('span', p.nome); s.style.setProperty('--c', p.pele.c); s.style.setProperty('--n', p.pele.n); return s; }));
+  if (mestre) { pintarPara(); pintarJogadores(); if (ini?.fase === 'rolando' && !document.activeElement?.id.startsWith('npc')) pintarMestreIni(); }
 }
 function estado() {
   const on = clientes.some(c => c.connected);
@@ -356,13 +454,14 @@ function estado() {
 }
 async function conectar() {
   if (!window.mqtt || !crypto.subtle) { $('estado').textContent = 'Sem conexão: só você vê suas rolagens'; return; }
+  await gerarChaves();
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('topico|' + mesa)));
   topico = 'dadosmasmorras/' + [...h.slice(0,12)].map(b => b.toString(16).padStart(2,'0')).join('');
   chave = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chave|' + mesa)), 'AES-GCM', false, ['encrypt','decrypt']);
   for (const url of SERVIDORES) {
     const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 4000, connectTimeout: 9000, keepalive: 40 });
     clientes.push(c);
-    c.on('connect', () => { estado(); c.subscribe(topico, e => { if (!e) presenca('oi'); }); });
+    c.on('connect', () => { estado(); c.subscribe(topico, e => { if (e) return; presenca('oi'); if (mestre) { mandar({ a:'sou' }); if (ini) mandar(publica()); } }); });
     c.on('close', estado); c.on('error', () => {}); c.on('message', (_,b) => chegou(b));
   }
   setInterval(() => { presenca('aqui'); mostrarGente(); }, 20000);
@@ -379,8 +478,8 @@ let per = '', grau = 0, atr = 1, bon = 0, bonLivre = 0;
 const pool = { 6: 1 };
 const sinal = n => n < 0 ? '−' + -n : '+' + n;
 $('pericia').append(new Option('Sem nome', ''), ...PERICIAS.map(p => new Option(p, p)));
-$('pericia').onchange = e => { per = e.target.value; const f = ficha[per]; if (per) { grau = GRAUS.some(g => g[0] === f?.g) ? f.g : 0; atr = Number.isInteger(f?.a) && f.a >= 0 && f.a <= 10 ? f.a : 1; } pintar(); };
-const guardar = () => { if (per) { ficha[per] = { g: grau, a: atr }; salvar('ficha', ficha); } pintar(); };
+$('pericia').onchange = e => { per = e.target.value; const d = daFicha(per), f = d || ficha[per]; if (per) { grau = GRAUS.some(g => g[0] === f?.g) ? f.g : 0; atr = Number.isInteger(f?.a) && f.a >= 0 && f.a <= 10 ? f.a : 1; } pintar(); };
+const guardar = () => { if (per && minha) { grau ? minha.per[per] = grau : delete minha.per[per]; guardarFicha(); } else if (per) { ficha[per] = { g: grau, a: atr }; salvar('ficha', ficha); } pintar(); };
 $('graus').append(...GRAUS.map(([v,n]) => { const b = el('button'); b.type = 'button'; b.append(el('b', '+'+v), el('small', n)); b.onclick = () => { grau = v; guardar(); }; return b; }));
 function passo(id, ler, mudar, min, max, nome, fmt) {
   const a = el('button','−'), o = el('output'), b = el('button','+'); a.type = b.type = 'button';
@@ -424,11 +523,12 @@ function preparar(f) {
   const x = { des: [-1,' com desvantagem'], van: [1,' com vantagem'] }[f] || [0,''], m = montar(x[0]);
   return { tipos: Array(m.q).fill(20), modo: m.modo, bonus: grau+bon, rotulo: (per || 'Teste') + x[1] };
 }
-function lancar(f, lance) {
+function lancar(f, lance, ini) {
   if (!dentro || Date.now() - ultima < 500) return false; ultima = Date.now(); fonte = f;
   const { tipos, ...p } = preparar(f);
   const r = { id: uid(), nome: eu.nome, pele: eu.pele, ...p, lance: validarLance(lance), dados: tipos.map(t => ({ t, v: sortear(t) })), semente: sortear(2**31), quando: Date.now() };
-  if ($('secreta').checked) r.secreta = true; else enviar({ k:'rolou', de: eu.id, r });
+  if (ini) r.ini = ini;
+  if ($('secreta').checked && !ini) r.secreta = true; else enviar({ k:'rolou', de: eu.id, r });
   receber(r); return true;
 }
 for (const f of ['des','normal','van']) $(f).onclick = () => lancar(f);
@@ -457,8 +557,18 @@ const soltar = e => {
   if (e.type === 'pointercancel' || !lancar(fonte, lance)) { $('faixa').replaceChildren(); andar(); }
 };
 $('tela').onpointerup = $('tela').onpointercancel = soltar;
-const aba = a => { $('app').dataset.aba = a; for (const b of $('abas').children) b.setAttribute('aria-pressed', b.dataset.a === a); };
-$('abas').onclick = e => e.target.dataset.a && aba(e.target.dataset.a); aba('teste');
+const ESQ = ['ficha','teste','livre'], PAINEL = { ficha:'fichaP', teste:'teste', livre:'livre', log:'pLog', rec:'pRec', mestre:'pMestre' };
+let abaE = 'rolar', abaD = 'log';
+/* no PC ficam dois painéis abertos (esquerda e direita); no celular, um de cada vez */
+const aba = a => {
+  if (ESQ.includes(a)) abaE = a === 'ficha' ? 'ficha' : 'rolar'; else abaD = a;
+  for (const k in PAINEL) { const p = $(PAINEL[k]); p.classList.toggle('fm', k !== a); p.classList.toggle('fd', ESQ.includes(k) ? (k === 'ficha') !== (abaE === 'ficha') : k !== abaD); }
+  $('ctl').classList.toggle('fm', !ESQ.includes(a)); $('log').classList.toggle('fm', ESQ.includes(a));
+  for (const b of $('abas').children) b.setAttribute('aria-pressed', b.dataset.a === a);
+  for (const b of document.querySelectorAll('.guias [data-a]')) b.setAttribute('aria-pressed', ESQ.includes(b.dataset.a) ? (b.dataset.a === 'ficha') === (abaE === 'ficha') : b.dataset.a === abaD);
+};
+for (const b of document.querySelectorAll('[data-a]')) b.onclick = () => aba(b.dataset.a);
+aba('teste');
 
 const pintarSom = () => { $('som').textContent = som ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', som); };
 $('som').onclick = () => { som = !som; salvar('som', som); pintarSom(); };
@@ -515,17 +625,264 @@ const marcar = () => {
 };
 $('acab').onchange = e => { pele.f = e.target.value; marcar(); };
 const abrir = v => { alvoCor = null; pintarPaleta(); $('entrar').hidden = !v; $('app').inert = v; };
-$('perso').onclick = () => { pele = { ...eu.pele }; $('frase').textContent = 'Mude seu nome ou o visual dos seus dados.'; $('ok').textContent = 'Salvar'; marcar(); abrir(true); $('nome').focus(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && dentro) abrir(false); });
+$('perso').onclick = () => { pele = { ...eu.pele }; $('frase').textContent = 'Mude seu nome ou o visual dos seus dados.'; $('ok').textContent = 'Salvar'; marcar(); opcoesFicha(); abrir(true); $('nome').focus(); };
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('pista').hidden) fecharPista(); else if (dentro) abrir(false); });
 $('nome').value = eu.nome; $('app').inert = true;
-$('login').onsubmit = e => {
-  e.preventDefault(); const n = $('nome').value.trim(); if (!n) return;
+$('login').onsubmit = async e => {
+  e.preventDefault(); const n = $('nome').value.trim(); if (!n) return; let virou = false;
+  if (!mestre && !$('cxMestre').hidden && $('senha').value) {
+    $('ok').disabled = true; $('erroMestre').textContent = 'Conferindo…'; virou = await entrarMestre($('senha').value); $('ok').disabled = false; $('senha').value = '';
+    if (!virou) { $('erroMestre').textContent = 'Senha errada.'; $('senha').focus(); return; } $('erroMestre').textContent = '';
+  } else if (!mestre && !dentro) { try { const g = sessionStorage.getItem('dados-mestre'); if (g) { await abrirCofre(JSON.parse(g)); virou = true; } } catch {} }
+  if (mestre) { $('souMestre').hidden = $('cxMestre').hidden = true; } else aplicarQuem();
   eu.nome = n; eu.pele = { ...pele }; salvar('eu', { nome: n, pele: eu.pele }); abrir(false); pintar(); mostrarGente();
-  if (dentro) presenca('aqui'); else { dentro = true; ligarAudio(); conectar(); }
+  if (dentro) { presenca('aqui'); if (virou) mandar({ a:'sou' }); } else { dentro = true; ligarAudio(); conectar(); }
+  if (virou) virarMestre();
   $('normal').focus({ preventScroll: true });
 };
 marcar(); pintar(); pintarSom(); filtrar();
 addEventListener('hashchange', () => location.reload());
+
+/* ================= FICHAS ================= */
+const ATRIB = { Acrobacia:'AGI',Adestramento:'PRE',Artes:'PRE',Atletismo:'FOR',Atualidades:'INT','Ciências':'INT',Crime:'AGI',Diplomacia:'PRE','Enganação':'PRE',Fortitude:'VIG',Furtividade:'AGI',Iniciativa:'AGI','Intimidação':'PRE','Intuição':'PRE','Investigação':'INT',Luta:'FOR',Medicina:'INT',Ocultismo:'INT','Percepção':'PRE',Pilotagem:'AGI',Pontaria:'AGI','Profissão':'INT',Reflexos:'AGI','Religião':'PRE','Sobrevivência':'INT','Tática':'INT',Tecnologia:'INT',Vontade:'PRE' };
+const TREINADA = new Set(['Adestramento','Artes','Ciências','Crime','Ocultismo','Pilotagem','Profissão','Religião','Tática','Tecnologia']);
+const F = (id,nome,origem,classe,atr,pv,pe,per,itens) => ({ id, nome, origem, classe, nex:0, atr: Object.fromEntries(['AGI','FOR','INT','PRE','VIG'].map((k,i) => [k,+atr[i]])), pv, pe, san:8, def:12, desl:'9m', per, itens });
+const FICHAS = [
+  F('kauan','Kauan Uchida','Militar','Combatente','22121',9,4,{Luta:5,Pontaria:5,'Tática':5,Tecnologia:5},['Mochila','Corda','Soqueira','Algema','Pistola de dardo']),
+  F('brian','Brian Souza','Operário','Combatente','22211',9,3,{Crime:5,Fortitude:5,Luta:5,'Percepção':5,'Profissão':5},['Mochila militar','Lanterna tática','Cicatrizante (pomada)','Equipamento de sobrevivência']),
+  F('trevor','Trevor Rodrigues','T.I.','Especialista','21212',10,3,{Adestramento:5,Crime:5,'Investigação':5,'Percepção':5,Tecnologia:5},['Equipamento de sobrevivência','Mochila','Utensílios','Cicatrizante']),
+  F('maki','Maki Bellini','Artista','Ocultista','21221',9,4,{Artes:5,'Enganação':10,Iniciativa:5,Reflexos:5},['Barra de cereal (cicatrizante)','Corda']),
+  F('swavy','Swavy Alves','T.I.','Combatente','22211',9,3,{'Intuição':5,'Investigação':5,Pontaria:5,'Sobrevivência':5,Tecnologia:5},['Mochila','Kit de perícia','Taser','Soqueira','Lanterna']),
+  F('emma','Emma Marchetti','Acadêmico','Especialista','21221',9,4,{'Ciências':5,'Intuição':5,'Investigação':5,Medicina:5,'Percepção':5},['Cicatrizante','Taser'])
+];
+const EM_BRANCO = { ...F('nova','Novo personagem','','','11111',9,3,{},[]) };
+const int = (v,a,b,p) => Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : p;
+function validarFicha(f) {
+  if (!f || typeof f !== 'object') return null; const t = (v,n) => String(v ?? '').slice(0,n);
+  const o = { id: t(f.id,20), nome: t(f.nome,40) || '?', origem: t(f.origem,40), classe: t(f.classe,40), nex: int(f.nex,0,99,0), atr: {}, def: int(f.def,0,99,10), desl: t(f.desl,10), per: {}, itens: (Array.isArray(f.itens) ? f.itens : []).slice(0,30).map(x => t(x,60)) };
+  for (const k of ['AGI','FOR','INT','PRE','VIG']) o.atr[k] = int(f.atr?.[k],0,10,1);
+  for (const k of ['pv','pe','san']) { o[k] = int(f[k],0,999,1); o[k+'A'] = int(f[k+'A'],0,999,o[k]); }
+  for (const p of PERICIAS) if (GRAUS.some(g => g[0] && g[0] === f.per?.[p])) o.per[p] = f.per[p];
+  return o;
+}
+let minha = validarFicha(lerLocal('personagem')), editando = false, jeito = 0, avisaVital;
+const guardarFicha = () => { salvar('personagem', minha); pintarFicha(); clearTimeout(avisaVital); avisaVital = setTimeout(() => dentro && presenca('aqui'), 350); };
+const daFicha = p => minha && p ? { g: minha.per[p]||0, a: minha.atr[ATRIB[p]] } : null;
+const bt = (txt, f, cls) => { const b = el('button', txt, cls); b.type = 'button'; if (f) b.onclick = f; return b; };
+const VITAIS = [['pv','PV','#b4122a'],['pe','PE','#a8701a'],['san','SAN','#5a34c9']];
+const situacao = f => [f.pvA <= 0 ? 'Morrendo' : f.pvA <= f.pv/2 ? 'Machucado' : '', f.sanA <= 0 ? 'Enlouquecendo' : f.sanA <= f.san/2 ? 'Abalado' : ''].filter(Boolean).join(', ');
+function rolarPericia(p, x = jeito, ini) {
+  const antes = [per, grau, atr, bon]; const d = daFicha(p) || { g: ficha[p]?.g || 0, a: ficha[p]?.a ?? 1 };
+  per = p; grau = d.g; atr = d.a; bon = 0;
+  const ok = lancar(x < 0 ? 'des' : x > 0 ? 'van' : 'normal', null, ini); if (!ok) [per, grau, atr, bon] = antes; else $('pericia').value = p; pintar(); return ok;
+}
+function pintarFicha() {
+  const c = $('fichaP'); $('tela').classList.toggle('ferido', !!minha && minha.pvA <= minha.pv/2);
+  $('tela').classList.toggle('abalado', !!minha && minha.sanA > 0 && minha.sanA <= minha.san/2); $('tela').classList.toggle('louco', !!minha && minha.sanA <= 0);
+  if (!minha) { c.replaceChildren(el('p', 'Você ainda não escolheu um personagem.', 'fraco'), bt('Escolher personagem', () => $('perso').click(), 'forte')); return; }
+  const m = minha, topo = el('div'), sit = situacao(m);
+  if (editando) { const n = el('input'); n.type = 'text'; n.value = m.nome; n.maxLength = 40; n.id = 'fNome'; n.setAttribute('aria-label','Nome do personagem'); n.onchange = () => { m.nome = n.value.trim() || m.nome; guardarFicha(); }; topo.append(n); }
+  else topo.append(el('h2', m.nome), el('p', [m.origem, m.classe, 'NEX '+m.nex+'%', 'Defesa '+m.def, m.desl].filter(Boolean).join(', '), 'fraco'));
+  if (sit) topo.append(el('p', sit, 'perto'));
+  const v = el('div', null, 'cx');
+  for (const [k,n,cor] of VITAIS) {
+    const l = el('div', null, 'vital'), b = el('div', null, 'barra'), i = el('i'), muda = d => () => { if (editando) { m[k] = Math.max(1, Math.min(999, m[k]+d)); m[k+'A'] = m[k]; } else m[k+'A'] = Math.max(0, Math.min(m[k], m[k+'A']+d)); guardarFicha(); };
+    i.style.setProperty('--b', cor); i.style.transform = 'scaleX(' + Math.min(1, m[k+'A']/m[k]) + ')'; b.append(i, el('span', editando ? n+' máximo '+m[k] : n+' '+m[k+'A']+' / '+m[k]));
+    const me = bt('−', muda(-1)), ma = bt('+', muda(1)); me.setAttribute('aria-label','Diminuir '+n); ma.setAttribute('aria-label','Aumentar '+n); l.append(me, b, ma); v.append(l);
+  }
+  const a = el('div'); a.id = 'atrs';
+  for (const k in m.atr) { const d = el('div'); d.append(el('b', m.atr[k]), k); if (editando) { const r = x => () => { m.atr[k] = Math.max(0, Math.min(10, m.atr[k]+x)); guardarFicha(); }; d.append(el('br'), bt('−', r(-1)), ' ', bt('+', r(1))); } a.append(d); }
+  const s = el('div', null, 'seg'); [['Desvantagem',-1],['Normal',0],['Vantagem',1]].forEach(([t,x]) => { const b = bt(t, () => { jeito = x; pintarFicha(); }); b.setAttribute('aria-pressed', jeito === x); s.append(b); });
+  const ps = el('div'); ps.id = 'pers';
+  [...PERICIAS].sort((x,y) => (m.per[y]||0)-(m.per[x]||0) || x.localeCompare(y)).forEach(p => {
+    const g = m.per[p]||0, n = m.atr[ATRIB[p]] + (editando ? 0 : jeito), q = n > 0 ? n : 2-n;
+    const b = bt(null, () => { if (editando) { const i = GRAUS.findIndex(x => x[0] === g), z = GRAUS[(i+1)%GRAUS.length][0]; z ? m.per[p] = z : delete m.per[p]; guardarFicha(); } else rolarPericia(p); }, g ? '' : 'sem');
+    b.append(el('span', p + (!g && TREINADA.has(p) ? ' (só treinada)' : '')), el('b', editando ? GRAUS.find(x => x[0] === g)[1] : q+'d20' + (n <= 0 ? ' pior' : '') + (g ? ' +'+g : ''))); ps.append(b);
+  });
+  const it = el('div', null, 'cx'); it.append(el('h2','Inventário'));
+  if (editando) { const t = el('textarea'); t.value = m.itens.join('\n'); t.id = 'fItens'; t.setAttribute('aria-label','Um item por linha'); t.onchange = () => { m.itens = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0,30); guardarFicha(); }; it.append(t); }
+  else it.append(el('p', m.itens.length ? m.itens.join(', ') : 'Nada por enquanto.', 'fraco'));
+  c.replaceChildren(topo, v, a, ...(editando ? [el('p','Toque na perícia para mudar o treino.','fraco')] : [s]), ps, it, bt(editando ? 'Pronto' : 'Editar ficha', () => { editando = !editando; pintarFicha(); }));
+}
+const opcoesFicha = () => { const s = $('quem'), l = [...FICHAS]; if (minha && minha.id !== 'nova' && !FICHAS.some(f => f.id === minha.id)) l.push(minha);
+  s.replaceChildren(new Option('Sem ficha',''), ...l.map(f => new Option(f.nome, f.id)), new Option(minha?.id === 'nova' ? minha.nome : 'Criar ficha em branco', 'nova')); s.value = minha?.id || ''; };
+$('quem').onchange = e => { const f = FICHAS.find(x => x.id === e.target.value); if (f && (!$('nome').value.trim() || FICHAS.some(x => x.nome.split(' ')[0] === $('nome').value.trim()))) $('nome').value = f.nome.split(' ')[0]; };
+function aplicarQuem() { const q = $('quem').value; if (q === (minha?.id || '')) return; minha = q ? validarFicha(q === 'nova' ? EM_BRANCO : FICHAS.find(f => f.id === q)) : null; editando = q === 'nova'; guardarFicha(); if (minha) aba('ficha'); }
+
+/* ================= SEGREDOS =================
+   Tudo que o mestre manda é assinado: os outros só obedecem se a assinatura bater.
+   O que é "só para alguém" vai cifrado para o aparelho daquela pessoa. */
+const COFRE = {"pub":"BNs7z6bOTZujbTOVZpE+ZViX0V699pBs7aUoKgyMla/E4hsAXp9J254NAmSNn/VgPoo0xKQMIjwnZL2LgCa0rdc=","sal":"hwERDq4kTW8YpPXqBqWvvA==","iv":"ZVeN+GuHH8w+NMJ/","n":900000,"ct":"sF1pJRkYSd4v4NJh5gQ1l+XvhlOI8MzqGc3kTJaMxbQ1SjNWPGnioJTuox+ncO9glEd+ujdRRzghtTalw5rG9IuJFwoASs5p3Kb1it/wtRc7N9sfohycz9DbgFRkHoEgyYbvzSs5frf4I7gkto2Oc6KsX8JQ3SItI2XyzR4dxv7N/+RJN/K+Rz2t//N4pJKAopiFhYILRO0XSJM/BTGf7HJg+maIj+Ec3lgZNuEXv2R712QmmcueOT8hr4BKOSyur3+Dmd7ZPPlrL+xUN4xCPzax8kkvoSHkDVVkZfhT4Ptx1ofz4VeoplPvOnjezdM9IgRfMmo+X7SAy3QXhPBzRxQNPS8HKXis+QY5MDIGibzNwNMVOhU4+pW6dHCtnMkXN4jWt5/Dqz5IGjTrFHGq7AqGGkyq0z83llsu+vcyoPYOWnSzIAbJE2Jp3eE9fGK1MJXZtEQB3JLM/9J5uXeMn/J/m198MZF5BUpb0xLPCgU8ZsRBeG4vl23DvOWgi+RQ9vryd8JTJ7ePTl/F53+NzDgOlS1QqtfEGwxNZEQv9ny5K9GgsiW+ioeimsmXZHw1gemaSZ3iFmzCFuVMXr01vY7nCiRxfybK1CiJF3nKZvq6tiOB46zvrPK9jMDTUuhzd4BZuc72XPAsYvPi/Z4FzuMZMqXtKLGWODowpMjlZlo9VA=="};
+const te = new TextEncoder(), td = new TextDecoder(), ECDH = { name:'ECDH', namedCurve:'P-256' }, ECDSA = { name:'ECDSA', hash:'SHA-256' };
+let mestre = null, mestreId = null, extras = [], parChaves, minhaPub = '';
+const pubMestre = crypto.subtle?.importKey('raw', de64(COFRE.pub), { name:'ECDSA', namedCurve:'P-256' }, false, ['verify']);
+const aes = (raw, usos) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, usos);
+const cifrar = async (k, dados) => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, k, dados)), o = new Uint8Array(12+c.length); o.set(iv); o.set(c,12); return b64(o); };
+const decifrar = async (k, s) => { const u = de64(s); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: u.slice(0,12) }, k, u.slice(12))); };
+async function gerarChaves() { parChaves = await crypto.subtle.generateKey(ECDH, false, ['deriveKey']); minhaPub = b64(new Uint8Array(await crypto.subtle.exportKey('raw', parChaves.publicKey))); }
+const combinar = async pub => crypto.subtle.deriveKey({ name:'ECDH', public: await crypto.subtle.importKey('raw', de64(pub), ECDH, false, []) }, parChaves.privateKey, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+async function abrirCofre(dados) { mestre = await crypto.subtle.importKey('pkcs8', de64(dados.pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); extras = dados.extras.map(validarFicha); }
+async function entrarMestre(senha) {
+  const k = await crypto.subtle.deriveKey({ name:'PBKDF2', salt: de64(COFRE.sal), iterations: COFRE.n, hash:'SHA-256' }, await crypto.subtle.importKey('raw', te.encode(senha), 'PBKDF2', false, ['deriveKey']), { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  let t; try { t = td.decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: de64(COFRE.iv) }, k, de64(COFRE.ct))); } catch { return false; }
+  await abrirCofre(JSON.parse(t)); try { sessionStorage.setItem('dados-mestre', t); } catch {} return true;
+}
+async function mandar(acao) { if (!mestre) return; const c = JSON.stringify({ ...acao, n: uid() }); await enviar({ k:'m', de: eu.id, c, s: b64(new Uint8Array(await crypto.subtle.sign(ECDSA, mestre, te.encode(c)))) }, 1); }
+const ordensVistas = new Set();
+async function ordem(m) {
+  if (typeof m.c !== 'string' || !await crypto.subtle.verify(ECDSA, await pubMestre, de64(m.s), te.encode(m.c))) return;
+  const a = JSON.parse(m.c); if (ordensVistas.has(a.n)) return; ordensVistas.add(a.n);
+  if (a.a === 'sou') { mestreId = m.de; mostrarGente(); }
+  else if (a.a === 'ini') { if (!mestre && a.seq > (iniVista?.seq || 0)) { const antes = iniVista; iniVista = a; pintarIni(antes); } }
+  else if (a.a === 'ajuste') { if (a.para === eu.id && minha && ['pv','pe','san'].includes(a.c)) { minha[a.c+'A'] = int(a.v, 0, minha[a.c], minha[a.c+'A']); guardarFicha(); } }
+  else if (a.a === 'pista') chegaPista(a.h, m.de, true);
+  else if (a.a === 'tirar') { const i = recados.findIndex(x => x.id === a.id); if (i >= 0) { recados.splice(i,1); pintarRecados(); } if (aberta === a.id) fecharPista(); }
+}
+
+/* ---------- pistas: texto e arquivo em pedaços ---------- */
+const naoEMeu = new Set(), recados = [], enviadas = [], chegando = new Map(); let aberta = null, filaPistas = [];
+const PEDACO = 32000, LIMITE = 1500000;
+const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
+async function mandarPista(p, para) {          // para: null = todos, ou lista de ids
+  const raw = crypto.getRandomValues(new Uint8Array(32)), k = await aes(raw, ['encrypt']), bytes = p.bytes, n = bytes ? Math.ceil(bytes.length/PEDACO) : 0;
+  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
+  const h = { id: p.id, n, pub: minhaPub, meta: await cifrar(k, te.encode(JSON.stringify(meta))) };
+  if (para) { h.para = []; for (const id of para) { const g = gente.get(id); if (g?.pk) h.para.push({ id, w: await cifrar(await combinar(g.pk), raw) }); } } else h.k = b64(raw);
+  if (mestre) await mandar({ a:'pista', h }); else await enviar({ k:'p', de: eu.id, h }, 1);
+  for (let i = 0; i < n; i++) { await enviar({ k:'parte', de: eu.id, id: p.id, i, d: await cifrar(k, bytes.subarray(i*PEDACO, (i+1)*PEDACO)) }, 1); p.anda?.(Math.round((i+1)/n*100)); await new Promise(r => setTimeout(r, 70)); }
+}
+async function chegaPista(h, de, oficial) {
+  if (!h || typeof h.id !== 'string' || !(h.n >= 0 && h.n <= 60)) return;
+  let raw; if (h.k) raw = de64(h.k); else { const w = h.para?.find(x => x.id === eu.id); if (!w) { naoEMeu.add(h.id); chegando.delete(h.id); return; } raw = await decifrar(await combinar(h.pub), w.w); }
+  if (recados.some(x => x.id === h.id)) { enviar({ k:'recebi', de: eu.id, id: h.id }, 1); return; }
+  const c = guardaPedaco(h.id); c.k = await aes(raw, ['decrypt']); c.meta = JSON.parse(td.decode(await decifrar(c.k, h.meta))); c.h = h; c.oficial = oficial; c.so = !h.k; c.de = de; montarPista(h.id);
+}
+async function montarPista(id) {
+  const c = chegando.get(id); if (!c?.h) return; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) return;
+  chegando.delete(id); const m = c.meta; let bytes = null;
+  if (c.h.n) { const l = []; for (const s of c.p.slice(0,c.h.n)) l.push(await decifrar(c.k, s)); bytes = new Uint8Array(await new Blob(l).arrayBuffer()); if (b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) !== m.sha) return; }
+  enviar({ k:'recebi', de: eu.id, id }, 1);
+  if (m.tipo === 'ficha') { if (c.oficial) { minha = validarFicha(m.ficha); editando = false; guardarFicha(); aba('ficha'); avisar('O mestre entregou sua ficha: ' + minha.nome); } return; }
+  const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', quando: Date.now() };
+  recados.unshift(r); pintarRecados(); if (aberta) filaPistas.push(id); else verPista(id);
+}
+const avisar = t => { $('faixa').className = ''; $('faixa').replaceChildren(el('span', t)); };
+const MOSTRA = { img: /^image\/(png|jpeg|webp|gif)$/, audio: /^audio\/(mpeg|mp3|ogg|wav|x-wav|mp4|aac|webm)$/, video: /^video\/(mp4|webm)$/ };
+let endereco = null;
+function corpoArquivo(r) {
+  if (!r.bytes) return null; const t = Object.keys(MOSTRA).find(k => MOSTRA[k].test(r.mime)), pdf = r.mime === 'application/pdf';
+  endereco = URL.createObjectURL(new Blob([r.bytes], { type: t || pdf ? r.mime : 'application/octet-stream' }));
+  if (t) { const e = el(t); e.src = endereco; if (t === 'img') e.alt = r.tit || 'Imagem enviada'; else e.controls = true; return e; }
+  const a = el('a', (pdf ? 'Abrir ' : 'Baixar ') + r.arq); a.href = endereco; if (pdf) a.target = '_blank'; else a.download = r.arq; a.style.color = '#c9b3ff'; return a;
+}
+function verPista(id) {
+  const r = recados.find(x => x.id === id); if (!r) return proxima(); if (endereco) { URL.revokeObjectURL(endereco); endereco = null; }
+  aberta = id; r.visto = true; pintarRecados(); const c = $('piC'), t = el('h2', r.tit || (r.txt ? 'Recado' : 'Você vê isto')); t.id = 'piTit';
+  c.replaceChildren(t, el('p', (r.so ? 'Só para você. ' : 'Para todos. ') + (r.quem === 'Mestre' ? 'Do mestre.' : r.quem + ' mostrou.'), 'fraco'));
+  const a = corpoArquivo(r); if (a) c.append(a); if (r.txt) c.append(el('p', r.txt, 'txt'));
+  const rod = el('div', null, 'chips'), fe = bt('Fechar', () => fecharPista(), 'forte'); fe.style.flex = '1';
+  if (r.so) { if (r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar para alguém', () => escolherPerto(r))); }
+  rod.append(fe); c.append(rod); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
+}
+function escolherPerto(r) {
+  const c = $('piC'), t = el('h2','Quem está perto de você?'), sel = new Set(), l = el('div', null, 'chips'); t.id = 'piTit';
+  const ok = bt('Mostrar', async () => { ok.disabled = true; ok.textContent = 'Mostrando…'; await mandarPista({ ...r, id: uid(), anda: x => ok.textContent = 'Mostrando… '+x+'%' }, [...sel]); fecharPista(); avisar('Você mostrou para ' + [...sel].map(i => gente.get(i)?.nome).filter(Boolean).join(', ')); }, 'forte'); ok.disabled = true; ok.style.flex = '1';
+  for (const [id,g] of gente) if (id !== mestreId) { const b = bt(g.nome, () => { sel.has(id) ? sel.delete(id) : sel.add(id); b.setAttribute('aria-pressed', sel.has(id)); ok.disabled = !sel.size; }); b.setAttribute('aria-pressed', false); l.append(b); }
+  const f = el('div', null, 'chips'); f.append(bt('Voltar', () => verPista(r.id)), ok);
+  c.replaceChildren(t, el('p', 'Só marque quem está perto do seu personagem na cena. Quem está longe não teria como ver.', 'perto'), l.children.length ? l : el('p','Não tem mais ninguém na mesa.','fraco'), f);
+}
+const proxima = () => { const p = filaPistas.shift(); p ? verPista(p) : (aberta = null, $('pista').hidden = true, $('app').inert = !$('entrar').hidden); };
+function fecharPista() { $('piC').replaceChildren(); if (endereco) { URL.revokeObjectURL(endereco); endereco = null; } proxima(); }
+function pintarRecados() {
+  $('semRec').hidden = recados.length > 0; const novo = recados.some(r => !r.visto);
+  document.querySelectorAll('[data-a=rec]').forEach(b => b.classList.toggle('novo', novo));
+  $('recados').replaceChildren(...recados.map(r => { const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? 'Só para você, ' : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), bt('Ver de novo', () => verPista(r.id))); return li; }));
+}
+
+/* ---------- iniciativa ---------- */
+let iniVista = null, ini = null; const iniJa = new Set();
+const ehMinhaVez = v => v?.fase === 'ordem' && v.ordem?.some(o => o.vez && !o.npc && o.nome === eu.nome);
+function pintarIni(antes) {
+  const c = $('ini'), v = iniVista; c.hidden = !v || !v.fase; if (c.hidden) { c.replaceChildren(); return; }
+  if (v.fase === 'rolando') {
+    const ja = iniJa.has(v.id) || v.ordem.some(o => !o.npc && o.nome === eu.nome);
+    c.replaceChildren(el('strong', 'Iniciativa!'), ...(mestre ? [el('span', 'Esperando os jogadores')] : ja ? [el('span', 'Você já rolou. Esperando os outros.')] : [bt('Rolar iniciativa', () => { if (rolarPericia('Iniciativa', 0, v.id)) { iniJa.add(v.id); pintarIni(); } }, 'chama')]), ...v.ordem.map(o => el('span', o.nome + (o.v == null ? '' : ': ' + o.v), 'chip')));
+    return;
+  }
+  c.replaceChildren(el('strong', 'Rodada ' + v.rodada), ...v.ordem.map(o => { const s = el('span', o.nome, 'chip' + (o.vez ? ' vez' : '') + (o.npc ? ' npc' : '')); if (o.v != null) s.append(el('b', o.v)); return s; }));
+  const s = c.querySelector('.vez'); if (s) c.scrollLeft = s.offsetLeft - c.offsetLeft - c.clientWidth/2 + s.clientWidth/2;
+  const da = x => x?.ordem?.find(o => o.vez)?.nome;
+  if (antes?.fase !== 'ordem' || da(antes) !== da(v) || antes.rodada !== v.rodada) if (!ehMinhaVez(v)) avisar('Vez de ' + (da(v) || '???'));
+  if (ehMinhaVez(v) && !(ehMinhaVez(antes) && antes.rodada === v.rodada)) { avisar('É a sua vez!'); $('faixa').className = 'crit'; if (som && audio) [392,587].forEach((f,i) => tom(f, f, .2, .4, i*.14, 'triangle')); }
+}
+const publica = () => ini ? { a:'ini', seq: Date.now(), id: ini.id, fase: ini.fase, rodada: ini.rodada, ordem: ini.ordem.map(o => ({ nome: o.npc && o.oculto ? '???' : o.nome, v: o.npc ? null : o.v, npc: !!o.npc, vez: ini.fase === 'ordem' && o.u === ini.vez })) } : { a:'ini', seq: Date.now(), fase: '' };
+const chaveIni = o => o.k ?? o.v + (o.d||0)/1000;
+function iniMudou() { if (ini) ini.ordem.sort((a,b) => chaveIni(b)-chaveIni(a)); salvar('ini', ini); const antes = iniVista; iniVista = publica(); mandar(iniVista); pintarIni(antes); pintarMestreIni(); }
+function iniRecebe(r) { if (!mestre || !ini || r.ini !== ini.id) return; const v = calcular(r).total, o = ini.ordem.find(x => !x.npc && x.nome === r.nome); if (o) return; ini.ordem.push({ u: uid(), nome: r.nome, v, d: r.bonus }); iniMudou(); }
+function andarVez(d) { const o = ini.ordem, i = o.findIndex(x => x.u === ini.vez); let j = i+d; if (j >= o.length) { j = 0; ini.rodada++; } if (j < 0) { if (ini.rodada < 2) return; j = o.length-1; ini.rodada--; } ini.vez = o[j].u; iniMudou(); }
+function pintarMestreIni() {
+  const c = $('mIni');
+  if (!ini) { c.replaceChildren(el('p','Quando você pedir, aparece um botão de rolar na tela de cada jogador e a ordem se monta sozinha.','fraco'), bt('Pedir iniciativa', () => { ini = { id: uid().slice(0,12), fase:'rolando', rodada:1, ordem:[], vez:null }; iniMudou(); }, 'forte')); return; }
+  const jog = [...gente].filter(([id]) => id !== mestreId).map(([,g]) => g.nome), falta = jog.filter(n => !ini.ordem.some(o => !o.npc && o.nome === n));
+  const l = el('ul', null, 'linhas');
+  ini.ordem.forEach((o,i) => { const li = el('li', null, 'ord' + (ini.fase === 'ordem' && o.u === ini.vez ? ' vez' : '')), subir = () => { o.k = chaveIni(ini.ordem[i-1]) + .00001; iniMudou(); };
+    const s = bt('↑', subir), x = bt('✕', () => { if (ini.vez === o.u) ini.vez = (ini.ordem[i+1] || ini.ordem[0])?.u; ini.ordem.splice(i,1); if (!ini.ordem.some(y => y.u === ini.vez)) ini.vez = ini.ordem[0]?.u || null; iniMudou(); }); s.setAttribute('aria-label','Subir '+o.nome); x.setAttribute('aria-label','Tirar '+o.nome); s.disabled = !i;
+    li.append(el('span', o.v + '  ' + o.nome)); if (o.npc) li.append(bt(o.oculto ? 'Revelar' : 'Esconder', () => { o.oculto = !o.oculto; iniMudou(); })); li.append(s, x); l.append(li); });
+  const f = el('form', null, 'cx'), n = el('input'), q = el('input'), b = el('input'), oc = el('input'), lc = el('label', null, 'ck'), li = el('div', null, 'lado');
+  n.type = q.type = b.type = 'text'; n.id = 'npcN'; q.id = 'npcQ'; b.id = 'npcB'; oc.id = 'npcO'; n.maxLength = 24; n.placeholder = 'Nome do inimigo'; n.setAttribute('aria-label','Nome do inimigo'); q.value = '1'; b.value = '0'; q.inputMode = 'numeric'; q.setAttribute('aria-label','Quantos d20'); b.setAttribute('aria-label','Bônus'); oc.type = 'checkbox'; lc.append(oc, 'Aparecer como ???');
+  li.append('d20', q, 'Bônus', b);
+  const ad = el('button','Adicionar inimigo'); f.append(n, li, lc, ad);
+  f.onsubmit = e => { e.preventDefault(); if (!n.value.trim()) return n.focus(); const k = int(parseInt(q.value),0,10,1), z = int(parseInt(b.value.replace('−','-')),-50,50,0), r = Array.from({ length: k || 2 }, () => sortear(20)); ini.ordem.push({ u: uid(), nome: n.value.trim(), v: (k ? Math.max(...r) : Math.min(...r)) + z, d: z, npc: true, oculto: oc.checked }); iniMudou(); };
+  const ac = el('div', null, 'chips');
+  if (ini.fase === 'rolando') { const ir = bt('Começar a ordem', () => { ini.fase = 'ordem'; ini.vez = ini.ordem[0].u; ini.rodada = 1; iniMudou(); }, 'forte'); ir.disabled = !ini.ordem.length; ir.style.flex = '1'; ac.append(ir); }
+  else { const px = bt('Próximo', () => andarVez(1), 'forte'); px.style.flex = '1'; px.disabled = !ini.ordem.length; const vt = bt('Voltar', () => andarVez(-1)); vt.disabled = !ini.ordem.length; ac.append(vt, px); }
+  const tenho = ['npcN','npcQ','npcB'].map(i => $(i)?.value), foco = document.activeElement?.id;
+  c.replaceChildren(el('p', ini.fase === 'ordem' ? 'Rodada ' + ini.rodada : falta.length ? 'Falta rolar: ' + falta.join(', ') : jog.length ? 'Todo mundo rolou.' : 'Esperando os jogadores entrarem.', 'fraco'), ac, l, f, bt('Encerrar iniciativa', () => { ini = null; iniMudou(); }));
+  if (tenho[0] && ini.ordem.at(-1)?.nome !== tenho[0] && !ini.ordem.some(o => o.nome === tenho[0])) { n.value = tenho[0]; q.value = tenho[1]; b.value = tenho[2]; } if (foco?.startsWith('npc')) $(foco)?.focus();
+}
+
+/* ---------- painel do mestre ---------- */
+let para = null, arquivo = null;                // para: null = todos, Set = só estes
+const jogadores = () => [...gente].filter(([id]) => id !== mestreId && id !== eu.id);
+function pintarPara() {
+  const js = jogadores(); if (para) for (const id of para) if (!gente.has(id)) para.delete(id);
+  const t = bt('Todos', () => { para = null; pintarPara(); }); t.setAttribute('aria-pressed', !para);
+  $('mPara').replaceChildren(t, ...js.map(([id,g]) => { const b = bt('Só ' + g.nome, () => { para ??= new Set(); para.has(id) ? para.delete(id) : para.add(id); if (!para.size) para = null; pintarPara(); }); b.setAttribute('aria-pressed', !!para?.has(id)); return b; }));
+  $('mPerto').closest('label').hidden = !para; $('mEnv').textContent = para ? 'Mostrar só para ' + [...para].map(i => gente.get(i).nome).join(', ') : 'Mostrar para todos';
+}
+async function prepararArquivo(f) {
+  if (/^image\/(png|jpeg|webp|bmp|avif|heic)$/.test(f.type) || (f.type.startsWith('image/') && f.size > LIMITE)) {
+    const b = await createImageBitmap(f); let e = Math.min(1, 1600/Math.max(b.width, b.height)), q = .84;
+    for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width*e)); c.height = Math.max(1, Math.round(b.height*e)); const g = c.getContext('2d'); g.drawImage(b,0,0,c.width,c.height); const z = await new Promise(r => c.toBlob(r, 'image/webp', q)); if (z.size <= 420000 || i === 5) return { bytes: new Uint8Array(await z.arrayBuffer()), mime: z.type, arq: f.name }; e *= .82; q -= .06; }
+  }
+  if (f.size > LIMITE) throw new Error('Arquivo grande demais: o limite é 1,5 MB. Para vídeo ou áudio maior, mande o link na mensagem.');
+  return { bytes: new Uint8Array(await f.arrayBuffer()), mime: f.type, arq: f.name };
+}
+$('mArq').onchange = async e => { const f = e.target.files[0]; arquivo = null; if (!f) { $('mNome').textContent = 'Imagem, PDF, áudio ou vídeo curto'; return; } $('mNome').textContent = 'Preparando…'; try { arquivo = await prepararArquivo(f); $('mNome').textContent = f.name; } catch (x) { $('mNome').textContent = x.message?.startsWith('Arquivo') ? x.message : 'Não consegui abrir esse arquivo.'; } e.target.value = ''; };
+$('mostra').onsubmit = async e => {
+  e.preventDefault(); const tit = $('mTit').value.trim(), txt = $('mTxt').value.trim(); if (!tit && !txt && !arquivo) { $('mSit').textContent = 'Escreva uma mensagem ou escolha um arquivo.'; return; }
+  const p = { id: uid(), tit, txt, ...(arquivo || {}), perto: !!para && $('mPerto').checked }, ids = para ? [...para] : null;
+  const v = { ...p, ids, alvo: (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })), ok: new Set() }; enviadas.unshift(v);
+  $('mTit').value = $('mTxt').value = ''; arquivo = null; $('mNome').textContent = 'Imagem, PDF, áudio ou vídeo curto'; $('mSit').textContent = ''; pintarEnviadas(); await despachar(v);
+};
+async function despachar(v) { v.vai = 0; pintarEnviadas(); await mandarPista({ ...v, anda: x => { v.vai = x; pintarEnviadas(); } }, v.ids); v.vai = null; pintarEnviadas(); }
+function pintarEnviadas() {
+  $('cxEnv').hidden = !enviadas.length;
+  $('enviados').replaceChildren(...enviadas.slice(0,20).map(v => { const li = el('li'), b = el('div', null, 'chips'), ok = v.alvo.filter(a => v.ok.has(a.nome)), nao = v.alvo.filter(a => !v.ok.has(a.nome));
+    li.append(el('strong', v.tit || v.txt?.slice(0,50) || v.arq), el('span', v.vai != null ? 'Enviando… ' + (v.bytes ? v.vai + '%' : '') : (v.ids ? 'Só para alguns. ' : 'Para todos. ') + (ok.length ? 'Chegou para ' + ok.map(a => a.nome).join(', ') + '.' : '') + (nao.length ? ' Ainda não chegou para ' + nao.map(a => a.nome).join(', ') + '.' : ''), 'fraco'));
+    const re = bt('Enviar de novo', () => { if (v.ids) { v.ids = [...gente].filter(([,g]) => v.alvo.some(a => a.nome === g.nome)).map(([i]) => i); } else v.alvo = jogadores().map(([i,g]) => ({ i, nome: g.nome })); despachar(v); }); re.disabled = v.vai != null;
+    b.append(re, bt('Tirar da tela deles', () => { mandar({ a:'tirar', id: v.id }); enviadas.splice(enviadas.indexOf(v),1); pintarEnviadas(); })); li.append(b); return li; }));
+}
+function pintarJogadores() {
+  const js = jogadores(); $('semJog').hidden = js.length > 0;
+  if (document.activeElement?.closest?.('#jogadores select')) return;
+  $('jogadores').replaceChildren(...js.map(([id,g]) => { const li = el('li'), f = g.f; li.append(el('strong', g.nome + (f ? ', ' + f.p : '')));
+    if (f) { const sit = situacao(f); if (sit) li.append(el('span', sit, 'perto')); const m = el('div', null, 'mini'); for (const [k,n] of VITAIS) { const d = el('div'), mu = x => () => { f[k+'A'] = Math.max(0, Math.min(f[k], f[k+'A']+x)); mandar({ a:'ajuste', para: id, c: k, v: f[k+'A'] }); pintarJogadores(); }; const a = bt('−', mu(-1)), b = bt('+', mu(1)); a.setAttribute('aria-label', 'Tirar '+n+' de '+g.nome); b.setAttribute('aria-label', 'Dar '+n+' para '+g.nome); d.append(el('small', n), a, el('span', f[k+'A']+'/'+f[k]), b); m.append(d); } li.append(m); }
+    const s = el('select'); s.setAttribute('aria-label','Entregar ficha para '+g.nome); s.append(new Option('Entregar uma ficha…',''), ...[...FICHAS, ...extras].map(x => new Option(x.nome, x.id))); s.onchange = () => { const x = [...FICHAS, ...extras].find(y => y.id === s.value); s.blur(); if (x) mandarPista({ id: uid(), tipo:'ficha', ficha: x }, [id]); s.value = ''; }; li.append(s); return li; }));
+}
+function pintarMestre() { if (!mestre) return; pintarPara(); pintarJogadores(); pintarMestreIni(); }
+function virarMestre() { document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); pintarMestre(); aba('mestre'); if (ini) iniMudou(); }
+$('souMestre').onclick = () => { $('cxMestre').hidden = !$('cxMestre').hidden; if (!$('cxMestre').hidden) $('senha').focus(); };
 
 /* ---------- sons: feitos na hora, sem arquivo ---------- */
 let audio, ruido, saida;
@@ -555,6 +912,9 @@ function somFinal(c) {
   if (c === 'crit') [523,659,784,1047].forEach((f,i) => tom(f, f, .22, .7, i*.09, 'triangle'));
   else if (c === 'falha') [196,147,98].forEach((f,i) => tom(f, f*.8, .25, .5, i*.16, 'sawtooth'));
 }
+
+
+opcoesFicha(); pintarFicha(); pintarRecados(); if (minha) aba('ficha');
 
 /* ================= CENA 3D ================= */
 async function criarCena() {
