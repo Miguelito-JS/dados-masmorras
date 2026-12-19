@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@700&display=swap">
 <style>
-:root{color-scheme:dark;--fundo:#07040a;--painel:#110a18;--campo:#1d1329;--linha:#43305c;--texto:#f5f1fb;--fraco:#b9abd0;--sangue:#e0182f;--energia:#2f57e8;--roxo:#8a3ff0;--titulo:Cinzel,Georgia,serif}
+:root{color-scheme:dark;--fundo:#07040a;--painel:#110a18;--campo:#1d1329;--linha:#43305c;--texto:#f5f1fb;--fraco:#b9abd0;--sangue:#e0182f;--energia:#2f57e8;--roxo:#8a3ff0;--titulo:Cinzel,Georgia,serif;--marca:linear-gradient(135deg,#e0182f,#8a3ff0 55%,#2f57e8)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--fundo);color:var(--texto);font:400 17px/1.35 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow:hidden}
@@ -20,18 +20,43 @@ button:disabled{opacity:.4;cursor:default}
 [hidden]{display:none!important}
 h2{font:700 19px/1.2 var(--titulo);margin:0}
 select,input[type=text],#nome{height:44px;background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:0 10px;width:100%}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--roxo)}
+input[type=checkbox]{appearance:none;flex:none;width:28px;height:28px;margin:0;border-radius:50%;border:2px solid var(--roxo);background:var(--campo);cursor:pointer}
+input[type=checkbox]:checked{border-color:#fff;background:radial-gradient(circle,#fff 0 4px,#0000 5px),var(--marca)}
+/* rolagem nas cores da campanha */
+::-webkit-scrollbar{width:12px;height:8px}
+::-webkit-scrollbar-track{background:#0c0712}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--sangue),var(--roxo),var(--energia)) padding-box;border:3px solid #0000;border-radius:9px}
+::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--roxo) #0c0712}}
+/* listas de escolha (onde o navegador permite; nos outros fica a lista do aparelho) */
+@supports (appearance:base-select){
+ select,::picker(select){appearance:base-select}
+ select{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+ select:hover,select:open{border-color:#b68cff}
+ select::picker-icon{color:#b68cff;font-size:13px;transition:rotate .15s}
+ select:open::picker-icon{rotate:180deg}
+ ::picker(select){margin-top:6px;max-height:330px;padding:6px;border:1px solid var(--roxo);border-radius:12px;background:#110a18;color:var(--texto);box-shadow:0 10px 24px #000c;scrollbar-width:thin;scrollbar-color:#8a3ff0 #110a18;font:400 17px/1.35 "Alegreya Sans",system-ui,sans-serif}
+ option{padding:8px 12px;border-radius:8px;min-height:40px}
+ option:hover,option:focus-visible{background:#33205a;outline:none}
+ option:checked{background:linear-gradient(90deg,#a80f22,#6a2bc4);color:#fff;font-weight:700}
+ option::checkmark{display:none}
+}
 #app{height:100%;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/352px minmax(0,1fr) 290px;grid-template-areas:"topo topo topo" "ctl mesa log"}
 header{grid-area:topo;display:flex;align-items:center;gap:8px 16px;padding:6px 16px;background:linear-gradient(90deg,#3d0610,#1a0a26 45%,#0f1445)}
 header img{height:56px;width:150px;object-fit:cover;object-position:50% 52%;mix-blend-mode:screen}
 #gente{flex:1;display:flex;gap:4px 16px;overflow-x:auto;white-space:nowrap;font-weight:500}
 #gente span{flex:none}
-.sw,#gente span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--c);border:2px solid var(--n);margin-right:6px;vertical-align:-1px}
+.sw,#gente span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--n);margin-right:6px;vertical-align:-1px}
 #estado{color:var(--fraco);white-space:nowrap}
+#estado::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:#6d6280}
+#estado.on{color:#fff;font-weight:500}
+#estado.on::before{background:#ff2339;animation:pisca 1.3s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.15}}
 #mesa{grid-area:mesa;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 #tela{position:relative;overflow:hidden}
-#tela canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#faixa{display:flex;justify-content:center;align-items:center;gap:16px;height:84px;padding:0 16px;font-size:20px;background:#0c0712}
+#tela canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#tela.pega canvas{cursor:grabbing}
+#faixa{text-align:center;display:flex;justify-content:center;align-items:center;gap:16px;height:84px;padding:0 16px;font-size:20px;background:#0c0712}
 #faixa b{font:700 60px/1 var(--titulo)}
 .crit #faixa,#faixa.crit{background:linear-gradient(90deg,#101a6b,#4a1aa0)}
 #faixa.falha{background:linear-gradient(90deg,#7c0817,#3a0410)}
@@ -52,16 +77,18 @@ header img{height:56px;width:150px;object-fit:cover;object-position:50% 52%;mix-
 #testes small{display:block;font-weight:400;font-size:14px}
 #normal{grid-column:1/3;order:-1;background:#f5f1fb;color:#180c26!important;border-color:#f5f1fb}
 #des{background:#a80f22;border-color:#d93046}#van{background:#2443bd;border-color:#5a7bff}
-#tipos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#tipos div{display:flex;flex-direction:column}
-#tipos .mais{position:relative;padding:6px 0 4px;min-height:72px;font-weight:700}
-#tipos svg{display:block;margin:0 auto;width:42px;height:42px;fill:none;stroke:#a98bd8;stroke-width:2.5;stroke-linejoin:round}
+#tipos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;padding-top:4px}
+#tipos div{position:relative;display:grid}
+#tipos button{min-height:82px;font-weight:700;border-radius:12px}
+#tipos .mais{padding:8px 0 4px}
+#tipos svg{display:block;margin:0 auto 2px;width:42px;height:42px;fill:none;stroke:#a98bd8;stroke-width:2.5;stroke-linejoin:round}
 #tipos .tem svg{fill:var(--c);stroke:var(--n)}
-#tipos i{position:absolute;top:4px;right:5px;min-width:22px;border-radius:11px;background:var(--sangue);font-style:normal;font-size:15px;line-height:22px}
-#tipos .tem .mais{border-radius:8px 8px 0 0;border-color:#b68cff}
-#tipos .menos{border-radius:0 0 8px 8px;border-top:0;padding:0;font-size:22px;line-height:1;visibility:hidden}
-#tipos .tem .menos{visibility:visible}
+#tipos .tem .mais{border-color:#b68cff;background:#2d1a4d}
+#tipos i{position:absolute;top:-7px;right:0;min-width:26px;border-radius:13px;background:var(--sangue);font-style:normal;font-size:16px;line-height:26px;text-align:center;pointer-events:none}
+#tipos .menos{position:absolute;top:-11px;left:-4px;width:36px;min-height:36px;padding:0;border:4px solid var(--painel);border-radius:50%;background:#6a3fb5;color:#fff;font-size:20px;line-height:1;display:none}
+#tipos .tem .menos{display:block}
 #limpar{flex:none}
+#zerar{color:var(--fraco);padding:4px}
 .forte{background:linear-gradient(90deg,#b4122a,#7a2bd0 60%,#2f57e8);border-color:#a673ff;color:#fff;font-weight:700;font-size:19px;min-height:52px}
 label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 #log{grid-area:log;background:var(--painel);display:flex;flex-direction:column}
@@ -76,7 +103,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 #vazio{color:var(--fraco);padding:8px 16px}
 #abas{display:none}
 #entrar{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#050208b8;overflow:auto;z-index:2}
-#entrar form{width:min(560px,100%);background:#07040a;border:1px solid #6a3fb5;border-radius:14px;padding:18px 24px 24px;display:grid;gap:14px;box-shadow:-14px 0 40px #a3122a66,14px 0 40px #2f57e866}
+#entrar form{width:min(560px,100%);background:#07040a;border:1px solid #6a3fb5;border-radius:14px;padding:18px 24px 24px;display:grid;gap:14px;box-shadow:-8px 0 24px #a3122a55,8px 0 24px #2f57e855}
 #entrar img{width:min(330px,82%);margin:0 auto;display:block;-webkit-mask:radial-gradient(closest-side,#000 78%,#0000);mask:radial-gradient(closest-side,#000 78%,#0000)}
 #entrar p{margin:0;color:var(--fraco);text-align:center}
 #nome{height:52px;font-size:20px}
@@ -87,7 +114,17 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 #peles text,#grande text{fill:var(--n);stroke:none;font:700 17px var(--titulo);text-anchor:middle}
 #sua{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 #sua label{display:flex;align-items:center;gap:8px}
-#sua input{width:48px;height:44px;padding:3px;background:var(--campo);border:1px solid var(--linha);border-radius:8px}
+#sua .cor{width:44px;padding:0;border-radius:50%;border:3px solid #07040a;background:var(--v);box-shadow:0 0 0 2px var(--roxo)}
+#sua .cor[aria-expanded=true]{box-shadow:0 0 0 3px #fff}
+#paleta{display:grid;gap:12px;padding:14px;border:1px solid var(--roxo);border-radius:12px;background:var(--painel)}
+#sv{position:relative;height:130px;border-radius:10px;cursor:crosshair;touch-action:none;background:linear-gradient(#0000,#000),linear-gradient(90deg,#fff,hsl(var(--h) 100% 50%))}
+#sv i{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #000;background:var(--v);pointer-events:none}
+#matiz{appearance:none;width:100%;height:16px;margin:8px 0;border-radius:8px;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red);cursor:pointer}
+#matiz::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border-radius:50%;border:4px solid #fff;background:hsl(var(--h) 100% 50%);box-shadow:0 0 0 2px #000}
+#matiz::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:4px solid #fff;background:hsl(var(--h) 100% 50%)}
+#prontas{display:flex;flex-wrap:wrap;gap:8px}
+#prontas button{width:36px;min-height:36px;padding:0;border-radius:50%;background:var(--v);border:2px solid #fff5}
+#hex{width:110px!important}
 #sua select{width:auto}
 @media(max-width:1060px){
  #app{grid-template:auto minmax(0,1fr) auto minmax(0,320px)/minmax(0,1fr);grid-template-areas:"topo" "mesa" "abas" "ctl"}
@@ -97,7 +134,6 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
  #abas [aria-pressed=true]{border-color:#b68cff;background:var(--campo)}
  #app:not([data-aba=log]) #log,#app[data-aba=log] #ctl,#app[data-aba=teste] #livre,#app[data-aba=livre] #teste{display:none}
  #ctl{gap:10px;padding:12px 16px}#ctl h2,#log h2{display:none}
- #tipos{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#tipos svg{width:32px;height:32px}
  #faixa{height:60px}#faixa b{font-size:42px}
  #testes{grid-template-columns:1fr 1fr 1fr}#normal{grid-column:auto;order:0}
 }
@@ -105,8 +141,8 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
  header{display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 8px;padding:4px 10px}
  header img{width:104px;height:42px}header button{padding:4px 10px;font-size:15px}#estado{font-size:14px;white-space:normal;line-height:1.1}
  #gente{grid-column:1/5;grid-row:2;font-size:15px}
- #tipos i{top:-4px;right:-2px}#entrar form{padding:12px 16px 18px}#entrar img{width:240px}
- #copiar{display:none}
+ #entrar form{padding:12px 16px 18px}#entrar img{width:240px}
+ #copiar{display:none}#peles button{font-size:11.5px;letter-spacing:-.3px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -121,7 +157,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
   <button id="som" type="button" aria-pressed="true">Som</button>
   <button id="copiar" type="button">Copiar link</button>
  </header>
- <main id="mesa"><div id="tela"></div><div id="faixa" aria-live="polite">Escolha os dados e role</div></main>
+ <main id="mesa"><div id="tela"></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div></main>
  <nav id="abas"><button type="button" data-a="teste">Teste</button><button type="button" data-a="livre">Dados</button><button type="button" data-a="log">Histórico</button></nav>
  <div id="ctl">
   <section id="teste"><h2>Teste de perícia</h2>
@@ -146,8 +182,13 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
  <p id="frase">Coloque seu nome, monte seu dado e entre na mesa.</p>
  <label>Seu nome<input id="nome" maxlength="24" required placeholder="Jogador ou personagem"></label>
  <div><div style="margin-bottom:6px">Seu dado</div><div id="peles"></div></div>
- <div id="sua"><span id="grande"></span><label>Cor do dado <input type="color" id="corC"></label><label>Cor dos números <input type="color" id="corN"></label>
+ <div id="sua"><span id="grande"></span><label for="corC">Cor do dado <button type="button" class="cor" id="corC" aria-expanded="false" aria-controls="paleta"></button></label><label for="corN">Cor dos números <button type="button" class="cor" id="corN" aria-expanded="false" aria-controls="paleta"></button></label>
   <label>Acabamento <select id="acab"><option value="polido">Polido</option><option value="fosco">Fosco</option><option value="metal">Metal</option><option value="aceso">Números acesos</option></select></label></div>
+ <div id="paleta" hidden>
+  <div id="sv" tabindex="0" role="application" aria-label="Intensidade da cor: use as setas"><i></i></div>
+  <input id="matiz" type="range" min="0" max="360" aria-label="Tom da cor">
+  <div class="lado"><div id="prontas"></div><input id="hex" type="text" maxlength="7" spellcheck="false" aria-label="Código da cor"></div>
+ </div>
  <button class="forte" id="ok">Entrar na mesa</button>
 </form></div>
 
@@ -212,6 +253,7 @@ function calcular(r) {
   if (r.bonus) f += (r.bonus > 0 ? ' + ' : ' − ') + Math.abs(r.bonus);
   return { dados, total, formula: f, classe: nat === 20 ? 'crit' : nat === 1 ? 'falha' : '', nat };
 }
+const validarLance = l => l && ['x','z','a','f'].every(k => Number.isFinite(l[k])) ? { x: Math.max(-1,Math.min(1,l.x)), z: Math.max(-1,Math.min(1,l.z)), a: l.a % 7, f: Math.max(10,Math.min(26,l.f)) } : null;
 function validar(r) {
   if (!r || typeof r.id !== 'string' || r.id.length > 40 || !Array.isArray(r.dados) || !r.dados.length || r.dados.length > MAX) return null;
   const dados = [];
@@ -222,7 +264,7 @@ function validar(r) {
   return { id: r.id, nome: String(r.nome || '?').slice(0,24), pele: validarPele(r.pele), rotulo: String(r.rotulo || '').slice(0,60), dados,
     modo: ['maior','menor','soma'].includes(r.modo) ? r.modo : 'soma',
     bonus: Number.isInteger(r.bonus) && Math.abs(r.bonus) < 1000 ? r.bonus : 0,
-    semente: r.semente >>> 0, quando: Number.isFinite(r.quando) ? r.quando : Date.now() };
+    lance: validarLance(r.lance), semente: r.semente >>> 0, quando: Number.isFinite(r.quando) ? r.quando : Date.now() };
 }
 
 /* ---------- lista de rolagens ---------- */
@@ -309,6 +351,7 @@ function mostrarGente() {
 }
 function estado() {
   const on = clientes.some(c => c.connected);
+  $('estado').className = on ? 'on' : '';
   $('estado').textContent = on ? 'Ao vivo' : 'Sem conexão, tentando de novo…';
 }
 async function conectar() {
@@ -363,25 +406,57 @@ $('tipos').append(...TIPOS.map(t => {
   n.onclick = () => { pool[t] = Math.max(0, (pool[t]||0)-1); pintar(); };
   d.append(m, n); return d;
 }));
+{ const z = el('button', 'Limpar dados'); z.type = 'button'; z.id = 'zerar'; z.onclick = () => { TIPOS.forEach(t => pool[t] = 0); bonLivre = 0; pintar(); }; $('tipos').append(z); }
 function pintar() {
   passos.forEach(f => f());
   [...$('graus').children].forEach((b,i) => b.setAttribute('aria-pressed', GRAUS[i][0] === grau));
   for (const [id,x] of [['des',-1],['normal',0],['van',1]]) { const m = montar(x), b = grau+bon; $(id).lastChild.textContent = m.q+'d20' + (m.q > 1 ? ', '+(m.modo === 'maior' ? 'melhor' : 'pior') : '') + (b ? ' '+sinal(b) : ''); }
   $('tipos').style.setProperty('--c', eu.pele.c); $('tipos').style.setProperty('--n', eu.pele.n);
-  for (const d of $('tipos').children) { const q = pool[d.dataset.t]||0; d.className = q ? 'tem' : ''; const i = d.querySelector('i'); i.textContent = q; i.hidden = !q; }
+  $('zerar').disabled = !qtd() && !bonLivre;
+  for (const d of $('tipos').querySelectorAll('div')) { const q = pool[d.dataset.t]||0; d.className = q ? 'tem' : ''; const i = d.querySelector('i'); i.textContent = q; i.hidden = !q; }
   $('rolar').disabled = !qtd();
   $('rolar').textContent = qtd() ? 'Rolar ' + TIPOS.filter(t => pool[t]).map(t => pool[t]+'d'+t).join(' + ') + (bonLivre ? ' '+sinal(bonLivre) : '') : 'Escolha um dado';
 }
-let ultima = 0;
-function lancar(dados, modo, bonus, rotulo) {
-  if (!dentro || Date.now() - ultima < 500) return; ultima = Date.now();
-  const r = { id: uid(), nome: eu.nome, pele: eu.pele, dados, modo, bonus, rotulo, semente: sortear(2**31), quando: Date.now() };
-  if ($('secreta').checked) r.secreta = true; else enviar({ k:'rolou', de: eu.id, r });
-  receber(r);
+/* o que será rolado: botões do teste ou dados livres; puxar na mesa repete a última escolha */
+let fonte = 'normal', ultima = 0;
+function preparar(f) {
+  if (f === 'livre' && qtd()) return { tipos: TIPOS.flatMap(t => Array(pool[t]||0).fill(t)), modo: 'soma', bonus: bonLivre, rotulo: '' };
+  const x = { des: [-1,' com desvantagem'], van: [1,' com vantagem'] }[f] || [0,''], m = montar(x[0]);
+  return { tipos: Array(m.q).fill(20), modo: m.modo, bonus: grau+bon, rotulo: (per || 'Teste') + x[1] };
 }
-const testar = (x, nome) => { const m = montar(x); lancar(Array.from({ length: m.q }, () => ({ t:20, v: sortear(20) })), m.modo, grau+bon, (per || 'Teste') + nome); };
-$('des').onclick = () => testar(-1, ' com desvantagem'); $('normal').onclick = () => testar(0, ''); $('van').onclick = () => testar(1, ' com vantagem');
-$('rolar').onclick = () => { const d = []; TIPOS.forEach(t => { for (let i = 0; i < (pool[t]||0); i++) d.push({ t, v: sortear(t) }); }); if (d.length) lancar(d, 'soma', bonLivre, ''); };
+function lancar(f, lance) {
+  if (!dentro || Date.now() - ultima < 500) return false; ultima = Date.now(); fonte = f;
+  const { tipos, ...p } = preparar(f);
+  const r = { id: uid(), nome: eu.nome, pele: eu.pele, ...p, lance: validarLance(lance), dados: tipos.map(t => ({ t, v: sortear(t) })), semente: sortear(2**31), quando: Date.now() };
+  if ($('secreta').checked) r.secreta = true; else enviar({ k:'rolou', de: eu.id, r });
+  receber(r); return true;
+}
+for (const f of ['des','normal','van']) $(f).onclick = () => lancar(f);
+$('rolar').onclick = () => { if (qtd()) lancar('livre'); };
+$('teste').addEventListener('change', () => fonte = 'normal');
+$('teste').addEventListener('click', e => { if (e.target.closest('#graus,.passo')) fonte = 'normal'; });
+$('livre').addEventListener('click', e => { if (e.target.closest('#tipos,.passo')) fonte = 'livre'; });
+
+/* ---------- puxar os dados na mesa ---------- */
+let mao = null;
+$('tela').onpointerdown = e => { if (cena && dentro && !ocupado && e.isPrimary && !e.button) { mao = { id: e.pointerId, x: e.clientX, y: e.clientY, pegou: false }; $('tela').setPointerCapture(e.pointerId); } };
+$('tela').onpointermove = e => {
+  if (!mao || e.pointerId !== mao.id) return;
+  if (!mao.pegou) {
+    if (Math.hypot(e.clientX-mao.x, e.clientY-mao.y) < 10) return;
+    if (ocupado) { mao = null; return; }
+    mao.pegou = ocupado = true; $('tela').classList.add('pega');
+    const p = preparar(fonte); cena.segurar(p.tipos, eu.pele, e);
+    $('faixa').className = ''; $('faixa').replaceChildren(el('span', 'Solte para rolar: ' + (p.rotulo || $('rolar').textContent.replace('Rolar ', ''))));
+  }
+  cena.mover(e);
+};
+const soltar = e => {
+  if (!mao || e.pointerId !== mao.id) return; const m = mao; mao = null; if (!m.pegou) return;
+  $('tela').classList.remove('pega'); const lance = cena.soltar(); ocupado = false;
+  if (e.type === 'pointercancel' || !lancar(fonte, lance)) { $('faixa').replaceChildren(); andar(); }
+};
+$('tela').onpointerup = $('tela').onpointercancel = soltar;
 const aba = a => { $('app').dataset.aba = a; for (const b of $('abas').children) b.setAttribute('aria-pressed', b.dataset.a === a); };
 $('abas').onclick = e => e.target.dataset.a && aba(e.target.dataset.a); aba('teste');
 
@@ -408,14 +483,38 @@ $('limpar').onclick = () => { historico.length = 0; $('lista').replaceChildren()
 $('peles').append(...PELES.map(p => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', p.c); b.style.setProperty('--n', p.n); b.append(svg(FORMA[20], '20'), p.nome); b.onclick = () => { pele = { c:p.c, n:p.n, f:p.f }; marcar(); }; return b; }));
 $('grande').append(svg(FORMA[20], '20'));
 let pedido = 0;
+/* seletor de cor próprio: h = tom, s = saturação, v = brilho */
+let alvoCor = null, hsv = [0,0,0];
+const paraHex = ([h,s,v]) => '#' + [5,3,1].map(n => { const k = (n+h/60)%6; return Math.round((v - v*s*Math.max(0, Math.min(k, 4-k, 1)))*255).toString(16).padStart(2,'0'); }).join('');
+const paraHsv = x => { const [r,g,b] = [1,3,5].map(i => parseInt(x.slice(i,i+2),16)/255), v = Math.max(r,g,b), d = v-Math.min(r,g,b); return [d ? ((v === r ? (g-b)/d : v === g ? 2+(b-r)/d : 4+(r-g)/d)*60+360)%360 : hsv[0], v ? d/v : 0, v]; };
+function pintarPaleta() {
+  const p = $('paleta'); p.hidden = !alvoCor;
+  for (const [id,k] of [['corC','c'],['corN','n']]) $(id).setAttribute('aria-expanded', alvoCor === k);
+  if (!alvoCor) return;
+  const x = pele[alvoCor]; if (paraHex(hsv) !== x) hsv = paraHsv(x);
+  p.style.setProperty('--h', hsv[0]); p.style.setProperty('--v', x); $('matiz').value = hsv[0];
+  const b = $('sv').firstElementChild.style; b.left = hsv[1]*100+'%'; b.top = (1-hsv[2])*100+'%';
+  if (document.activeElement !== $('hex')) $('hex').value = x;
+}
+const usarHsv = () => { pele[alvoCor] = paraHex(hsv); marcar(); };
+const escolher = k => { alvoCor = alvoCor === k ? null : k; pintarPaleta(); if (alvoCor) $('paleta').scrollIntoView({ block: 'nearest' }); };
+$('corC').onclick = () => escolher('c'); $('corN').onclick = () => escolher('n');
+const noQuadro = e => { const q = $('sv').getBoundingClientRect(), f = v => Math.max(0, Math.min(1, v)); hsv = [hsv[0], f((e.clientX-q.left)/q.width), 1-f((e.clientY-q.top)/q.height)]; usarHsv(); };
+$('sv').onpointerdown = e => { $('sv').setPointerCapture(e.pointerId); noQuadro(e); };
+$('sv').onpointermove = e => { if (e.buttons) noQuadro(e); };
+$('sv').onkeydown = e => { const m = { ArrowLeft:[-.03,0], ArrowRight:[.03,0], ArrowUp:[0,.03], ArrowDown:[0,-.03] }[e.key]; if (!m) return; e.preventDefault(); hsv = [hsv[0], Math.max(0,Math.min(1,hsv[1]+m[0])), Math.max(0,Math.min(1,hsv[2]+m[1]))]; usarHsv(); };
+$('matiz').oninput = e => { hsv = [+e.target.value % 360, hsv[1], hsv[2]]; usarHsv(); pintarPaleta(); };
+$('hex').oninput = e => { const x = '#'+e.target.value.replace('#','').toLowerCase(); if (HEX.test(x)) { pele[alvoCor] = x; marcar(); } };
+$('hex').onblur = () => pintarPaleta(); $('hex').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
+$('prontas').append(...[['Sangue','#e0182f'],['Roxo','#8a3ff0'],['Azul','#2f57e8'],['Noite','#0d0716'],['Osso','#f5f1fb'],['Ouro','#c8932a']].map(([n,c]) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--v', c); b.setAttribute('aria-label', n); b.title = n; b.onclick = () => { pele[alvoCor] = c; marcar(); }; return b; }));
 const marcar = () => {
   [...$('peles').children].forEach((b,i) => b.setAttribute('aria-pressed', ['c','n','f'].every(k => PELES[i][k] === pele[k])));
   $('grande').style.setProperty('--c', pele.c); $('grande').style.setProperty('--n', pele.n);
-  $('corC').value = pele.c; $('corN').value = pele.n; $('acab').value = pele.f;
+  $('corC').style.setProperty('--v', pele.c); $('corN').style.setProperty('--v', pele.n); pintarPaleta(); $('acab').value = pele.f;
   if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; if (cena && !ocupado) cena.vestir(pele); });
 };
-$('corC').oninput = e => { pele.c = e.target.value; marcar(); }; $('corN').oninput = e => { pele.n = e.target.value; marcar(); }; $('acab').onchange = e => { pele.f = e.target.value; marcar(); };
-const abrir = v => { $('entrar').hidden = !v; $('app').inert = v; };
+$('acab').onchange = e => { pele.f = e.target.value; marcar(); };
+const abrir = v => { alvoCor = null; pintarPaleta(); $('entrar').hidden = !v; $('app').inert = v; };
 $('perso').onclick = () => { pele = { ...eu.pele }; $('frase').textContent = 'Mude seu nome ou o visual dos seus dados.'; $('ok').textContent = 'Salvar'; marcar(); abrir(true); $('nome').focus(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && dentro) abrir(false); });
 $('nome').value = eu.nome; $('app').inert = true;
@@ -624,17 +723,20 @@ async function criarCena() {
   }
 
   /* --- física: simula antes, depois gira o desenho para o número sorteado ficar em cima --- */
-  function simular(lista, semente) {
+  const casa = (i, n) => { const col = Math.max(2, Math.ceil(Math.sqrt(n))); return [(i%col-(Math.min(n,col)-1)/2)*2.35, (Math.floor(i/col)-(Math.ceil(n/col)-1)/2)*2.35]; };
+  const centro = (x, z, n) => { const c = Math.max(2, Math.ceil(Math.sqrt(n))), mx = Math.max(0, hw-1.3-(Math.min(n,c)-1)*1.175), mz = Math.max(0, hh-1.3-(Math.ceil(n/c)-1)*1.175); return [Math.max(-mx,Math.min(mx,x)), Math.max(-mz,Math.min(mz,z))]; };
+  function simular(lista, semente, lance) {
     let s = semente; const rnd = () => { s = s+0x6D2B79F5|0; let t = Math.imul(s^s>>>15, 1|s); t = t+Math.imul(t^t>>>7, 61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
     const w = new R.World({ x:0, y:-55, z:0 }); w.timestep = 1/60;
     const fixo = (x,y,z,a,b,c) => w.createCollider(R.ColliderDesc.cuboid(a,b,c).setTranslation(x,y,z).setRestitution(.35).setFriction(y<0 ? .6 : 0));
     fixo(0,-1,0,40,1,40); fixo(hw+1,10,0,1,12,40); fixo(-hw-1,10,0,1,12,40); fixo(0,10,hh+1,40,12,1); fixo(0,10,-hh-1,40,12,1);
-    const lado = rnd()*6.28, dx = Math.cos(lado), dz = Math.sin(lado), col = Math.max(2, Math.ceil(Math.sqrt(lista.length)));
+    const lado = lance ? lance.a + (rnd()-.5)*.25 : rnd()*6.28, dx = Math.cos(lado), dz = Math.sin(lado);
+    const [cx, cz] = lance ? centro(lance.x*hw, lance.z*hh, lista.length) : centro(-dx*hw*.5, -dz*hh*.5, lista.length);
     const corpos = lista.map((d,i) => {
-      const gx = (i%col-(col-1)/2)*2.35, gz = (Math.floor(i/col)-(Math.ceil(lista.length/col)-1)/2)*2.35;
+      const [gx, gz] = casa(i, lista.length);
       const lim = (v,m) => Math.max(-m, Math.min(m, v));
-      const q = new T.Quaternion().setFromEuler(new T.Euler(rnd()*6.28, rnd()*6.28, rnd()*6.28)), f = 13+rnd()*8;
-      const b = w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(lim(gx-dx*hw*.5, hw-1.3), 4.5+rnd()*1.5+(i%3)*.5, lim(gz-dz*hh*.5, hh-1.3)).setRotation(q)
+      const q = new T.Quaternion().setFromEuler(new T.Euler(rnd()*6.28, rnd()*6.28, rnd()*6.28)), f = lance ? lance.f*(.85+rnd()*.3) : 13+rnd()*8;
+      const b = w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(lim(gx+cx, hw-1.3), 4.5+rnd()*1.5+(i%3)*.5, lim(gz+cz, hh-1.3)).setRotation(q)
         .setLinvel(dx*f, -4, dz*f).setAngvel({ x:(rnd()-.5)*36+dz*14, y:(rnd()-.5)*20, z:(rnd()-.5)*36-dx*14 }).setCcdEnabled(true).setAngularDamping(.35).setLinearDamping(.15));
       w.createCollider(R.ColliderDesc.convexHull(solidos[d.s].casco).setRestitution(.38).setFriction(.35).setDensity(1), b); return b;
     });
@@ -665,7 +767,8 @@ async function criarCena() {
 
   /* aparelho fraco: baixa a qualidade sozinho até a animação ficar lisa */
   const NIVEIS = [[1.5,1024],[1,1024],[.8,512],[.6,0]];
-  let nivel = 0;
+  /* celular e aparelho modesto já começam no modo leve */
+  let nivel = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 ? 1 : 0;
   function qualidade() {
     const [pr, sombra] = NIVEIS[nivel]; rd.setPixelRatio(Math.min(devicePixelRatio, pr));
     luz.castShadow = sombra > 0; if (sombra) { luz.shadow.mapSize.set(sombra,sombra); luz.shadow.map?.dispose(); luz.shadow.map = null; }
@@ -680,8 +783,8 @@ async function criarCena() {
     const lista = dados.flatMap(d => d.t === 100
       ? [{ s:10, e:'dez', f: Math.floor(d.v%100/10), vale:d.vale }, { s:10, e:'un', f: d.v%10, vale:d.vale }]
       : [{ s:d.t, e:'', f:d.v-1, vale:d.vale }]);
-    if (!parado.matches) chacoalhar();
-    let sim; for (let k = 0; k < 24 && !(sim && !sim.torto); k++) { if (k) await respirar(); const n = simular(lista, r.semente + k*7919); if (!sim || n.torto < sim.torto) sim = n; }
+    if (!parado.matches && !r.lance) chacoalhar();
+    let sim; for (let k = 0; k < 24 && !(sim && !sim.torto); k++) { if (k) await respirar(); const n = simular(lista, r.semente + k*7919, r.lance); if (!sim || n.torto < sim.torto) sim = n; }
     malhas.forEach(m => cn.remove(m)); const usados = new Set();
     dadosMesa = lista.map((d,i) => {
       const x = pegarDado(d.s, d.e, usados), s = solidos[d.s];
@@ -699,16 +802,45 @@ async function criarCena() {
         antes = agora;
         const x = (agora-t0)*.06, k = Math.floor(x);
         if (k >= sim.quadros.length-1) { fim(); avaliar(tempos.slice(2)); return; }
-        if (k > ult) { const p = Math.max(...sim.batidas.slice(ult+1, k+1)); if (p > 2.5) bater(p); ult = k; }
-        poses(sim.quadros[k]); desenhar(); requestAnimationFrame(passo);
+        if (k > ult) { const p = Math.max(...sim.batidas.slice(ult+1, k+1)); if (p > 2.5) bater(p); ult = k; poses(sim.quadros[k]); desenhar(); }
+        requestAnimationFrame(passo);
       };
       requestAnimationFrame(passo);
     });
   }
   qualidade();
+
+  /* --- segurar, balançar e arremessar --- */
+  const raioP = new T.Raycaster(), altura = new T.Plane(V(0,1,0), -3.6), alvo = V(0,0,0);
+  let pega = null;
+  const noPano = e => { const q = caixa.getBoundingClientRect(); raioP.setFromCamera(new T.Vector2((e.clientX-q.left)/q.width*2-1, 1-(e.clientY-q.top)/q.height*2), cam); return raioP.ray.intersectPlane(altura, alvo) ? centro(alvo.x, alvo.z, pega.n) : [pega.x, pega.z]; };
+  function segurar(tipos, pele, e) {
+    const lista = tipos.flatMap(t => t === 100 ? [[10,'dez'],[10,'un']] : [[t,'']]), usados = new Set();
+    malhas.forEach(m => cn.remove(m));
+    dadosMesa = lista.map(([t,es]) => { const x = pegarDado(t, es, usados); x.mats.forEach(m => vestirMaterial(m, pele, false)); cn.add(x.g); return x; }); malhas = dadosMesa.map(x => x.g);
+    pega = { n: lista.length, x:0, z:0, vx:0, vz:0, rastro: [], t: 0, bateu: 0 }; [pega.x, pega.z] = noPano(e); pega.ax = pega.x; pega.az = pega.z;
+    const eixos = malhas.map(() => V(Math.random()-.5, Math.random()-.5, Math.random()-.5).normalize()), giro = new T.Quaternion();
+    const quadro = agora => {
+      if (!pega) return; const dt = Math.min(.05, pega.t ? (agora-pega.t)/1000 : .016); pega.t = agora;
+      const k = 1-Math.exp(-dt*22), vx = (pega.ax-pega.x)*k/dt, vz = (pega.az-pega.z)*k/dt, v = Math.hypot(vx,vz);
+      if (vx*pega.vx+vz*pega.vz < -20 && agora-pega.bateu > 70) { pega.bateu = agora; bater(5+Math.min(9, v/4)); }
+      pega.vx = vx; pega.vz = vz; pega.x += vx*dt; pega.z += vz*dt;
+      malhas.forEach((m,i) => { const [gx,gz] = casa(i, pega.n); m.position.set(pega.x+gx, 3.6+Math.sin(agora*.012+i*2)*.12, pega.z+gz);
+        m.quaternion.premultiply(giro.setFromAxisAngle(eixos[i], dt*(2.5+Math.min(16, v*.7)))).normalize(); if (v > 2) eixos[i].lerp(V(vz/v,0,-vx/v), .12).normalize(); });
+      desenhar(); requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
+  }
+  function mover(e) { if (!pega) return; [pega.ax, pega.az] = noPano(e); const t = performance.now(); pega.rastro.push([t, alvo.x, alvo.z]); while (pega.rastro[0][0] < t-110) pega.rastro.shift(); }
+  function soltar() {
+    const { x, z, rastro } = pega, agora = performance.now(), a = rastro[0], b = rastro.at(-1); pega = null;
+    let dx = 0, dz = 0; if (b && agora-b[0] < 90 && b[0] > a[0]) { const s = (b[0]-a[0])/1000; dx = (b[1]-a[1])/s; dz = (b[2]-a[2])/s; }
+    const f = Math.hypot(dx,dz);
+    return { x: x/hw, z: z/hh, a: f > 2 ? Math.atan2(dz,dx) : Math.random()*6.28, f: Math.max(10, Math.min(26, f*.8)) };
+  }
   const ro = new ResizeObserver(ajustar); ro.observe(caixa); ajustar();
   const vestir = p => { dadosMesa.forEach(x => x.mats.forEach(m => vestirMaterial(m, p, false))); desenhar(); };
-  return { rolar, vestir };
+  return { rolar, vestir, segurar, mover, soltar };
 }
 criarCena().then(async c => {
   cena = c;
