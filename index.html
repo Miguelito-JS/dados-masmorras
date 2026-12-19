@@ -258,6 +258,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .per.off .n{display:none}
 .per.off strong{color:var(--fraco)}
 .per.ferido .raio{stroke:#ff2339}
+.per.abalado .raio{stroke:#8f5bff}.per.abalado .raio+.raio{stroke:#e6d9ff}.per.abalado .ret{filter:drop-shadow(0 0 7px #6a3cff)}
 .per.vez .ret{transform:scale(1.07);filter:drop-shadow(0 0 9px #fff)}
 .per.vez strong{color:#fff;text-decoration:underline;text-underline-offset:4px}
 /* ---- ficha ---- */
@@ -1055,14 +1056,16 @@ function rolarPericia(p, ini) {
 
 /* ---------- elenco: um retrato por personagem, sempre na tela ---------- */
 const ELENCO = [['kauan','Kauan','#ff2442'],['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['swavy','Swavy','#8a4bff'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff'],['angela','Ângela','#2f9bff']];
-const imagem = (id, ferido) => 'p/' + id + (ferido ? '-f' : '') + '.webp';
-function retrato(id, ferido) {
+const imagem = (id, feicao = '') => 'p/' + id + feicao + '.webp' + (id === 'angela' ? '?2' : '');
+/* rosto: '' normal, '-f' ferido, '-s' sanidade baixa; com os dois, vale o que estiver pior */
+const feicao = f => { if (!f) return ''; const v = f.pvA/f.pv, s = f.sanA/f.san; return v <= 0 ? '-f' : v > .5 && s > .5 ? '' : s <= .5 && (v > .5 || s < v) ? '-s' : '-f'; };
+function retrato(id, cara = '') {
   const N = 'http://www.w3.org/2000/svg', d = el('div', null, 'ret'), s = document.createElementNS(N,'svg'), i = el('img'), z = document.createElementNS(N,'svg'), e = ELENCO.find(x => x[0] === id);
   d.style.setProperty('--a', e?.[2] || '#8a3ff0'); for (const v of [s,z]) { v.setAttribute('viewBox','0 0 100 100'); v.setAttribute('aria-hidden','true'); }
   const f = (p, t, pts, c) => { const x = document.createElementNS(N, t); x.setAttribute('points', pts); x.setAttribute('class', c); p.append(x); };
   f(s, 'polygon', '10,30 90,30 90,72 50,97 10,72', 'placa');
   for (let k = 0; k < 2; k++) f(z, 'polyline', '-3,66 17,62 8,73 29,78 24,83 50,99 73,83 68,78 90,71 82,62 103,57', 'raio');
-  i.alt = ''; i.width = i.height = 240; i.decoding = 'async'; if (e || id === 'mike2') i.src = imagem(id, ferido); else i.hidden = true; d.append(s, i, z); return d;
+  i.alt = ''; i.width = i.height = 240; i.decoding = 'async'; if (e || id === 'mike2') i.src = imagem(id, cara); else i.hidden = true; d.append(s, i, z); return d;
 }
 const donoDe = id => { if (minha?.id === id && !mestre && dentro) return { nome: eu.nome, f: vitais(), eu: true }; for (const [k,g] of gente) if (g.f?.id === id) return { nome: g.nome, f: g.f, k }; return null; };
 const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 ? 'ferido' : 'bem';
@@ -1071,9 +1074,9 @@ function pintarElenco() {
   const vez = iniVista?.fase === 'ordem' ? iniVista.ordem.find(o => o.vez && !o.npc)?.nome : null;
   for (const [id, nome] of ELENCO) {
     let c = cartas.get(id);
-    if (!c) { const d = el('div'), r = retrato(id), pv = el('span', null, 'n pv'), sa = el('span', null, 'n san'), st = el('span', null, 'st'); pv.append(el('small','Vida'), el('span')); sa.append(el('small','San'), el('span')); r.append(pv, sa); d.append(r, el('strong', nome), st); d.onclick = () => { if (celular.matches && dentro) mestre ? verFicha(id) : minha?.id === id && aba('ficha'); else if (dentro && mestre) verFicha(id); }; $('elenco').append(d); c = { d, r, img: r.querySelector('img'), pv: pv.lastChild, sa: sa.lastChild, st }; cartas.set(id, c); new Image().src = imagem(id, true); }
-    const o = donoDe(id), e = estadoDe(o), src = imagem(id, e === 'ferido' || e === 'morto');
-    c.d.className = 'per ' + e + (o ? ' on' : '') + (o && vez === o.nome ? ' vez' : '');
+    if (!c) { const d = el('div'), r = retrato(id), pv = el('span', null, 'n pv'), sa = el('span', null, 'n san'), st = el('span', null, 'st'); pv.append(el('small','Vida'), el('span')); sa.append(el('small','San'), el('span')); r.append(pv, sa); d.append(r, el('strong', nome), st); d.onclick = () => { if (celular.matches && dentro) mestre ? verFicha(id) : minha?.id === id && aba('ficha'); else if (dentro && mestre) verFicha(id); }; $('elenco').append(d); c = { d, r, img: r.querySelector('img'), pv: pv.lastChild, sa: sa.lastChild, st }; cartas.set(id, c); for (const x of ['-f','-s']) new Image().src = imagem(id, x); }
+    const o = donoDe(id), e = estadoDe(o), cara = feicao(o?.f), src = imagem(id, cara);
+    c.d.className = 'per ' + e + (cara === '-s' ? ' abalado' : '') + (o ? ' on' : '') + (o && vez === o.nome ? ' vez' : '');
     if (c.img.getAttribute('src') !== src) c.img.src = src;
     for (const [k,e1] of [['pv',c.pv],['san',c.sa]]) if (o) vital('e-'+id+k, o.f[k+'A'], o.f[k], { onde: 'elenco', f: v => { const t = String(Math.round(v)); if (e1.textContent !== t) e1.textContent = t; } }); else { vivos.delete('e-'+id+k); e1.textContent = ''; } c.st.textContent = !o ? 'Desconectado' : e === 'morto' ? 'Sem vida' : o.nome; c.st.title = o ? o.nome : '';
   }
@@ -1106,7 +1109,7 @@ function pintarFicha() {
   const com = mestre ? ELENCO.filter(([id]) => donoDe(id)) : [], sem = mestre ? ELENCO.filter(([id]) => !donoDe(id) && fichaDe(id)) : [];
   if (mestre && !vendo) vendo = com[0]?.[0] || null;
   const m = mestre ? vendo && fichaViva(vendo) : minha;
-  const desenho = JSON.stringify([m && { ...m, pvA: 0, peA: 0, sanA: 0, em: 0 }, m && situacao(m), com.map(([id]) => [id, donoDe(id).nome]), !!mestre, per && 0]);
+  const desenho = JSON.stringify([m && { ...m, pvA: 0, peA: 0, sanA: 0, em: 0 }, m && situacao(m), m && feicao(m), com.map(([id]) => [id, donoDe(id).nome]), !!mestre, per && 0]);
   if (m) for (const [k] of VITAIS) vital('f-'+m.id+k, m[k+'A'], m[k]);
   if (desenho === desenhoF && c.firstChild) return; desenhoF = desenho;
   /* a lista de personagens fica parada; só o resto da ficha é trocado, para a marca poder deslizar */
@@ -1120,7 +1123,7 @@ function pintarFicha() {
   const por = (...x) => { if (mestre) while (quais.nextSibling) quais.nextSibling.remove(); else c.replaceChildren(); if (trocou) x.forEach(e => e.style.animation = 'surge .3s ease-out'); c.append(...x); };
   if (!m) { const e = el('div', null, 'espera'); e.append(retrato('mike2'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Escolha um personagem acima para ver e mudar a ficha dele.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); por(e); return; }
   const capa = el('div', null, 'capa'), q = el('div'), s = el('div', null, 'selos'); q.append(el('h2', m.nome), el('p', [m.origem, m.classe].filter(Boolean).join(', '), 'fraco'));
-  situacao(m).forEach(x => s.append(el('span', x, 'mau'))); s.append(el('span','NEX '+m.nex+'%'), el('span','Defesa '+m.def), el('span', m.desl)); q.append(s); capa.append(retrato(m.id, m.pvA <= m.pv/2), q);
+  situacao(m).forEach(x => s.append(el('span', x, 'mau'))); s.append(el('span','NEX '+m.nex+'%'), el('span','Defesa '+m.def), el('span', m.desl)); q.append(s); capa.append(retrato(m.id, feicao(m)), q);
   const v = el('div', null, 'vt');
   for (const [k,n,cor] of VITAIS) { const l = el('div', null, 'vb' + (mestre ? '' : ' so')), i = el('i'), x = el('span'), b = el('b'); i.style.setProperty('--b', cor); x.append(n, b);
     vital('f-'+m.id+k, m[k+'A'], m[k], { onde: 'ficha', f: barraDe(i, b, (a,z) => a+' / '+z) });
@@ -1442,7 +1445,7 @@ addEventListener('pointerdown', e => { dedoJ = !!e.target.closest?.('#jogadores'
 function pintarJogadores() {
   if (!mestre) return; if (document.activeElement?.matches?.('#jogadores select')) { jogPendente = true; return; } jogPendente = false; pintarFicha();
   for (const [id] of ELENCO) { const o = donoDe(id); if (o) for (const [k] of VITAIS) vital('j-'+id+k, o.f[k+'A'], o.f[k]); }
-  const desenho = JSON.stringify([ELENCO.map(([id]) => { const o = donoDe(id); return [fichaDe(id)?.nome, o && [o.k, o.nome, o.f.pv, o.f.pe, o.f.san, situacao(o.f), estadoDe(o)]]; }), jogadores().map(([k,g]) => [k, g.nome, !!g.f])]);
+  const desenho = JSON.stringify([ELENCO.map(([id]) => { const o = donoDe(id); return [fichaDe(id)?.nome, o && [o.k, o.nome, o.f.pv, o.f.pe, o.f.san, situacao(o.f), estadoDe(o), feicao(o.f)]]; }), jogadores().map(([k,g]) => [k, g.nome, !!g.f])]);
   if (desenho === desenhoJ) return; if (dedoJ) { jogPendente = true; return; } desenhoJ = desenho; const js0 = jogadores(), topoJ = [];
   if (js0.length) { const m = el('div', null, 'mesaJ'); m.append(el('strong', 'Na mesa')); for (const [k,g] of js0) { const d = el('div'), dup = js0.filter(([,x]) => x.nome === g.nome).length > 1, n = el('span', g.nome, 'pino on');
     const quem = [g.f?.p, dup && 'nome repetido'].filter(Boolean).join(', '); if (quem) n.append(el('small', quem)); const b = bt('Desconectar', () => { if (b.dataset.certo) return desconectar(k); b.dataset.certo = 1; b.textContent = 'Confirmar'; setTimeout(() => { delete b.dataset.certo; b.textContent = 'Desconectar'; }, 4000); }); b.setAttribute('aria-label', 'Desconectar ' + g.nome); d.append(n, b); m.append(d); } topoJ.push(m); }
@@ -1452,7 +1455,7 @@ function pintarJogadores() {
   for (const [id] of [...ELENCO].sort((a,b) => !!donoDe(b[0]) - !!donoDe(a[0]))) {
     const o = donoDe(id), e = estadoDe(o), f = fichaDe(id), c = el('div', null, 'jc '+e), cab = el('div', null, 'cabj'), q = el('div'); if (!f) continue;
     q.append(el('strong', f.nome), el('span', o ? o.nome + (situacao(o.f).length ? ', ' + situacao(o.f).join(', ').toLowerCase() : '') : 'Desconectado', 'pino' + (o ? ' on' : '')));
-    const ed = bt('Ver ficha', () => verFicha(id)); ed.id = 'ed-'+id; cab.append(retrato(id, e === 'ferido' || e === 'morto'), q, ed); c.append(cab);
+    const ed = bt('Ver ficha', () => verFicha(id)); ed.id = 'ed-'+id; cab.append(retrato(id, feicao(o?.f)), q, ed); c.append(cab);
     if (o) {
       for (const [k,n,cor] of VITAIS) { const l = el('div', null, 'lv'), b = el('div'), i = el('i'), tx = el('span'), mu = x => { const z = bt((x > 0 ? '+' : '−')+Math.abs(x), () => ajustar1(id, k, x)); z.id = 'aj-'+id+k+x; z.setAttribute('aria-label', n+' de '+f.nome+': '+(x > 0 ? 'mais ' : 'menos ')+Math.abs(x)); return z; };
         i.style.setProperty('--b', cor); vital('j-'+id+k, o.f[k+'A'], o.f[k], { onde: 'jog', f: barraDe(i, tx, (a,z) => n+' '+a+'/'+z) }); b.append(i, tx); l.append(mu(-5), mu(-1), b, mu(1), mu(5)); c.append(l); }
