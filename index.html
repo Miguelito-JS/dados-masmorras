@@ -1614,13 +1614,15 @@ function pintarJogadores() {
 $('jogadores').addEventListener('focusout', () => setTimeout(() => jogPendente && pintarJogadores(), 0));
 /* ---------- pistas prontas: cifradas no site, só abrem com o login do mestre ---------- */
 let saiu = {}, pediuPistas = false; const linhaP = new Map(), bytesP = new Map();   // saiu: id -> { u: id do envio, nomes: [quem já tem] }
-async function abrirPacote(id) { const r = await fetch('p/' + id + '.bin'); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.subarray(0,12) }, chavePistas, b.subarray(12))); }
+async function abrirPacote(id) { const r = await fetch('p/' + id + '.bin?v=2'); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.subarray(0,12) }, chavePistas, b.subarray(12))); }
 async function bytesDe(id) { if (!bytesP.has(id)) bytesP.set(id, await abrirPacote(id)); return bytesP.get(id); }
 async function carregarPistas() {
   if (pediuPistas || !mestre) return; pediuPistas = true; saiu = lerLocal('pistas') || {}; $('pSit').textContent = 'Abrindo as pistas…';
   try {
     const l = JSON.parse(td.decode(await abrirPacote('m-00')));
     $('pistas').replaceChildren(...l.flatMap(g => { const u = el('ul', null, 'linhas'); for (const p of g.ps) u.append(linhaPista(p)); return [el('h2', g.cena), u]; }));
+    /* pista que mudou depois de liberada: sai da tela deles, para ninguém ficar com a versão velha */
+    for (const g of l) for (const p of g.ps) if (p.rev && saiu[p.id] && saiu[p.id].rev !== p.rev) { tirarDeles(saiu[p.id].u); delete saiu[p.id]; salvar('pistas', saiu); }
     $('pSit').textContent = ''; pintarPistas(); (async () => { for (const g of l) for (const p of g.ps) await bytesDe(p.id).catch(() => {}); })();
   } catch { pediuPistas = false; $('pSit').replaceChildren('Não consegui abrir as pistas. ', bt('Tentar de novo', carregarPistas)); }
 }
@@ -1641,7 +1643,7 @@ function pintarPistas() {
 async function liberar(p, ids) {
   const alvo = (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })); if (!alvo.length) return;
   let bytes; try { bytes = await bytesDe(p.id); } catch { avisar('Não consegui abrir a pista. Veja a internet e tente de novo.'); return; }
-  const s = saiu[p.id] ??= { u: uid(), nomes: [] }; for (const a of alvo) if (!s.nomes.includes(a.nome)) s.nomes.push(a.nome); salvar('pistas', saiu);
+  const s = saiu[p.id] ??= { u: uid(), nomes: [], rev: p.rev }; for (const a of alvo) if (!s.nomes.includes(a.nome)) s.nomes.push(a.nome); salvar('pistas', saiu);
   const antes = enviadas.findIndex(x => x.pista === p.id); if (antes >= 0) enviadas.splice(antes, 1);
   const v = { id: s.u, pista: p.id, tit: p.tit, txt: '', bytes, mime: 'image/webp', arq: p.tit, perto: !!ids, ids, alvo, ok: new Set() }; enviadas.unshift(v); await despachar(v);
 }
