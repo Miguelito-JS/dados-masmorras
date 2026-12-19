@@ -44,6 +44,9 @@ input[type=checkbox]:checked{border-color:#fff;background:radial-gradient(circle
  select::picker-icon{color:#b68cff;font-size:13px;transition:rotate .15s}
  select:open::picker-icon{rotate:180deg}
  ::picker(select){margin-top:6px;max-height:330px;padding:6px;border:1px solid var(--roxo);border-radius:12px;background:#110a18;color:var(--texto);box-shadow:0 10px 24px #000c;scrollbar-width:thin;scrollbar-color:#8a3ff0 #110a18;font:400 17px/1.35 "Alegreya Sans",system-ui,sans-serif}
+ ::picker(select){opacity:0;scale:.97 .86;transition:opacity .2s ease-out,scale .24s cubic-bezier(.3,.8,.3,1),display .24s allow-discrete,overlay .24s allow-discrete}
+ select:open::picker(select){opacity:1;scale:1}
+ @starting-style{select:open::picker(select){opacity:0;scale:.97 .86}}
  option{padding:8px 12px;border-radius:8px;min-height:40px}
  option:hover,option:focus-visible{background:#33205a;outline:none}
  option:checked{background:linear-gradient(90deg,#a80f22,#6a2bc4);color:#fff;font-weight:700}
@@ -283,7 +286,10 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .ps small{color:var(--fraco);font-size:13.5px;margin-left:6px}
 .ps b{font:700 16px var(--titulo);white-space:nowrap}
 .ps.tr button,.ps.tr .pl{background:linear-gradient(90deg,#41206f,#1d1329);border-color:#7c52c4}
-details.cx{display:block}
+details.cx{display:block;interpolate-size:allow-keywords}
+details.cx::details-content{height:0;opacity:0;overflow:clip;transition:height .3s cubic-bezier(.3,.8,.3,1),opacity .25s,content-visibility .3s allow-discrete}
+details.cx[open]::details-content{height:auto;opacity:1}
+details.cx>summary{transition:margin .3s}
 details.cx>summary{cursor:pointer;font-weight:700;min-height:28px}
 details.cx[open]>summary{margin-bottom:10px}
 .itens{display:flex;flex-wrap:wrap;gap:6px}
@@ -425,6 +431,16 @@ button:active:not(:disabled){transform:scale(.96)}
  /* tela estendida: a mesa cresce até sobrar só o lugar dos personagens; os botões ficam mais para baixo */
  #app.larga{--t:max(40dvh,calc(100dvh - 56px - 40px - 264px))}.larga #tela,.larga #faixa{position:relative;top:0}
 }
+/* escolha dos dados na tela estendida: abre para cima, logo acima dos personagens */
+#doca{grid-row:3;grid-column:1;justify-self:start;align-self:center;z-index:2;position:relative;display:flex;gap:8px;margin-left:24px}
+#faixa{grid-column:1}
+#doca>button{font-weight:700;display:flex;align-items:center;gap:10px;padding:4px 14px}
+#doca>button::after{content:"";width:0;height:0;border:6px solid #0000;border-top:0;border-bottom:8px solid #b68cff;transition:rotate .25s}
+#doca>button[aria-expanded=true]{border-color:#b68cff;background:#33205a}#doca>button[aria-expanded=true]::after{rotate:180deg}
+.pop{position:absolute;left:0;bottom:calc(100% + 10px);width:344px;max-height:calc(79dvh - 215px);overflow-y:auto;padding:14px;display:grid;gap:12px;border:1px solid var(--roxo);border-radius:14px;background:#110a18;box-shadow:0 -6px 30px #000c;transform-origin:20% 100%;visibility:hidden;opacity:0;transform:translateY(16px) scale(.95);transition:opacity .2s,transform .28s cubic-bezier(.3,.8,.3,1),visibility .28s}
+.pop.aberta{visibility:visible;opacity:1;transform:none}
+.pop section{display:grid!important;gap:12px;animation:none!important}.pop h2{display:block!important}
+@media(max-width:1000px){.larga #faixa{justify-content:flex-end}}
 /* PC e tablet, tela estendida: só a mesa e os personagens */
 @media(min-width:601px){
  #app.larga{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"topo" "mesa"}
@@ -449,7 +465,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <button type="button" id="estender" aria-pressed="false" aria-label="Estender a tela"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M9 9 2 2M2 7.5V2h5.5"/></g><g><path d="M15 9l7-7M16.5 2H22v5.5"/></g><g><path d="M9 15l-7 7M2 16.5V22h5.5"/></g><g><path d="M15 15l7 7M22 16.5V22h-5.5"/></g></svg></button>
   <button id="menu" type="button" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
  </header>
- <main id="mesa"><div id="ini" hidden aria-live="polite"></div><div id="tela"></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div><div id="elenco" aria-label="Personagens"></div></main>
+ <main id="mesa"><div id="ini" hidden aria-live="polite"></div><div id="tela"></div><div id="doca" hidden><div class="pop" id="popTeste"></div><div class="pop" id="popLivre"></div><button type="button" data-p="popTeste" aria-expanded="false">Teste de perícia</button><button type="button" data-p="popLivre" aria-expanded="false">Dados livres</button></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div><div id="elenco" aria-label="Personagens"></div></main>
  <nav id="abas"><button type="button" data-a="teste">Teste de perícia</button><button type="button" data-a="livre">Dados livres</button></nav>
  <div id="topoF" hidden><strong></strong><button type="button" id="fechaF">Fechar</button></div>
  <div id="ctl">
@@ -772,7 +788,7 @@ function preparar(f) {
   const m = montar();
   return { tipos: Array(m.q).fill(20), modo: m.modo, bonus: grau+bon, rotulo: per || 'Teste' };
 }
-function lancar(f, lance, ini) { verMesa();
+function lancar(f, lance, ini) { verMesa(); abrirPop(null);
   if (!dentro || Date.now() - ultima < 500) return false; ultima = Date.now(); fonte = f;
   const { tipos, ...p } = preparar(f);
   /* com a iniciativa pedida, o primeiro teste sem perícia escolhida já vale como iniciativa */
@@ -825,7 +841,16 @@ const aba = a => {
 };
 /* o botão Voltar do celular fecha a tela aberta em vez de sair do site */
 const ehFone = matchMedia('(max-width:600px)'), podeCheia = !!document.documentElement.requestFullscreen && document.fullscreenEnabled;
-const estender = v => { $('app').classList.toggle('larga', v); $('estender').setAttribute('aria-pressed', v); $('estender').setAttribute('aria-label', v ? 'Voltar ao tamanho normal' : 'Estender a tela'); if (v) $('app').scrollTop = 0; };
+/* na tela estendida do PC, os controles de rolar vão para duas abas que abrem para cima */
+const grandona = matchMedia('(min-width:601px)'), abrirPop = id => { for (const b of $('doca').querySelectorAll(':scope>button')) { const v = b.dataset.p === id; b.setAttribute('aria-expanded', v); $(b.dataset.p).classList.toggle('aberta', v); if (v) $(id).append($('secreta').closest('label')); } };
+function arrumarDoca() {
+  const v = grandona.matches && $('app').classList.contains('larga'); abrirPop(null); if ($('doca').hidden === !v) return; $('doca').hidden = !v;
+  if (v) { $('popTeste').append($('teste')); $('popLivre').append($('livre')); } else $('ctl').append($('teste'), $('livre'), $('secreta').closest('label'));
+}
+for (const b of $('doca').querySelectorAll(':scope>button')) b.onclick = () => abrirPop(b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.p);
+addEventListener('pointerdown', e => { if (!$('doca').hidden && !e.target.closest('#doca')) abrirPop(null); }, true);
+grandona.addEventListener('change', arrumarDoca);
+const estender = v => { $('app').classList.toggle('larga', v); arrumarDoca(); $('estender').setAttribute('aria-pressed', v); $('estender').setAttribute('aria-label', v ? 'Voltar ao tamanho normal' : 'Estender a tela'); if (v) $('app').scrollTop = 0; };
 /* no PC tira os painéis dos lados; onde o aparelho deixa, também some com a barra do navegador */
 $('estender').onclick = () => { const v = !$('app').classList.contains('larga'); estender(v); salvar('larga', v && ehFone.matches); if (podeCheia) (v ? document.documentElement.requestFullscreen() : document.fullscreenElement ? document.exitFullscreen() : Promise.resolve()).catch(() => {}); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('app').classList.contains('larga')) { estender(false); salvar('larga', false); } });
