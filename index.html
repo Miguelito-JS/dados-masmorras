@@ -236,16 +236,16 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 #pista .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;margin:0}
 .perto{margin:0;background:#3a0a16;border:1px solid #d93046;border-radius:10px;padding:10px 12px;font-weight:500}
 /* ---- fileira dos personagens ---- */
-#elenco{grid-row:4;display:flex;justify-content:safe center;gap:4px;padding:10px 10px 8px;background:linear-gradient(#0c0712,#170a20);overflow-x:auto;scrollbar-width:none}
+#elenco{grid-row:4;display:flex;justify-content:safe center;gap:10px;padding:10px 10px 8px;background:linear-gradient(#0c0712,#170a20);overflow-x:auto;scrollbar-width:none}
 #elenco::-webkit-scrollbar{display:none}
-.per{flex:1 1 0;min-width:86px;max-width:186px;text-align:center;display:grid;justify-items:center;align-content:start;line-height:1.15}
+.per{flex:1 1 0;min-width:76px;max-width:186px;text-align:center;display:grid;justify-items:center;align-content:start;line-height:1.15}
 .ret{position:relative;width:min(100%,146px);aspect-ratio:1}
 .ret svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ret .placa{fill:var(--a);opacity:.5}
 .ret .raio{fill:none;stroke:var(--a);stroke-width:3.2;stroke-linejoin:miter}
 .ret .raio+.raio{stroke:#fff;stroke-width:1}
 .ret img{position:absolute;inset:0;width:100%;height:100%;clip-path:polygon(0 0,100% 0,100% 70%,50% 98%,0 70%)}
-.ret .n{position:absolute;bottom:-2%;font:700 clamp(19px,1.7vw,27px)/1 var(--titulo);color:#fff}
+.ret .n{position:absolute;bottom:-2%;font:700 clamp(17px,1.35vw,26px)/1 var(--titulo);color:#fff}
 .ret .n small{display:block;font:700 11px/1.1 "Alegreya Sans",sans-serif;color:#e9ddff}
 .ret .pv{left:0;text-shadow:0 0 5px #ff1f3d,0 0 12px #ff1f3d,0 0 2px #000}
 .ret .san{right:0;text-shadow:0 0 5px #4a7bff,0 0 12px #4a7bff,0 0 2px #000}
@@ -281,6 +281,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .tit{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tit h3,.ed h3{font:700 16px/1.2 var(--titulo);margin:0}
 .ps{display:grid;gap:5px}
+.habs{list-style:none;margin:0;padding:0;display:grid;gap:8px}.habs li{display:grid;border-left:3px solid #7c52c4;padding-left:10px;line-height:1.25}.habs span{color:var(--fraco)}
 .ps .pl{border:1px solid var(--linha);border-radius:8px;background:var(--campo)}
 .ps button,.ps .pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:4px 12px;min-height:44px}
 .ps small{color:var(--fraco);font-size:13.5px;margin-left:6px}
@@ -443,10 +444,10 @@ button:active:not(:disabled){transform:scale(.96)}
  #tela{height:var(--t);flex:none;position:sticky;top:56px;z-index:1}
  #faixa,#faixa.crit,#faixa.falha{position:sticky;top:calc(56px + var(--t));z-index:1;flex:none;height:40px;font-size:16px;box-shadow:0 8px 10px -6px #000a}#faixa b{font-size:29px}
  #ini{flex:none}
- #elenco{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0;padding:14px 14px 18px;overflow:visible}
- .per{flex:0 0 20%;justify-items:center}.per:nth-child(6){margin-right:4%}.per:nth-child(7){margin-left:4%}
+ #elenco{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 8px;padding:14px 12px 18px;overflow:visible}
+ .per{flex:0 0 calc((100% - 32px)/5);justify-items:center}.per:nth-child(n+6){margin:0 2.5%}
  .per .ret{width:min(100%,84px)}
- .per .n{bottom:-5px;font-size:19px}.per .n small{display:none}.per .pv{left:1px;color:#ffb3bc}.per .san{right:1px;color:#bccfff}
+ .per .n{bottom:-5px;font-size:18px}.per .n small{display:none}.per .pv{left:1px;color:#ffb3bc}.per .san{right:1px;color:#bccfff}
  .per strong{font-size:min(13px,3.4vw);line-height:1;margin-top:7px;display:flex;align-items:center;gap:4px}
  .per .st{display:none}.per.on .st{display:block;font-size:13.5px;line-height:1.15;max-width:18vw;margin-top:2px;color:#e6ffe9}.per.on .st::before{display:none}
  .per strong::before{content:"";width:8px;height:8px;border-radius:50%;background:#6d6280}
@@ -997,7 +998,7 @@ $('login').onsubmit = async e => {
     const erro = t => { $('erroMestre').textContent = t; $('cxMestre').classList.add('erro'); $('senha').focus(); }, se = $('senha').value.trim(); if (!se) return erro('Digite a senha.');
     $('ok').disabled = true; $('ok').textContent = 'Conferindo…'; virou = await entrarMestre(se); $('ok').disabled = false; $('ok').textContent = 'Entrar como mestre';
     if (!virou) { $('senha').select(); return erro('Senha errada. Confira e tente de novo.'); } $('senha').value = '';
-  } else if (!mestre && !dentro) { try { const g = sessionStorage.getItem('dados-mestre'); if (g) { await abrirCofre(JSON.parse(g)); virou = true; } } catch {} }
+  } else if (!mestre && !dentro) { try { const g = sessionStorage.getItem('dados-mestre'); if (g && sessionStorage.getItem('dados-mestre-v') === COFRE.iv) { await abrirCofre(JSON.parse(g)); virou = true; } } catch {} }
   eu.nome = n; eu.pele = { ...pele }; salvar('eu', { nome: n, pele: eu.pele }); abrir(false); pintar(); mostrarGente();
   if (dentro) { presenca('aqui'); if (virou) mandar({ a:'sou' }); } else { dentro = true; ligarAudio(); conectar(); }
   if (virou) virarMestre();
@@ -1021,7 +1022,7 @@ const FICHAS = [
 const int = (v,a,b,p) => Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : p;
 function validarFicha(f) {
   if (!f || typeof f !== 'object') return null; const t = (v,n) => String(v ?? '').slice(0,n);
-  const o = { id: t(f.id,20), nome: t(f.nome,40) || '?', origem: t(f.origem,40), classe: t(f.classe,40), nex: int(f.nex,0,99,0), atr: {}, def: int(f.def,0,99,10), desl: t(f.desl,10), per: {}, itens: (Array.isArray(f.itens) ? f.itens : []).slice(0,30).map(x => t(x,60)), auto: f.auto !== false, em: int(f.em,0,9e15,0) };
+  const o = { id: t(f.id,20), nome: t(f.nome,40) || '?', origem: t(f.origem,40), classe: t(f.classe,40), nex: int(f.nex,0,99,0), atr: {}, def: int(f.def,0,99,10), desl: t(f.desl,10), per: {}, itens: (Array.isArray(f.itens) ? f.itens : []).slice(0,30).map(x => t(x,80)), hab: (Array.isArray(f.hab) ? f.hab : []).slice(0,30).map(x => t(x,120)), aj: Object.fromEntries(['pv','pe','san','def'].map(k => [k, int(f.aj?.[k],-999,999,0)])), v: int(f.v,0,999,0), auto: f.auto !== false, em: int(f.em,0,9e15,0) };
   for (const k of ['AGI','FOR','INT','PRE','VIG']) o.atr[k] = int(f.atr?.[k],0,10,1);
   for (const k of ['pv','pe','san']) { o[k] = int(f[k],0,999,1); o[k+'A'] = int(f[k+'A'],0,999,o[k]); }
   for (const p of PERICIAS) if (GRAUS.some(g => g[0] && g[0] === f.per?.[p])) o.per[p] = f.per[p];
@@ -1036,7 +1037,7 @@ function contas(f) {
   if (!n || !c) { pv = 8+VIG; pe = 2+PRE; san = 8; } else { pv = c[0]+VIG+(n-1)*(c[1]+VIG); pe = (c[2]+PRE)*n; san = c[3]+(n-1)*c[4]; }
   return { pv, pe, san, def: 10+AGI, turno: Math.max(1,n) };
 }
-const recalcular = f => { if (!f.auto) return; const c = contas(f); for (const k of ['pv','pe','san']) { f[k+'A'] = Math.max(0, Math.min(c[k], f[k+'A'] + c[k] - f[k])); f[k] = c[k]; } f.def = c.def; };
+const recalcular = f => { if (!f.auto) return; const c = contas(f), j = f.aj || {}; for (const k of ['pv','pe','san']) { const n = Math.max(1, c[k] + (j[k]||0)); f[k+'A'] = Math.max(0, Math.min(n, f[k+'A'] + n - f[k])); f[k] = n; } f.def = Math.max(1, c.def + (j.def||0)); };   // aj: o que equipamento ou o mestre somam por cima da regra
 
 /* só vale a ficha que o mestre entregou */
 let minha = validarFicha(lerLocal('ficha-dada')), avisaVital, outrasAbertas = false;
@@ -1053,7 +1054,7 @@ function rolarPericia(p, ini) {
 }
 
 /* ---------- elenco: um retrato por personagem, sempre na tela ---------- */
-const ELENCO = [['kauan','Kauan','#ff2442'],['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['swavy','Swavy','#8a4bff'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff']];
+const ELENCO = [['kauan','Kauan','#ff2442'],['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['swavy','Swavy','#8a4bff'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff'],['angela','Ângela','#2f9bff']];
 const imagem = (id, ferido) => 'p/' + id + (ferido ? '-f' : '') + '.webp';
 function retrato(id, ferido) {
   const N = 'http://www.w3.org/2000/svg', d = el('div', null, 'ret'), s = document.createElementNS(N,'svg'), i = el('img'), z = document.createElementNS(N,'svg'), e = ELENCO.find(x => x[0] === id);
@@ -1128,9 +1129,10 @@ function pintarFicha() {
   const linha = p => { const g = m.per[p]||0, n = m.atr[ATRIB[p]], qn = n > 0 ? n : 2, b = mestre ? el('div', null, 'pl') : bt(null, () => { if (rolarPericia(p)) fecharFolha(); }), w = el('span', p); w.append(el('small', ATRIB[p] + (!g && TREINADA.has(p) ? ', só treinada' : ''))); b.append(w, el('b', qn+'d20' + (n <= 0 ? ' pior' : '') + (g ? ' +'+g : ''))); return b; };
   const tr = PERICIAS.filter(p => m.per[p]).sort((x,y) => m.per[y]-m.per[x] || x.localeCompare(y)), A = el('div', null, 'ps tr'), B = el('div', null, 'ps'), de = el('details', null, 'cx'); A.append(...tr.map(linha)); B.append(...PERICIAS.filter(p => !m.per[p]).map(linha)); de.open = outrasAbertas || !tr.length; de.ontoggle = () => outrasAbertas = de.open; de.append(el('summary','Outras perícias'), B);
   const it = el('div', null, 'cx'), li = el('div', null, 'itens'); it.append(el('h3','Inventário')); li.append(...m.itens.map(x => el('span', x))); it.append(m.itens.length ? li : el('p','Nada por enquanto.','fraco')); it.firstChild.style.cssText = 'margin:0;font:700 16px var(--titulo)';
+  const hb = el('div', null, 'cx'), ul = el('ul', null, 'habs'), ht = el('h3','Ataques e habilidades'); ht.style.cssText = it.firstChild.style.cssText; ul.append(...m.hab.map(x => { const k = x.indexOf(': '), li = el('li'); if (k > 0) li.append(el('b', x.slice(0,k)), el('span', x.slice(k+2))); else li.append(el('b', x)); return li; })); hb.append(ht, ul);
   const ti = el('div', null, 'tit'); ti.append(el('h3', mestre ? 'Perícias' : 'Toque para rolar'));
   const ed = mestre ? bt('Mudar ficha', () => editarDe(m.id), 'forte') : bt('Mudar NEX', () => abrirEditor(m, f => { if (!minha || f.nex === minha.nex) return; minha.nex = f.nex; recalcular(minha); guardarFicha(); presenca('aqui'); mandarCopia(); avisar('NEX em ' + minha.nex + '%. O mestre foi avisado.'); }, true));
-  por(capa, ...(mestre ? [ed] : []), v, a, ti, ...(tr.length ? [A] : []), de, it, ...(mestre ? [] : [ed]));
+  por(capa, ...(mestre ? [ed] : []), v, a, ti, ...(tr.length ? [A] : []), de, ...(m.hab.length ? [hb] : []), it, ...(mestre ? [] : [ed]));
 }
 
 /* ---------- editor: completo para o mestre, só NEX para o jogador ---------- */
@@ -1148,14 +1150,15 @@ function pintarEditor() {
   const nx = el('div', null, 'nex'), i = NEXS.indexOf(f.nex) < 0 ? nivel(f.nex) : NEXS.indexOf(f.nex), me = bt('−5%', muda(() => f.nex = NEXS[i-1])), ma = bt(i === 19 ? '99%' : '+5%', muda(() => f.nex = NEXS[i+1])), meio = el('div'), tri = el('div', null, 'trilha'); me.id = 'nxm'; ma.id = 'nxM'; me.disabled = !i; ma.disabled = i >= 20 || f.classe === 'Mundano';
   for (let k = 1; k <= 20; k++) { const x = el('i', null, k <= i ? 'ja' : ''); x.style.setProperty('--c', 'color-mix(in oklab,#e0182f,#2f57e8 '+Math.round((k-1)/19*100)+'%)'); tri.append(x); } meio.append(el('output', f.nex+'%'), tri); nx.append(me, meio, ma);
   const at = el('div', null, 'eds'); for (const k in f.atr) at.append(mais('at'+k, k, f.atr[k], () => f.atr[k] = Math.max(0, f.atr[k]-1), () => f.atr[k] = Math.min(10, f.atr[k]+1)));
-  const vi = el('div', null, 'eds'), mao = k => d => () => { f.auto = false; f[k] = Math.max(1, Math.min(999, f[k]+d)); if (k !== 'def') f[k+'A'] = Math.min(f[k], f[k+'A'] + Math.max(0,d)); };
+  const vi = el('div', null, 'eds'), mao = k => d => () => { if (f.auto) { f.aj[k] = (f.aj[k]||0) + d; return; } f[k] = Math.max(1, Math.min(999, f[k]+d)); if (k !== 'def') f[k+'A'] = Math.min(f[k], f[k+'A'] + Math.max(0,d)); };
   for (const [k,n] of [['pv','Vida máxima'],['pe','Esforço máx.'],['san','Sanidade máx.'],['def','Defesa']]) vi.append(mais('vi'+k, n, f[k], mao(k)(-1), mao(k)(1))); const tu = el('div'); tu.append('Esforço por turno', el('output', c.turno)); vi.append(tu);
   const au = el('label', null, 'ck'), ax = el('input'); ax.type = 'checkbox'; ax.id = 'edAuto'; ax.checked = f.auto; ax.onchange = muda(() => f.auto = ax.checked); au.append(ax, 'Calcular sozinho pela classe, NEX e atributos');
   const pg = el('div', null, 'pgrid'); for (const p of PERICIAS) { const d = el('div'), g = el('div', null, 'gr'), w = el('span', p); w.append(el('small', '  '+ATRIB[p], 'fraco')); for (const [v,n] of GRAUS) { const b = bt('+'+v, () => { v ? f.per[p] = v : delete f.per[p]; [...g.children].forEach((z,i) => z.setAttribute('aria-pressed', GRAUS[i][0] === v)); g.style.setProperty('--i', GRAUS.findIndex(x => x[0] === v)); }); b.id = 'pg'+p+v; b.title = n; b.setAttribute('aria-label', p+': '+n); b.setAttribute('aria-pressed', (f.per[p]||0) === v); g.append(b); } g.style.setProperty('--i', GRAUS.findIndex(x => x[0] === (f.per[p]||0))); d.append(w, g); pg.append(d); }
+  const hab = el('textarea'); hab.id = 'edHab'; hab.value = f.hab.join('\n'); hab.setAttribute('aria-label','Ataques e habilidades, um por linha'); hab.oninput = () => f.hab = hab.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0,30);
   const it = el('textarea'); it.id = 'edItens'; it.value = f.itens.join('\n'); it.setAttribute('aria-label','Um item por linha'); it.oninput = () => f.itens = it.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0,30);
   const corpo = el('div', null, 'ed'); corpo.id = 'edCorpo';
   if (soNex) { const de = el('div', null, 'eds'); for (const [k,n] of [['pv','Vida máxima'],['pe','Esforço máx.'],['san','Sanidade máx.']]) { const d = el('div'); d.append(n, el('output', f[k])); de.append(d); } corpo.append(sec('NEX', nx, el('p', f.classe === 'Mundano' ? 'Mundano fica em 0%. Peça ao mestre para escolher sua classe antes.' : 'O mestre recebe um aviso quando você mudar.', 'fraco')), sec(f.auto ? 'Como fica' : 'Valores definidos pelo mestre', de)); }
-  else corpo.append(sec('Quem é', ids), sec('Classe', cl), sec('NEX', nx, ...(f.classe === 'Mundano' ? [el('p','Mundano fica em 0%. Para subir o NEX, escolha uma classe.','fraco')] : [])), sec('Atributos', at), sec('Vida, esforço e sanidade', au, vi), sec('Perícias: +0 destreinado, +5 treinado, +10 veterano, +15 expert', pg), sec('Inventário, um item por linha', it));
+  else corpo.append(sec('Quem é', ids), sec('Classe', cl), sec('NEX', nx, ...(f.classe === 'Mundano' ? [el('p','Mundano fica em 0%. Para subir o NEX, escolha uma classe.','fraco')] : [])), sec('Atributos', at), sec('Vida, esforço e sanidade', au, vi), sec('Perícias: +0 destreinado, +5 treinado, +10 veterano, +15 expert', pg), sec('Ataques e habilidades, um por linha', hab), sec('Inventário, um item por linha', it));
   const rod = el('div', null, 'edB'), ok = el('button', soNex ? 'Salvar NEX' : 'Salvar ficha', 'forte'); rod.append(bt('Cancelar', fecharEditor), ok);
   $('edForm').replaceChildren(topo, corpo, rod); corpo.scrollTop = rol; if (foco && $(foco)) $(foco).focus({ preventScroll: true });
 }
@@ -1164,7 +1167,7 @@ $('edForm').onsubmit = e => { e.preventDefault(); const f = validarFicha(rascunh
 /* ================= SEGREDOS =================
    Tudo que o mestre manda é assinado: os outros só obedecem se a assinatura bater.
    O que é "só para alguém" vai cifrado para o aparelho daquela pessoa. */
-const COFRE = {"pub":"BNs7z6bOTZujbTOVZpE+ZViX0V699pBs7aUoKgyMla/E4hsAXp9J254NAmSNn/VgPoo0xKQMIjwnZL2LgCa0rdc=","sal":"hwERDq4kTW8YpPXqBqWvvA==","iv":"ZVeN+GuHH8w+NMJ/","n":900000,"ct":"sF1pJRkYSd4v4NJh5gQ1l+XvhlOI8MzqGc3kTJaMxbQ1SjNWPGnioJTuox+ncO9glEd+ujdRRzghtTalw5rG9IuJFwoASs5p3Kb1it/wtRc7N9sfohycz9DbgFRkHoEgyYbvzSs5frf4I7gkto2Oc6KsX8JQ3SItI2XyzR4dxv7N/+RJN/K+Rz2t//N4pJKAopiFhYILRO0XSJM/BTGf7HJg+maIj+Ec3lgZNuEXv2R712QmmcueOT8hr4BKOSyur3+Dmd7ZPPlrL+xUN4xCPzax8kkvoSHkDVVkZfhT4Ptx1ofz4VeoplPvOnjezdM9IgRfMmo+X7SAy3QXhPBzRxQNPS8HKXis+QY5MDIGibzNwNMVOhU4+pW6dHCtnMkXN4jWt5/Dqz5IGjTrFHGq7AqGGkyq0z83llsu+vcyoPYOWnSzIAbJE2Jp3eE9fGK1MJXZtEQB3JLM/9J5uXeMn/J/m198MZF5BUpb0xLPCgU8ZsRBeG4vl23DvOWgi+RQ9vryd8JTJ7ePTl/F53+NzDgOlS1QqtfEGwxNZEQv9ny5K9GgsiW+ioeimsmXZHw1gemaSZ3iFmzCFuVMXr01vY7nCiRxfybK1CiJF3nKZvq6tiOB46zvrPK9jMDTUuhzd4BZuc72XPAsYvPi/Z4FzuMZMqXtKLGWODowpMjlZlo9VA=="};
+const COFRE = {"pub":"BNs7z6bOTZujbTOVZpE+ZViX0V699pBs7aUoKgyMla/E4hsAXp9J254NAmSNn/VgPoo0xKQMIjwnZL2LgCa0rdc=","sal":"h+7rUOh23S8MDbOROE8SdQ==","iv":"0YoVqAGgGcsmD33P","n":900000,"ct":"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"};
 const te = new TextEncoder(), td = new TextDecoder(), ECDH = { name:'ECDH', namedCurve:'P-256' }, ECDSA = { name:'ECDSA', hash:'SHA-256' };
 let mestre = null, mestreId = null, extras = [], parChaves, minhaPub = '';
 const pubMestre = crypto.subtle?.importKey('raw', de64(COFRE.pub), { name:'ECDSA', namedCurve:'P-256' }, false, ['verify']);
@@ -1174,11 +1177,11 @@ const decifrar = async (k, s) => { const u = de64(s); return new Uint8Array(awai
 async function gerarChaves() { parChaves = await crypto.subtle.generateKey(ECDH, false, ['deriveKey']); minhaPub = b64(new Uint8Array(await crypto.subtle.exportKey('raw', parChaves.publicKey))); }
 const combinar = async pub => crypto.subtle.deriveKey({ name:'ECDH', public: await crypto.subtle.importKey('raw', de64(pub), ECDH, false, []) }, parChaves.privateKey, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
 let chavePistas = null;
-async function abrirCofre(dados) { chavePistas = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode('pistas:' + dados.pk)), 'AES-GCM', false, ['decrypt']); mestre = await crypto.subtle.importKey('pkcs8', de64(dados.pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); extras = dados.extras.map(validarFicha); }
+async function abrirCofre(dados) { chavePistas = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode('pistas:' + dados.pk)), 'AES-GCM', false, ['decrypt']); mestre = await crypto.subtle.importKey('pkcs8', de64(dados.pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); extras = dados.extras.map(validarFicha); for (const f of extras) if (copias[f.id] && (copias[f.id].v||0) < f.v) guardarCopia({ ...f, em: Date.now() }); }
 async function entrarMestre(senha) {
   const k = await crypto.subtle.deriveKey({ name:'PBKDF2', salt: de64(COFRE.sal), iterations: COFRE.n, hash:'SHA-256' }, await crypto.subtle.importKey('raw', te.encode(senha), 'PBKDF2', false, ['deriveKey']), { name:'AES-GCM', length:256 }, false, ['decrypt']);
   let t; try { t = td.decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: de64(COFRE.iv) }, k, de64(COFRE.ct))); } catch { return false; }
-  await abrirCofre(JSON.parse(t)); try { sessionStorage.setItem('dados-mestre', t); } catch {} return true;
+  await abrirCofre(JSON.parse(t)); try { sessionStorage.setItem('dados-mestre', t); sessionStorage.setItem('dados-mestre-v', COFRE.iv); } catch {} return true;
 }
 async function mandar(acao) { if (!mestre) return; const c = JSON.stringify({ ...acao, n: uid() }); await enviar({ k:'m', de: eu.id, c, s: b64(new Uint8Array(await crypto.subtle.sign(ECDSA, mestre, te.encode(c)))) }, 1); }
 const ordensVistas = new Set();
@@ -1410,7 +1413,7 @@ const guardarCopia = f => { copias[f.id] = f; salvar('copias', copias); };
 const vitalCerto = v => { const r = v && mestre && copias[v.id]; return r && v.em < r.em && (v.em || Date.now()-r.em < 4000) ? vitaisDe(r) : v; };
 const vistoEm = new Map(), jaMandei = new Set(), relogio = new Map();
 function remandar(id, quem) { clearTimeout(relogio.get(quem)); relogio.set(quem, setTimeout(() => { const r = copias[id], g = gente.get(quem); if (r && g?.f?.id === id && vistoEm.get(quem) !== r.em) darFicha(id, quem); }, 1500)); }
-const igual = (a, b) => { const l = x => JSON.stringify({ ...x, em: 0, per: Object.entries(x.per).sort() }); return l(a) === l(b); };
+const igual = (a, b) => { const l = x => JSON.stringify({ ...x, em: 0, v: 0, aj: 0, hab: 0, per: Object.entries(x.per).sort() }); return l(a) === l(b); };
 function conferir(f, quem) {
   const r = copias[f.id]; vistoEm.set(quem, f.em);
   if (!r || f.em > r.em || !f.em && !r.em) { if (!f.em) { f.em = Date.now(); guardarCopia(f); darFicha(f.id, quem); } else guardarCopia(f); pintarJogadores(); return; }
