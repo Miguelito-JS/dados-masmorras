@@ -713,7 +713,7 @@ async function chegou(buf) {
     if (m.k === 'recebi') { const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
-    const novo = !gente.has(m.de);
+    const novo = !gente.has(m.de); if (novo) for (const r of recados) r.tem?.delete?.(String(m.nome||'?').slice(0,24));   // quem entra de novo perdeu os recados: pode receber outra vez
     if (m.k === 'oi') for (const [id,g] of gente) if (id !== m.de && g.nome === String(m.nome||'?').slice(0,24)) gente.delete(id);
     if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: vitalCerto(validarVitais(m.f)), visto: Date.now() });
     mostrarGente();
@@ -1234,7 +1234,7 @@ const PEDACO = 32000, LIMITE = 1500000;
 const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
 async function mandarPista(p, para) {          // para: null = todos, ou lista de ids
   const raw = crypto.getRandomValues(new Uint8Array(32)), k = await aes(raw, ['encrypt']), bytes = p.bytes, n = bytes ? Math.ceil(bytes.length/PEDACO) : 0;
-  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, so: p.so ?? !!para, n: p.qtd ?? para?.length ?? 0, ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
+  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, so: p.so ?? !!para, n: p.qtd ?? para?.length ?? 0, tem: p.tem || (para || p.tipo ? undefined : jogadores().map(([,g]) => g.nome)), ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
   const h = { id: p.id, n, pub: minhaPub, meta: await cifrar(k, te.encode(JSON.stringify(meta))) };
   if (para) { h.para = []; for (const id of para) { const g = gente.get(id); if (g?.pk) h.para.push({ id, w: await cifrar(await combinar(g.pk), raw) }); } } else h.k = b64(raw);
   if (mestre) await mandar({ a:'pista', h }); else await enviar({ k:'p', de: eu.id, h }, 1);
@@ -1263,7 +1263,7 @@ async function montarPista(id) {
     if (!mestre || c.oficial) return; const g = gente.get(c.de);
     recados.unshift({ id, msg: true, de: c.de, quem: g?.nome || 'Alguém', pers: g?.f?.p?.split(' ')[0] || '', txt: String(m.txt || '').slice(0,2000), so: true, quando: Date.now() }); guardarAvisos(); pintarRecados(); return;
   }
-  const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, varios: m.n > 1, quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', quando: Date.now() };
+  const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, varios: m.n > 1, tem: new Set([...(Array.isArray(m.tem) ? m.tem.slice(0,60).map(x => String(x).slice(0,24)) : []), ...(c.oficial ? [] : [gente.get(c.de)?.nome])].filter(x => x && x !== eu.nome)), quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', quando: Date.now() };
   recados.unshift(r); pintarRecados(); if (aberta) filaPistas.push(id); else verPista(id);
 }
 const avisar = t => { $('faixa').className = ''; $('faixa').replaceChildren(el('span', t)); };
@@ -1289,12 +1289,15 @@ function verPista(id) {
 }
 function escolherPerto(r) {
   const c = $('piC'), t = el('h2','Quem está perto de você?'), sel = new Set(), l = el('div', null, 'chips'); t.id = 'piTit';
-  const outros = [...gente].filter(([id]) => id !== mestreId), todos = bt('Todos', () => { const v = sel.size < outros.length; sel.clear(); if (v) for (const [id] of outros) sel.add(id); marcar(); }), bts = new Map();
+  const naMesa = [...gente].filter(([id]) => id !== mestreId), outros = naMesa.filter(([,g]) => !r.tem?.has(g.nome)), todos = bt('Todos', () => { const v = sel.size < outros.length; sel.clear(); if (v) for (const [id] of outros) sel.add(id); marcar(); }), bts = new Map();
   const marcar = () => { todos.setAttribute('aria-pressed', sel.size === outros.length); for (const [id,b] of bts) b.setAttribute('aria-pressed', sel.has(id)); ok.disabled = !sel.size; ok.textContent = sel.size === outros.length && sel.size > 1 ? 'Mostrar para todos' : 'Mostrar'; };
-  const ok = bt('Mostrar', async () => { ok.disabled = true; ok.textContent = 'Mostrando…'; const ids = [...sel]; await mandarPista({ ...r, so: ids.length < outros.length, anda: x => ok.textContent = 'Mostrando… '+x+'%' }, ids); fecharPista(); avisar('Você mostrou para ' + (ids.length === outros.length && ids.length > 1 ? 'todos' : ids.map(i => gente.get(i)?.nome).filter(Boolean).join(', '))); }, 'forte'); ok.disabled = true; ok.style.flex = '1';
-  if (outros.length) l.append(todos); for (const [id,g] of outros) { const b = bt(g.f && aVista(g.f.id) ? g.f.p.split(' ')[0] + ' (' + g.nome + ')' : g.nome, () => { sel.has(id) ? sel.delete(id) : sel.add(id); marcar(); }); bts.set(id, b); l.append(b); } if (outros.length) marcar();
+  const ok = bt('Mostrar', async () => { ok.disabled = true; ok.textContent = 'Mostrando…'; const ids = [...sel]; const nomes = ids.map(i => gente.get(i)?.nome).filter(Boolean); r.tem = new Set([...(r.tem || []), ...nomes]);
+    await mandarPista({ ...r, tem: [...r.tem, eu.nome], so: ids.length < outros.length || outros.length < naMesa.length, anda: x => ok.textContent = 'Mostrando… '+x+'%' }, ids); fecharPista(); avisar('Você mostrou para ' + (ids.length === outros.length && ids.length > 1 ? 'todos' : ids.map(i => gente.get(i)?.nome).filter(Boolean).join(', '))); }, 'forte'); ok.disabled = true; ok.style.flex = '1';
+  if (outros.length > 1) l.append(todos); for (const [id,g] of outros) { const b = bt(g.f && aVista(g.f.id) ? g.f.p.split(' ')[0] + ' (' + g.nome + ')' : g.nome, () => { sel.has(id) ? sel.delete(id) : sel.add(id); marcar(); }); bts.set(id, b); l.append(b); } if (outros.length) marcar();
+  for (const [,g] of naMesa.filter(x => !outros.includes(x))) { const b = bt((g.f && aVista(g.f.id) ? g.f.p.split(' ')[0] + ' (' + g.nome + ')' : g.nome) + ': já viu'); b.disabled = true; l.append(b); }
   const f = el('div', null, 'chips'); f.append(bt('Voltar', () => verPista(r.id)), ok);
-  c.replaceChildren(t, el('p', 'Só marque quem está perto do seu personagem na cena. Quem está longe não teria como ver.', 'perto'), l.children.length ? l : el('p','Não tem mais ninguém na mesa.','fraco'), f);
+  if (!outros.length) { t.textContent = naMesa.length ? 'Todo mundo já viu' : 'Não tem mais ninguém na mesa'; ok.hidden = true; }
+  c.replaceChildren(t, ...(outros.length ? [el('p', 'Só marque quem está perto do seu personagem na cena. Quem está longe não teria como ver.', 'perto')] : []), ...(l.children.length ? [l] : []), f);
 }
 const proxima = () => { const p = filaPistas.shift(); p ? verPista(p) : (aberta = null, $('pista').hidden = true, $('app').inert = !$('entrar').hidden); };
 function fecharPista() { $('piC').replaceChildren(); if (endereco) { URL.revokeObjectURL(endereco); endereco = null; } proxima(); }
