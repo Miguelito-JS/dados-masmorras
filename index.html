@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
 <title>Masmorras Paranormais: dados</title>
 <meta name="description" content="Mesa de dados 3D das Masmorras Paranormais: entre com seu nome e todo mundo vê as rolagens ao vivo.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -404,6 +404,14 @@ details.cx[open]>summary{margin-bottom:10px}
 #visual{display:grid;gap:14px}
 @media(max-width:1100px){#elenco{justify-content:center;gap:2px;padding:4px 6px 8px;background:#170a20;overflow:hidden}.per{min-width:0;cursor:pointer}.per strong{font-size:13.5px}.ret{width:min(100%,92px)}}
 @media(max-width:600px){.duas{grid-template-columns:1fr}.ed{padding:14px}.edB,.edT{padding:10px 14px}.classes{gap:6px;grid-template-columns:1fr 1fr}.classes b{font-size:16px}.classes small{font-size:13px}.eds{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid{grid-template-columns:minmax(0,1fr)}.gr{grid-template-columns:repeat(4,42px)}}
+/* celular: a tela só sobe e desce; nada de zoom sem querer nem de escorregar para os lados */
+@media(max-width:1100px){
+ html,body{overflow-x:hidden;overscroll-behavior:none;width:100%}
+ *{touch-action:pan-y}
+ #tela canvas,#sv{touch-action:none}
+ #ctl,.rola,#lista,.ed,#editor,#pista,#entrar,#gaveta>div{overflow-x:hidden}
+ #pista .quadro.grande,#pista .quadro.grande *,.gr,#matiz{touch-action:pan-x pan-y}
+}
 /* botão de tela cheia, ao lado do menu */
 #estender{flex:none;width:48px;height:44px;padding:0;display:grid;place-items:center;color:#fff}
 #estender svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
