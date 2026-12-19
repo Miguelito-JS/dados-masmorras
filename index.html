@@ -163,7 +163,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 #gaveta>div{position:absolute;inset:0 0 0 auto;width:min(310px,86%);overflow-y:auto;background:#110a18;border-left:1px solid #6a3fb5;padding:10px 14px 20px;display:grid;gap:6px;align-content:start;animation:entra .16s ease-out}
 @keyframes entra{from{transform:translateX(40px);opacity:0}}
 #gaveta button{position:relative;min-height:54px;text-align:left;font-size:19px;font-weight:700;padding:4px 18px;border-radius:12px}
-#gaveta button.leve{font-weight:500;font-size:17px;background:none;min-height:46px}
+#gaveta button.leve{background:none}
 #gaveta .x{justify-self:end;text-align:center;min-height:44px;font-size:16px;border:0;background:none}
 #gaveta .novo::after{top:22px;right:18px}
 #gaveta h2{margin:12px 0 2px;font-size:16px}
@@ -283,6 +283,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .ps small{color:var(--fraco);font-size:13.5px;margin-left:6px}
 .ps b{font:700 16px var(--titulo);white-space:nowrap}
 .ps.tr button,.ps.tr .pl{background:linear-gradient(90deg,#41206f,#1d1329);border-color:#7c52c4}
+details.cx{display:block}
 details.cx>summary{cursor:pointer;font-weight:700;min-height:28px}
 details.cx[open]>summary{margin-bottom:10px}
 .itens{display:flex;flex-wrap:wrap;gap:6px}
@@ -345,7 +346,7 @@ details.cx[open]>summary{margin-bottom:10px}
 #pistas .chips .forte{flex:1}
 #pSit:empty{display:none}
 .dupla{display:grid;gap:12px}
-.so2{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
+.so2{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
 .so2 button{border:0;border-radius:0;font-weight:700;padding:4px}
 .jc{border:1px solid var(--linha);border-radius:14px;padding:10px;display:grid;gap:8px;background:#0c0712}
 .jc .cabj{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -466,20 +467,18 @@ button:active:not(:disabled){transform:scale(.96)}
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
   <div id="pRec" class="rola"><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><ul class="linhas" id="recados"></ul></div>
   <div id="pMestre" class="rola">
-   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sMos">Mostrar</button></div>
+   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
    <div id="sIni" hidden><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
-   <div id="sPis" hidden class="pilha"><div class="praQuem"><div style="margin-bottom:6px">Liberar para</div><div class="so2 paraQ" id="pPara" role="group" aria-label="Liberar para"></div></div><p class="fraco" id="pSit" role="status"></p><div id="pistas" class="pilha"></div></div>
-   <div id="sMos" hidden class="pilha"><form id="mostra" style="display:grid;gap:10px">
+   <div id="sPis" hidden class="pilha"><div class="praQuem"><div style="margin-bottom:6px">Liberar para</div><div class="so2 paraQ" id="pPara" role="group" aria-label="Liberar para"></div></div><details class="cx" id="sMos"><summary>Mandar recado ou arquivo</summary><div class="pilha"><form id="mostra" style="display:grid;gap:10px">
     <input type="text" id="mTit" maxlength="80" placeholder="Título (opcional)" aria-label="Título">
     <textarea id="mTxt" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
     <label class="arq"><input type="file" id="mArq"><span class="bt">Escolher arquivo</span><span id="mNome" class="fraco">Imagem, PDF, áudio ou vídeo curto</span></label>
-    <div style="margin-bottom:6px">Mostrar para</div><div class="so2 paraQ" id="mPara" role="group" aria-label="Mostrar para"></div>
     <label class="ck"><input type="checkbox" id="mPerto" checked> Avisar que só pode mostrar a quem estiver perto</label>
     <button class="forte" id="mEnv">Mostrar</button><p class="fraco" id="mSit" role="status"></p>
    </form>
    <div class="cx" id="cxEnv" hidden><h2>Já mostrado</h2><ul class="linhas" id="enviados"></ul></div>
-   </div>
+   </div></details><p class="fraco" id="pSit" role="status"></p><div id="pistas" class="pilha"></div></div>
   </div>
  </section>
 </div>
@@ -1261,7 +1260,7 @@ const jogadores = () => [...gente].filter(([id]) => id !== mestreId && id !== eu
 function pintarPara() {
   const js = jogadores(); if (para) { for (const id of para) if (!gente.has(id)) para.delete(id); if (!para.size) para = null; }
   const ops = [['', 'Todos'], ...js.map(([id,g]) => g.f ? [id, g.f.p.split(' ')[0], g.nome] : [id, g.nome])], marca = JSON.stringify(ops);
-  for (const s of [$('mPara'), $('pPara')]) {
+  for (const s of [$('pPara')]) {
     if (s.dataset.ops !== marca) { s.dataset.ops = marca; s.replaceChildren(...ops.map(([v,t,q]) => { const b = bt(t, () => { para = v ? new Set([v]) : null; pintarPara(); b.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' }); }); b.dataset.v = v; if (q) b.append(el('small', q)); return b; })); }
     for (const b of s.children) b.setAttribute('aria-pressed', b.dataset.v === (para ? [...para][0] : ''));
   }
