@@ -376,6 +376,9 @@ details.cx[open]>summary{margin-bottom:10px}
 .jc .lv div{position:relative;height:38px;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--linha);text-align:center;line-height:36px;font-weight:700}
 .jc .lv i{position:absolute;inset:0;transform-origin:left;background:var(--b)}
 .jc .lv span{position:relative;text-shadow:0 1px 3px #000}
+#limpaR{justify-self:end;font-size:15px;min-height:40px}#limpaR[data-certo]{background:#a80f22;border-color:#ff6072;font-weight:700}
+#recados li{position:relative}#recados li>strong{padding-right:38px}
+#recados .fora{position:absolute;right:4px;top:2px;width:40px;min-height:38px;padding:0;border:0;background:none;color:var(--fraco);font-size:17px}#recados .fora:hover{color:#fff}
 #msgF label{font:700 17px/1.2 var(--titulo)}#msgF .forte{flex:1}#msgS:empty{display:none}
 .linhas li.msg{border-color:#6a3fb5;background:linear-gradient(90deg,#1b1038,#110a18)}.linhas li.msg.eu{background:none;border-color:var(--linha)}
 .linhas .fala{margin:0;white-space:pre-wrap}
@@ -511,7 +514,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <div class="guias so-pc"><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Mestre</button></div>
   <div id="pLog"><div class="cab"><h2>Histórico</h2><div class="lado"><select id="filtro" aria-label="Mostrar rolagens de"></select><button id="limpar" type="button">Limpar</button></div></div>
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
-  <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><ul class="linhas" id="recados"></ul></div>
+  <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><button type="button" id="limpaR" hidden>Limpar tudo</button><ul class="linhas" id="recados"></ul></div>
   <div id="pMestre" class="rola">
    <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
@@ -1288,11 +1291,16 @@ function linhaMsg(r) {
   li.append(el('strong', r.minha ? 'Você para ' + (r.quem === 'mestre' ? 'o mestre' : r.quem) : r.pers ? r.pers + ' (' + r.quem + ')' : r.quem), el('p', r.txt, 'fala'), el('span', h + (r.minha ? r.chegou ? ', chegou' : ', enviada' : ''), 'fraco'));
   if (!r.minha && mestre) li.append(bt('Responder', () => { respondo = { nome: r.quem }; $('msgS').textContent = ''; pintarMsg(); $('pRec').scrollTo({ top: 0, behavior: 'smooth' }); $('msgT').focus({ preventScroll: true }); })); return li;
 }
+const apagar = quais => { for (const r of quais) { const i = recados.indexOf(r); if (i >= 0) recados.splice(i, 1); filaPistas = filaPistas.filter(x => x !== r.id); } if (mestre) guardarAvisos(); pintarRecados(); };
+let voltaLimpa; const soltaLimpa = () => { clearTimeout(voltaLimpa); delete $('limpaR').dataset.certo; $('limpaR').textContent = 'Limpar tudo'; };
+$('limpaR').onclick = () => { const b = $('limpaR'); if (b.dataset.certo) { soltaLimpa(); return apagar([...recados]); } b.dataset.certo = 1; b.textContent = !mestre && recados.some(r => !r.msg) ? 'Confirmar: apaga as pistas também' : 'Confirmar'; voltaLimpa = setTimeout(soltaLimpa, 4000); };
 function pintarRecados() {
+  $('limpaR').hidden = !recados.length;
   pintarMsg(); if ($('pRec').offsetParent && dentro) for (const r of recados) if (r.msg || r.aviso) r.visto = true;
   $('semRec').hidden = recados.length > 0; const novo = recados.some(r => !r.visto);
   document.querySelectorAll('[data-a=rec],#menu').forEach(b => b.classList.toggle('novo', novo));
   $('recados').replaceChildren(...recados.map(r => { if (r.msg) return linhaMsg(r); const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? (r.varios ? 'Só para alguns, ' : 'Só para você, ') : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), (() => { const b = el('div', null, 'chips'); b.append(bt('Ver de novo', () => verPista(r.id))); if (!mestre && !r.aviso) b.append(bt('Mostrar aos outros', () => { verPista(r.id); escolherPerto(r); })); for (const x of b.children) x.style.flex = '1'; return b; })()); return li; }));
+  [...$('recados').children].forEach((li,k) => { const r = recados[k], x = bt('✕', () => apagar([r]), 'fora'); x.setAttribute('aria-label', 'Apagar ' + (r.tit || 'mensagem')); li.append(x); });
 }
 
 /* ---------- iniciativa ---------- */
