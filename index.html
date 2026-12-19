@@ -1035,7 +1035,7 @@ function retrato(id, ferido) {
   const f = (p, t, pts, c) => { const x = document.createElementNS(N, t); x.setAttribute('points', pts); x.setAttribute('class', c); p.append(x); };
   f(s, 'polygon', '10,30 90,30 90,72 50,97 10,72', 'placa');
   for (let k = 0; k < 2; k++) f(z, 'polyline', '-3,66 17,62 8,73 29,78 24,83 50,99 73,83 68,78 90,71 82,62 103,57', 'raio');
-  i.alt = ''; i.width = i.height = 240; i.decoding = 'async'; if (e || id === 'mike') i.src = imagem(id, ferido); else i.hidden = true; d.append(s, i, z); return d;
+  i.alt = ''; i.width = i.height = 240; i.decoding = 'async'; if (e || id === 'mike2') i.src = imagem(id, ferido); else i.hidden = true; d.append(s, i, z); return d;
 }
 const donoDe = id => { if (minha?.id === id && !mestre && dentro) return { nome: eu.nome, f: vitais(), eu: true }; for (const [k,g] of gente) if (g.f?.id === id) return { nome: g.nome, f: g.f, k }; return null; };
 const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 ? 'ferido' : 'bem';
@@ -1091,7 +1091,7 @@ function pintarFicha() {
   }
   const trocou = m?.id !== desenhoDe; desenhoDe = m?.id;
   const por = (...x) => { if (mestre) while (quais.nextSibling) quais.nextSibling.remove(); else c.replaceChildren(); if (trocou) x.forEach(e => e.style.animation = 'surge .3s ease-out'); c.append(...x); };
-  if (!m) { const e = el('div', null, 'espera'); e.append(retrato('mike'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Escolha um personagem acima para ver e mudar a ficha dele.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); por(e); return; }
+  if (!m) { const e = el('div', null, 'espera'); e.append(retrato('mike2'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Escolha um personagem acima para ver e mudar a ficha dele.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); por(e); return; }
   const capa = el('div', null, 'capa'), q = el('div'), s = el('div', null, 'selos'); q.append(el('h2', m.nome), el('p', [m.origem, m.classe].filter(Boolean).join(', '), 'fraco'));
   situacao(m).forEach(x => s.append(el('span', x, 'mau'))); s.append(el('span','NEX '+m.nex+'%'), el('span','Defesa '+m.def), el('span', m.desl)); q.append(s); capa.append(retrato(m.id, m.pvA <= m.pv/2), q);
   const v = el('div', null, 'vt');
