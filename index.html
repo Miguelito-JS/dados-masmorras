@@ -338,18 +338,29 @@ details.cx[open]>summary{margin-bottom:10px}
 /* ---- painel do mestre ---- */
 .pilha{display:grid;gap:14px}
 .pilha[hidden]{display:none}
-.praQuem{position:sticky;top:-14px;z-index:1;background:#110a18;padding:10px 0;margin-top:-6px;border-bottom:1px solid var(--linha)}
-.so2.paraQ{display:flex;overflow-x:auto;overscroll-behavior-x:contain;background:var(--campo);--rd:0}
-.paraQ button{flex:1 0 auto;min-width:64px;min-height:48px;padding:4px 12px;line-height:1.1}
-.paraQ small{display:block;font-weight:400;font-size:13px;color:var(--fraco)}.paraQ [aria-pressed=true] small{color:#fff}
-.paraQ::-webkit-scrollbar{height:7px}.paraQ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--sangue),var(--roxo),var(--energia)) padding-box;border:2px solid #0000}
+.sol{min-width:0}
+.sol>.abre{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+.sol>.abre::after{content:"";width:0;height:0;border:6px solid #0000;border-bottom:0;border-top:8px solid #fff;transition:rotate .28s}
+.sol.aberta>.abre{background:#33205a;border-color:#b68cff}.sol.aberta>.abre::after{rotate:180deg}
+.sol>.cai{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .3s cubic-bezier(.3,.8,.3,1),opacity .22s,visibility .3s}
+.sol.aberta>.cai{grid-template-rows:1fr;visibility:visible;opacity:1}
+.cai>div{min-height:0;overflow:hidden}
+.cai .ops{margin-top:8px;max-height:262px;overflow-y:auto;padding:6px;display:grid;gap:4px;border:1px solid var(--roxo);border-radius:12px;background:#110a18}
+.cai .ops button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;min-height:44px;padding:4px 10px;font-size:17px}
+.cai .ops button:not([aria-checked=true]):hover{background:#33205a}
+.cai .ops button::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--roxo);transition:background .2s,border-color .2s}
+.cai .ops [aria-checked=true]{background:linear-gradient(90deg,#a80f22,#6a2bc4);font-weight:700}
+.cai .ops [aria-checked=true]::before{border-color:#fff;background:radial-gradient(circle,#fff 0 5px,#0000 6px)}
+.cai .ops small{margin-left:auto;font-size:14px;color:#8ff0b0}
+.cai .vai{width:100%;margin-top:8px}
 #pistas h2{font-size:17px;margin:4px 0 0}
 #pistas li{grid-template-columns:64px 1fr;gap:4px 10px}
 #pistas .mini{grid-row:span 2;width:64px;height:64px;padding:0;overflow:hidden;border-radius:8px;align-self:start}
 #pistas .mini img{display:block;width:100%;height:100%;object-fit:cover}
 #pistas .chips,#pistas .com{grid-column:1/-1}
 #pistas .com{color:#8ff0b0;font-size:15px;margin:0}
-#pistas .chips .forte{flex:1}
+#pistas .chips .sol{flex:1}
+#pistas .fim{align-items:flex-start}
 #pSit:empty{display:none}
 .dupla{display:grid;gap:12px}
 .so2{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
@@ -494,12 +505,12 @@ button:active:not(:disabled){transform:scale(.96)}
    <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
    <div id="sIni" hidden><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
-   <div id="sPis" hidden class="pilha"><div class="praQuem"><div style="margin-bottom:6px">Liberar para</div><div class="so2 paraQ" id="pPara" role="group" aria-label="Liberar para"></div></div><details class="cx" id="sMos"><summary>Mandar recado ou arquivo</summary><div class="pilha"><form id="mostra" style="display:grid;gap:10px">
+   <div id="sPis" hidden class="pilha"><details class="cx" id="sMos"><summary>Mandar recado ou arquivo</summary><div class="pilha"><form id="mostra" style="display:grid;gap:10px">
     <input type="text" id="mTit" maxlength="80" placeholder="Título (opcional)" aria-label="Título">
     <textarea id="mTxt" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
     <label class="arq"><input type="file" id="mArq"><span class="bt">Escolher arquivo</span><span id="mNome" class="fraco">Imagem, PDF, áudio ou vídeo curto</span></label>
     <label class="ck"><input type="checkbox" id="mPerto" checked> Avisar que só pode mostrar a quem estiver perto</label>
-    <button class="forte" id="mEnv">Mostrar</button><p class="fraco" id="mSit" role="status"></p>
+    <div id="mEnv"></div><p class="fraco" id="mSit" role="status"></p>
    </form>
    <div class="cx" id="cxEnv" hidden><h2>Já mostrado</h2><ul class="linhas" id="enviados"></ul></div>
    </div></details><p class="fraco" id="pSit" role="status"></p><div id="pistas" class="pilha"></div></div>
@@ -865,7 +876,7 @@ function deslizar(g) {
     if (!g.classList.contains('pronta')) requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('pronta'))); };
   new MutationObserver(por).observe(g, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed','hidden'] }); new ResizeObserver(por).observe(g); por();
 }
-document.querySelectorAll('#subs,#abas,.guias,#graus,#modo2,.paraQ').forEach(deslizar);
+document.querySelectorAll('#subs,#abas,.guias,#graus,#modo2').forEach(deslizar);
 const fecharFolha = () => { if (!celular.matches || !folha) return; if (history.state?.folha) history.back(); else aba(abaBase); };
 addEventListener('popstate', () => { if (folha && celular.matches) aba(abaBase); });
 $('fechaF').onclick = fecharFolha;
@@ -1182,7 +1193,7 @@ const PEDACO = 32000, LIMITE = 1500000;
 const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
 async function mandarPista(p, para) {          // para: null = todos, ou lista de ids
   const raw = crypto.getRandomValues(new Uint8Array(32)), k = await aes(raw, ['encrypt']), bytes = p.bytes, n = bytes ? Math.ceil(bytes.length/PEDACO) : 0;
-  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, so: p.so ?? !!para, ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
+  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, so: p.so ?? !!para, n: p.qtd ?? para?.length ?? 0, ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
   const h = { id: p.id, n, pub: minhaPub, meta: await cifrar(k, te.encode(JSON.stringify(meta))) };
   if (para) { h.para = []; for (const id of para) { const g = gente.get(id); if (g?.pk) h.para.push({ id, w: await cifrar(await combinar(g.pk), raw) }); } } else h.k = b64(raw);
   if (mestre) await mandar({ a:'pista', h }); else await enviar({ k:'p', de: eu.id, h }, 1);
@@ -1206,7 +1217,7 @@ async function montarPista(id) {
   if (c.h.n) { const l = []; for (const s of c.p.slice(0,c.h.n)) l.push(await decifrar(c.k, s)); bytes = new Uint8Array(await new Blob(l).arrayBuffer()); if (b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) !== m.sha) return; }
   enviar({ k:'recebi', de: eu.id, id }, 1);
   if (m.tipo === 'ficha') { if (c.oficial) { const era = minha?.id; minha = validarFicha(m.ficha); guardarFicha(); if (era !== minha.id) { aba('ficha'); avisar('Você agora é ' + minha.nome); } } return; }
-  const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', quando: Date.now() };
+  const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, varios: m.n > 1, quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', quando: Date.now() };
   recados.unshift(r); pintarRecados(); if (aberta) filaPistas.push(id); else verPista(id);
 }
 const avisar = t => { $('faixa').className = ''; $('faixa').replaceChildren(el('span', t)); };
@@ -1224,7 +1235,7 @@ function corpoArquivo(r) {
 function verPista(id) {
   const r = recados.find(x => x.id === id); if (!r) return proxima(); if (endereco) { URL.revokeObjectURL(endereco); endereco = null; }
   aberta = id; r.visto = true; if (toqueDe === id) $('toque').hidden = true; pintarRecados(); const c = $('piC'), t = el('h2', r.tit || (r.txt ? 'Recado' : 'Você vê isto')); t.id = 'piTit';
-  c.replaceChildren(t, el('p', (r.so ? 'Só para você. ' : 'Para todos. ') + (r.quem === 'Mestre' ? 'Do mestre.' : r.aviso ? 'Aviso do jogo.' : r.quem + ' mostrou.'), 'fraco'));
+  c.replaceChildren(t, el('p', (r.so ? (r.varios ? 'Só para alguns. ' : 'Só para você. ') : 'Para todos. ') + (r.quem === 'Mestre' ? 'Do mestre.' : r.aviso ? 'Aviso do jogo.' : r.quem + ' mostrou.'), 'fraco'));
   const a = corpoArquivo(r); if (a) c.append(a); if (r.txt) c.append(el('p', r.txt, 'txt'));
   const rod = el('div', null, 'chips'), fe = bt('Fechar', () => fecharPista(), 'forte'); fe.style.flex = '1';
   if (r.so && !r.aviso) { if (r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar aos outros', () => escolherPerto(r))); }
@@ -1244,7 +1255,7 @@ function fecharPista() { $('piC').replaceChildren(); if (endereco) { URL.revokeO
 function pintarRecados() {
   $('semRec').hidden = recados.length > 0; const novo = recados.some(r => !r.visto);
   document.querySelectorAll('[data-a=rec],#menu').forEach(b => b.classList.toggle('novo', novo));
-  $('recados').replaceChildren(...recados.map(r => { const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? 'Só para você, ' : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), bt('Ver de novo', () => verPista(r.id))); return li; }));
+  $('recados').replaceChildren(...recados.map(r => { const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? (r.varios ? 'Só para alguns, ' : 'Só para você, ') : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), bt('Ver de novo', () => verPista(r.id))); return li; }));
 }
 
 /* ---------- iniciativa ---------- */
@@ -1295,18 +1306,29 @@ function pintarMestreIni() {
 }
 
 /* ---------- painel do mestre ---------- */
-let para = null, arquivo = null;                // para: null = todos, Set = só estes
+let arquivo = null;
 const jogadores = () => [...gente].filter(([id]) => id !== mestreId && id !== eu.id);
-function pintarPara() {
-  const js = jogadores(); if (para) { for (const id of para) if (!gente.has(id)) para.delete(id); if (!para.size) para = null; }
-  const ops = [['', 'Todos'], ...js.map(([id,g]) => g.f ? [id, g.f.p.split(' ')[0], g.nome] : [id, g.nome])], marca = JSON.stringify(ops);
-  for (const s of [$('pPara')]) {
-    if (s.dataset.ops !== marca) { s.dataset.ops = marca; s.replaceChildren(...ops.map(([v,t,q]) => { const b = bt(t, () => { para = v ? new Set([v]) : null; pintarPara(); b.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' }); }); b.dataset.v = v; if (q) b.append(el('small', q)); return b; })); }
-    for (const b of s.children) b.setAttribute('aria-pressed', b.dataset.v === (para ? [...para][0] : ''));
+/* lista que abre para escolher quem recebe: todos, um ou vários */
+const seletores = new Set();
+function seletor(verbo, enviarA, temDe = () => []) {
+  const d = el('div', null, 'sol'), ab = bt(verbo + ' para…', () => abrir(!d.classList.contains('aberta')), 'forte abre'), cai = el('div', null, 'cai'), dentro = el('div'), ops = el('div', null, 'ops'), vai = bt('', () => { const js = jogadores(), ids = todos ? js.map(([i]) => i) : [...sel]; if (!ids.length) return; const t = todos || ids.length === js.length; if (enviarA(t ? null : ids) !== false) abrir(false); }, 'forte vai');
+  const sel = new Set(); let todos = false, marca = '';
+  ops.setAttribute('role', 'group'); ops.setAttribute('aria-label', verbo + ' para'); dentro.append(ops, vai); cai.append(dentro); d.append(ab, cai);
+  const abrir = v => { if (v) { for (const o of seletores) o.fechar(); sel.clear(); todos = false; } d.classList.toggle('aberta', v); ab.setAttribute('aria-expanded', v); atual(); if (v) setTimeout(() => d.scrollIntoView({ behavior:'smooth', block:'nearest' }), 300); };
+  function atual() {
+    const js = jogadores(), tem = temDe(), l = js.map(([id,g]) => [id, g.f ? g.f.p.split(' ')[0] + ' (' + g.nome + ')' : g.nome, tem.includes(g.nome)]), m = JSON.stringify(l);
+    for (const id of sel) if (!js.some(([i]) => i === id)) sel.delete(id);
+    if (m !== marca) { marca = m; ops.replaceChildren(...[['', 'Todos', false], ...l].map(([id,t,ja]) => { const b = bt(null, () => {
+      if (!id) { todos = !(todos || sel.size === jogadores().length); sel.clear(); } else { if (todos) { for (const [i] of jogadores()) sel.add(i); todos = false; } sel.has(id) ? sel.delete(id) : sel.add(id); } atual(); });
+      b.dataset.v = id; b.setAttribute('role', 'checkbox'); b.append(el('span', t)); if (ja) b.append(el('small', 'já tem')); return b; })); }
+    const cheio = todos || js.length > 0 && sel.size === js.length;
+    for (const b of ops.children) b.setAttribute('aria-checked', b.dataset.v ? todos || sel.has(b.dataset.v) : cheio);
+    vai.disabled = !js.length || !cheio && !sel.size; vai.textContent = cheio && js.length ? verbo + ' para todos' : sel.size ? verbo + ' para ' + l.filter(([i]) => sel.has(i)).map(([,t]) => t.split(' (')[0]).join(', ') : 'Escolha para quem';
+    ab.disabled = !js.length; if (!js.length && d.classList.contains('aberta')) abrir(false);
   }
-  pintarPistas();
-  $('mPerto').closest('label').hidden = !para; $('mEnv').textContent = para ? 'Mostrar só para ' + [...para].map(i => gente.get(i).nome).join(', ') : 'Mostrar para todos';
+  const o = { d, ab, atual, fechar: () => d.classList.contains('aberta') && abrir(false) }; seletores.add(o); atual(); return o;
 }
+function pintarPara() { for (const o of seletores) o.atual(); pintarPistas(); }
 async function prepararArquivo(f) {
   if (/^image\/(png|jpeg|webp|bmp|avif|heic)$/.test(f.type) || (f.type.startsWith('image/') && f.size > LIMITE)) {
     const b = await createImageBitmap(f); let e = Math.min(1, 1600/Math.max(b.width, b.height)), q = .84;
@@ -1316,15 +1338,17 @@ async function prepararArquivo(f) {
   return { bytes: new Uint8Array(await f.arrayBuffer()), mime: f.type, arq: f.name };
 }
 $('mArq').onchange = async e => { const f = e.target.files[0]; arquivo = null; if (!f) { $('mNome').textContent = 'Imagem, PDF, áudio ou vídeo curto'; return; } $('mNome').textContent = 'Preparando…'; try { arquivo = await prepararArquivo(f); $('mNome').textContent = f.name; } catch (x) { $('mNome').textContent = x.message?.startsWith('Arquivo') ? x.message : 'Não consegui abrir esse arquivo.'; } e.target.value = ''; };
-$('mostra').onsubmit = async e => {
-  e.preventDefault(); const tit = $('mTit').value.trim(), txt = $('mTxt').value.trim(); if (!tit && !txt && !arquivo) { $('mSit').textContent = 'Escreva uma mensagem ou escolha um arquivo.'; return; }
-  const p = { id: uid(), tit, txt, ...(arquivo || {}), perto: !!para && $('mPerto').checked }, ids = para ? [...para] : null;
+$('mostra').onsubmit = e => e.preventDefault();
+function mostrarA(ids) {
+  const tit = $('mTit').value.trim(), txt = $('mTxt').value.trim(); if (!tit && !txt && !arquivo) { $('mSit').textContent = 'Escreva uma mensagem ou escolha um arquivo.'; return false; }
+  const p = { id: uid(), tit, txt, ...(arquivo || {}), perto: !!ids && $('mPerto').checked };
   const v = { ...p, ids, alvo: (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })), ok: new Set() }; enviadas.unshift(v);
-  $('mTit').value = $('mTxt').value = ''; arquivo = null; $('mNome').textContent = 'Imagem, PDF, áudio ou vídeo curto'; $('mSit').textContent = ''; pintarEnviadas(); await despachar(v);
-};
+  $('mTit').value = $('mTxt').value = ''; arquivo = null; $('mNome').textContent = 'Imagem, PDF, áudio ou vídeo curto'; $('mSit').textContent = ''; pintarEnviadas(); despachar(v);
+}
+$('mEnv').append(seletor('Mostrar', mostrarA).d);
 async function despachar(v) { v.vai = 0; pintarEnviadas(); await mandarPista({ ...v, anda: x => { v.vai = x; pintarEnviadas(); } }, v.ids); v.vai = null; pintarEnviadas(); insistir(v); }
 /* se não chegou para alguém que está na mesa, manda de novo só para essa pessoa */
-function insistir(v, vez = 0) { if (vez < 3) setTimeout(async () => { if (!enviadas.includes(v) || v.vai != null) return; const ids = v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.i); if (!ids.length) return; await mandarPista({ ...v, so: !!v.ids }, ids); insistir(v, vez+1); }, 7000); }
+function insistir(v, vez = 0) { if (vez < 3) setTimeout(async () => { if (!enviadas.includes(v) || v.vai != null) return; const ids = v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.i); if (!ids.length) return; await mandarPista({ ...v, so: !!v.ids, qtd: v.ids?.length }, ids); insistir(v, vez+1); }, 7000); }
 function pintarEnviadas() {
   pintarPistas(); const soltas = enviadas.filter(v => !v.pista);
   $('cxEnv').hidden = !soltas.length;
@@ -1357,7 +1381,7 @@ function avisoNex(a, d, quem) {
   recados.unshift(r); salvar('avisos', recados.filter(x => x.aviso).slice(0,30)); pintarRecados(); toque(tit, () => verPista(r.id));
 }
 let fimToque, toqueDe = null; function toque(txt, f, id = null) { toqueDe = id; const t = $('toque'); t.replaceChildren(el('strong', txt), el('span', 'Ver')); t.onclick = () => { t.hidden = true; f(); }; t.hidden = true; void t.offsetWidth; t.hidden = false; if (som && audio) [659,880,1175].forEach((h,i) => tom(h, h, .26, .5, i*.11, 'triangle')); clearTimeout(fimToque); fimToque = setTimeout(() => t.hidden = true, 12000); }
-function desconectar(k) { mandar({ a:'sair', para: k }); expulsos.add(k); gente.delete(k); para?.delete(k); if (para && !para.size) para = null; dedoJ = false; mostrarGente(); const antes = ini?.fase; fecharIni(); if (ini?.fase !== antes) iniMudou(); }
+function desconectar(k) { mandar({ a:'sair', para: k }); expulsos.add(k); gente.delete(k); dedoJ = false; mostrarGente(); const antes = ini?.fase; fecharIni(); if (ini?.fase !== antes) iniMudou(); }
 async function darFicha(id, quem) {
   const antes = donoDe(id), f = fichaDe(id); if (!f || !gente.has(quem)) return; if (!f.em || !copias[id]) { f.em ||= Date.now(); guardarCopia(f); }
   if (antes?.k && antes.k !== quem) { await mandar({ a:'semficha', para: antes.k }); const g = gente.get(antes.k); if (g) g.f = null; }
@@ -1403,22 +1427,21 @@ async function carregarPistas() {
   } catch { pediuPistas = false; $('pSit').replaceChildren('Não consegui abrir as pistas. ', bt('Tentar de novo', carregarPistas)); }
 }
 function linhaPista(p) {
-  const li = el('li'), m = bt('', () => espiar(p), 'mini'), i = el('img'), com = el('p', null, 'com'), ch = el('div', null, 'chips'), ir = bt('Liberar', () => liberar(p)), ti = bt('Tirar', () => recolher(p));
+  const li = el('li'), m = bt('', () => espiar(p), 'mini'), i = el('img'), com = el('p', null, 'com'), ch = el('div', null, 'chips fim'), ir = seletor('Liberar', ids => { liberar(p, ids); }, () => saiu[p.id]?.nomes || []), ti = bt('Tirar', () => recolher(p));
   i.src = 'data:image/webp;base64,' + p.mini; i.alt = ''; m.append(i); m.setAttribute('aria-label', 'Ver ' + p.tit); ti.setAttribute('aria-label', 'Tirar ' + p.tit + ' da tela deles');
-  ch.append(ir, ti); li.append(m, el('strong', p.tit), el('span', p.quando, 'fraco'), com, ch); linhaP.set(p.id, { p, com, ir, ti }); return li;
+  ch.append(ir.d, ti); li.append(m, el('strong', p.tit), el('span', p.quando, 'fraco'), com, ch); linhaP.set(p.id, { p, com, ir, ti }); return li;
 }
 function pintarPistas() {
-  const js = jogadores(), alvo = (para ? js.filter(([id]) => para.has(id)) : js).map(([,g]) => g.nome);
+  const js = jogadores();
   for (const [id, { p, com, ir, ti }] of linhaP) {
-    const s = saiu[id], v = enviadas.find(x => x.pista === id), tem = s?.nomes || [], todas = alvo.length > 0 && alvo.every(n => tem.includes(n)), falta = v ? v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.nome) : [];
+    const s = saiu[id], v = enviadas.find(x => x.pista === id), tem = s?.nomes || [], falta = v ? v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.nome) : [];
     com.hidden = !tem.length; com.textContent = v?.vai != null ? 'Enviando… ' + v.vai + '%' : 'Com ' + tem.join(', ') + (falta.length ? '. Ainda não chegou para ' + falta.join(', ') : '');
-    ir.textContent = todas ? 'Enviar de novo' : para ? 'Liberar só para ' + alvo.join(', ') : 'Liberar para todos'; ir.className = todas ? '' : 'forte'; ir.disabled = v?.vai != null || !alvo.length; ti.hidden = !tem.length;
-    ir.setAttribute('aria-label', ir.textContent + ': ' + p.tit);
+    ir.ab.classList.toggle('forte', !tem.length); ir.ab.textContent = tem.length ? 'Liberar para mais alguém…' : 'Liberar para…'; ir.atual(); if (v?.vai != null) ir.ab.disabled = true; ti.hidden = !tem.length;
   }
   if (linhaP.size) $('pSit').textContent = js.length ? '' : 'Ninguém na mesa ainda. Os botões acendem quando alguém entrar.';
 }
-async function liberar(p) {
-  const ids = para ? [...para] : null, alvo = (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })); if (!alvo.length) return;
+async function liberar(p, ids) {
+  const alvo = (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })); if (!alvo.length) return;
   let bytes; try { bytes = await bytesDe(p.id); } catch { avisar('Não consegui abrir a pista. Veja a internet e tente de novo.'); return; }
   const s = saiu[p.id] ??= { u: uid(), nomes: [] }; for (const a of alvo) if (!s.nomes.includes(a.nome)) s.nomes.push(a.nome); salvar('pistas', saiu);
   const antes = enviadas.findIndex(x => x.pista === p.id); if (antes >= 0) enviadas.splice(antes, 1);
@@ -1431,7 +1454,6 @@ async function espiar(p) {
   c.replaceChildren(t, el('p', 'Só você está vendo. ' + p.quando, 'fraco'), corpoArquivo({ bytes: b, mime: 'image/webp', tit: p.tit }), fe); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
 }
 
-for (const q of document.querySelectorAll('.paraQ')) q.addEventListener('wheel', e => { if (q.scrollWidth > q.clientWidth && !e.deltaX) { e.preventDefault(); q.scrollLeft += e.deltaY; } }, { passive: false });
 const sub = a => { if (a === 'sPis') carregarPistas(); for (const b of $('subs').children) { b.setAttribute('aria-pressed', b.dataset.s === a); $(b.dataset.s).hidden = b.dataset.s !== a; } };
 for (const b of $('subs').children) b.onclick = () => sub(b.dataset.s);
 sub('sJog');
