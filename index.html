@@ -139,7 +139,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
  #app,#mesa{background:#170a20}
  .fm{display:none!important}.so-pc{display:none!important}
  #ctl{gap:10px;padding:12px 16px;background:#170a20}#teste h2,#livre h2,#pLog h2{display:none}
- .dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dupla .lado{display:grid;gap:4px;justify-items:center}
+ .dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dupla .lado{display:grid;justify-content:stretch;align-items:stretch;gap:5px;text-align:center}.dupla .passo{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;border:1px solid var(--linha);border-radius:10px;overflow:hidden;background:#0f0817}.dupla .passo button{width:100%;border:0;border-radius:0}.dupla .passo output{width:auto;align-self:center}
  #faixa{height:44px;font-size:17px;background:#170a20}#faixa b{font-size:34px}
  #testes{grid-template-columns:1fr 1fr 1fr}#normal{grid-column:auto;order:0}
  #ini{flex-wrap:wrap;gap:5px;padding:6px 10px;font-size:15px}#ini .chip{padding:2px 10px}
@@ -383,7 +383,7 @@ details.cx[open]>summary{margin-bottom:10px}
   <section id="teste"><h2>Teste de perícia</h2>
    <div class="lado"><label for="pericia">Perícia</label><select id="pericia" style="max-width:210px"></select></div>
    <div id="graus"></div>
-   <div class="dupla"><div class="lado"><span>Atributo (quantos d20)</span><div class="passo" id="pAtr"></div></div>
+   <div class="dupla"><div class="lado"><span>Atributo<span class="so-pc"> (quantos d20)</span></span><div class="passo" id="pAtr"></div></div>
    <div class="lado"><span>Outro bônus</span><div class="passo" id="pBon"></div></div></div>
    <div id="testes"><button type="button" id="des">Desvantagem<small></small></button><button type="button" id="normal">Rolar teste<small></small></button><button type="button" id="van">Vantagem<small></small></button></div>
   </section>
@@ -1238,7 +1238,7 @@ async function criarCena() {
   let hw = 6, hh = 5;
   function ajustar() {
     const w = caixa.clientWidth, h = caixa.clientHeight; if (!w || !h) return;
-    rd.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix();
+    rd.setPixelRatio(nitidez(w, h)); rd.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix();
     const a = Math.min(2.3, Math.max(.65, w/h)); hh = Math.sqrt(105/a)/2; hw = hh*a;
     const e = .5, alt = .45;
     chao.scale.set(hw*2, hh*2, 1);
@@ -1403,17 +1403,20 @@ async function criarCena() {
   const respirar = () => new Promise(k => { const c = new MessageChannel(); c.port1.onmessage = k; c.port2.postMessage(0); });
 
   /* aparelho fraco: baixa a qualidade sozinho até a animação ficar lisa */
-  const NIVEIS = [[1.5,1024],[1,1024],[.8,512],[.6,0]];
+  const NIVEIS = [[1.6e6,1024],[9e5,1024],[4.5e5,512],[2.5e5,0]];   // pontos desenhados, tamanho da sombra
   /* celular e aparelho modesto já começam no modo leve */
-  let nivel = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 ? 1 : 0;
+  let nivel = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 ? 1 : 0, antesDe = 0, travado = false;
+  const nitidez = (w, h) => Math.min(devicePixelRatio, Math.max(.75, Math.sqrt(NIVEIS[nivel][0]/(w*h))));
   function qualidade() {
-    const [pr, sombra] = NIVEIS[nivel]; rd.setPixelRatio(Math.min(devicePixelRatio, pr));
+    const sombra = NIVEIS[nivel][1];
     luz.castShadow = sombra > 0; if (sombra) { luz.shadow.mapSize.set(sombra,sombra); luz.shadow.map?.dispose(); luz.shadow.map = null; }
   }
   function avaliar(tempos) {
-    if (tempos.length < 12 || !document.hasFocus()) return;
+    if (tempos.length < 12 || !document.hasFocus() || travado) return;
     const meio = [...tempos].sort((a,b) => a-b)[Math.floor(tempos.length/2)];
-    if (meio > 24 && nivel < NIVEIS.length-1) { nivel++; qualidade(); ajustar(); }
+    /* baixou e não ficou mais rápido? então é economia de bateria limitando a tela, não lentidão: volta a qualidade */
+    if (antesDe && meio > antesDe*.85) { nivel--; travado = true; qualidade(); ajustar(); return; }
+    antesDe = 0; if (meio > 24 && nivel < NIVEIS.length-1) { antesDe = meio; nivel++; qualidade(); ajustar(); }
   }
 
   async function rolar(r, dados) {
