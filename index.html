@@ -261,6 +261,14 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .per.abalado .raio{stroke:#8f5bff}.per.abalado .raio+.raio{stroke:#e6d9ff}.per.abalado .ret{filter:drop-shadow(0 0 7px #6a3cff)}
 .per.vez .ret{transform:scale(1.07);filter:drop-shadow(0 0 9px #fff)}
 .per.vez strong{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.per.oculto .ret{--a:#5a3a9a!important;filter:none}.per.oculto .n{display:none}.per.oculto strong{color:var(--fraco);letter-spacing:3px}
+.ret img{transition:filter .9s ease}
+.per.oculto .ret img{filter:brightness(0) drop-shadow(0 0 1.5px #8f6bd8) drop-shadow(0 0 5px #4b2490)}
+.per.revela .ret{animation:revela 1.4s ease-out}.per.revela strong{animation:surge .8s ease-out}
+@keyframes revela{0%{filter:brightness(1)}25%{filter:brightness(2.6) drop-shadow(0 0 22px #fff);transform:scale(1.14)}100%{filter:none;transform:none}}
+.olhoM{position:absolute;right:-4px;top:-2px;z-index:1;width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0c0712d9;color:#cbb8ff}
+.ret .olhoM svg{position:static;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.olhoM[aria-pressed=true]{background:#4b2490;color:#fff}.olhoM[aria-pressed=true] .risco{display:none}
+.doisb{display:grid;gap:6px}.doisb button{min-height:38px;font-size:15px;padding:4px 10px}.doisb .rev{background:#33205a;border-color:#b68cff;font-weight:700}
 /* ---- ficha ---- */
 .capa{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}
 .capa .ret{width:104px}
@@ -710,7 +718,7 @@ async function chegou(buf) {
     if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: vitalCerto(validarVitais(m.f)), visto: Date.now() });
     mostrarGente();
     if (m.k === 'oi' && dentro) {
-      if (mestre) { mandar({ a:'sou' }); if (ini) mandar(publica()); }
+      if (mestre) { mandarSou(); if (ini) mandar(publica()); }
       if (novo) presenca('aqui');
       clearTimeout(timerHist);
       timerHist = setTimeout(() => { const h = historico.filter(r => !r.secreta).slice(0,25); if (h.length) enviar({ k:'hist', de: eu.id, h }); }, 200 + Math.random()*1200);
@@ -747,7 +755,7 @@ async function conectar() {
   for (const url of SERVIDORES) {
     const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 4000, connectTimeout: 9000, keepalive: 40 });
     clientes.push(c);
-    c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandar({ a:'sou' }); if (ini) mandar(publica()); } }); });
+    c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandarSou(); if (ini) mandar(publica()); } }); });
     c.on('close', estado); c.on('error', () => {}); c.on('message', (_,b) => chegou(b));
   }
   setInterval(() => { presenca('aqui'); mostrarGente(); }, 20000);
@@ -1001,7 +1009,7 @@ $('login').onsubmit = async e => {
     if (!virou) { $('senha').select(); return erro('Senha errada. Confira e tente de novo.'); } $('senha').value = '';
   } else if (!mestre && !dentro) { try { const g = sessionStorage.getItem('dados-mestre'); if (g && sessionStorage.getItem('dados-mestre-v') === COFRE.iv) { await abrirCofre(JSON.parse(g)); virou = true; } } catch {} }
   eu.nome = n; eu.pele = { ...pele }; salvar('eu', { nome: n, pele: eu.pele }); abrir(false); pintar(); mostrarGente();
-  if (dentro) { presenca('aqui'); if (virou) mandar({ a:'sou' }); } else { dentro = true; ligarAudio(); conectar(); }
+  if (dentro) { presenca('aqui'); if (virou) mandarSou(); } else { dentro = true; ligarAudio(); conectar(); }
   if (virou) virarMestre();
   $('normal').focus({ preventScroll: true });
 };
@@ -1070,15 +1078,26 @@ function retrato(id, cara = '') {
 const donoDe = id => { if (minha?.id === id && !mestre && dentro) return { nome: eu.nome, f: vitais(), eu: true }; for (const [k,g] of gente) if (g.f?.id === id) return { nome: g.nome, f: g.f, k }; return null; };
 const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 ? 'ferido' : 'bem';
 const cartas = new Map();
+/* apresentação: todos começam ocultos (sombra, ??? e sem números); só o mestre revela, com ordem assinada */
+let vista = (v => v && Number.isFinite(v.seq) && Array.isArray(v.ids) ? v : { seq: 0, ids: [] })(lerLocal('vista'));
+const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); };
+function mudarVista(v) {
+  const novos = v.ids.filter(id => !aVista(id)); vista = v; salvar('vista', v); pintarElenco(); if (mestre) { desenhoJ = ''; pintarJogadores(); }
+  for (const id of novos) { const d = cartas.get(id)?.d; if (d) { d.classList.add('revela'); setTimeout(() => d.classList.remove('revela'), 1500); } }
+  if (novos.length && dentro && som && audio) [196,294,392,587].forEach((f,i) => tom(f, f, .2, .9, i*.1, 'triangle'));
+}
+const revelar = ids => { if (!mestre) return; const v = { seq: Math.max(Date.now(), vista.seq+1), ids }; mudarVista(v); mandar({ a:'vista', ...v }); };
+const trocarVista = id => revelar(aVista(id) ? vista.ids.filter(x => x !== id) : [...vista.ids, id]);
 function pintarElenco() {
   const vez = iniVista?.fase === 'ordem' ? iniVista.ordem.find(o => o.vez && !o.npc)?.nome : null;
   for (const [id, nome] of ELENCO) {
     let c = cartas.get(id);
-    if (!c) { const d = el('div'), r = retrato(id), pv = el('span', null, 'n pv'), sa = el('span', null, 'n san'), st = el('span', null, 'st'); pv.append(el('small','Vida'), el('span')); sa.append(el('small','San'), el('span')); r.append(pv, sa); d.append(r, el('strong', nome), st); d.onclick = () => { if (celular.matches && dentro) mestre ? verFicha(id) : minha?.id === id && aba('ficha'); else if (dentro && mestre) verFicha(id); }; $('elenco').append(d); c = { d, r, img: r.querySelector('img'), pv: pv.lastChild, sa: sa.lastChild, st }; cartas.set(id, c); for (const x of ['-f','-s']) new Image().src = imagem(id, x); }
-    const o = donoDe(id), e = estadoDe(o), cara = feicao(o?.f), src = imagem(id, cara);
-    c.d.className = 'per ' + e + (cara === '-s' ? ' abalado' : '') + (o ? ' on' : '') + (o && vez === o.nome ? ' vez' : '');
+    if (!c) { const d = el('div'), r = retrato(id), pv = el('span', null, 'n pv'), sa = el('span', null, 'n san'), st = el('span', null, 'st'); pv.append(el('small','Vida'), el('span')); sa.append(el('small','San'), el('span')); r.append(pv, sa); const nm = el('strong', nome), olho = bt(null, ev => { ev.stopPropagation(); trocarVista(id); }, 'olhoM'); olho.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20 20 4"/></svg>'; r.append(olho); d.append(r, nm, st); d.onclick = () => { if (celular.matches && dentro) mestre ? verFicha(id) : minha?.id === id && aba('ficha'); else if (dentro && mestre) verFicha(id); }; $('elenco').append(d); c = { d, r, img: r.querySelector('img'), pv: pv.lastChild, sa: sa.lastChild, st, nm, olho }; cartas.set(id, c); for (const x of ['-f','-s']) new Image().src = imagem(id, x); }
+    const o = donoDe(id), ve = aVista(id), e = ve ? estadoDe(o) : 'oculto', cara = ve ? feicao(o?.f) : '', src = imagem(id, cara);
+    c.d.className = 'per ' + e + (cara === '-s' ? ' abalado' : '') + (o ? ' on' : '') + (o && vez === o.nome ? ' vez' : '') + (c.d.classList.contains('revela') ? ' revela' : '');
     if (c.img.getAttribute('src') !== src) c.img.src = src;
-    for (const [k,e1] of [['pv',c.pv],['san',c.sa]]) if (o) vital('e-'+id+k, o.f[k+'A'], o.f[k], { onde: 'elenco', f: v => { const t = String(Math.round(v)); if (e1.textContent !== t) e1.textContent = t; } }); else { vivos.delete('e-'+id+k); e1.textContent = ''; } c.st.textContent = !o ? 'Desconectado' : e === 'morto' ? 'Sem vida' : o.nome; c.st.title = o ? o.nome : '';
+    for (const [k,e1] of [['pv',c.pv],['san',c.sa]]) if (o && ve) vital('e-'+id+k, o.f[k+'A'], o.f[k], { onde: 'elenco', f: v => { const t = String(Math.round(v)); if (e1.textContent !== t) e1.textContent = t; } }); else { vivos.delete('e-'+id+k); e1.textContent = ''; } c.nm.textContent = ve ? nome : '???'; c.olho.hidden = !mestre; c.olho.setAttribute('aria-pressed', ve); c.olho.title = (ve ? 'Ocultar ' : 'Revelar ') + nome; c.olho.setAttribute('aria-label', c.olho.title);
+    c.st.textContent = !o ? 'Desconectado' : !ve ? 'Na mesa' : e === 'morto' ? 'Sem vida' : o.nome; c.st.title = o && ve ? o.nome : '';
   }
 }
 
@@ -1198,6 +1217,7 @@ async function ordem(m) {
     const t = el('h2', 'Você saiu da mesa'); t.id = 'piTit'; $('piC').replaceChildren(t, el('p', 'O mestre desconectou esta tela. Se você tem o site aberto em outra aba ou no app, continue por lá.'), bt('Entrar de novo', () => location.reload(), 'forte')); $('pista').hidden = false; $('app').inert = true;
   }
   else if (a.a === 'semficha') { if (a.para === eu.id && minha) { minha = null; guardarFicha(); avisar('O mestre recolheu sua ficha.'); } }
+  else if (a.a === 'vista') { if (Number.isFinite(a.seq) && a.seq > vista.seq && Array.isArray(a.ids)) mudarVista({ seq: a.seq, ids: a.ids.filter(x => typeof x === 'string').slice(0,20) }); }
   else if (a.a === 'ini') { if (!mestre && a.seq > (iniVista?.seq || 0)) { const antes = iniVista; iniVista = a; pintarIni(antes); } }
   else if (a.a === 'ajuste') { if (a.para === eu.id && minha && ['pv','pe','san'].includes(a.c)) { minha[a.c+'A'] = int(a.v, 0, minha[a.c], minha[a.c+'A']); minha.em = int(a.em,0,9e15,minha.em); guardarFicha(); } }
   else if (a.a === 'pista') chegaPista(a.h, m.de, true);
@@ -1272,7 +1292,7 @@ function escolherPerto(r) {
   const outros = [...gente].filter(([id]) => id !== mestreId), todos = bt('Todos', () => { const v = sel.size < outros.length; sel.clear(); if (v) for (const [id] of outros) sel.add(id); marcar(); }), bts = new Map();
   const marcar = () => { todos.setAttribute('aria-pressed', sel.size === outros.length); for (const [id,b] of bts) b.setAttribute('aria-pressed', sel.has(id)); ok.disabled = !sel.size; ok.textContent = sel.size === outros.length && sel.size > 1 ? 'Mostrar para todos' : 'Mostrar'; };
   const ok = bt('Mostrar', async () => { ok.disabled = true; ok.textContent = 'Mostrando…'; const ids = [...sel]; await mandarPista({ ...r, so: ids.length < outros.length, anda: x => ok.textContent = 'Mostrando… '+x+'%' }, ids); fecharPista(); avisar('Você mostrou para ' + (ids.length === outros.length && ids.length > 1 ? 'todos' : ids.map(i => gente.get(i)?.nome).filter(Boolean).join(', '))); }, 'forte'); ok.disabled = true; ok.style.flex = '1';
-  if (outros.length) l.append(todos); for (const [id,g] of outros) { const b = bt(g.f ? g.f.p.split(' ')[0] + ' (' + g.nome + ')' : g.nome, () => { sel.has(id) ? sel.delete(id) : sel.add(id); marcar(); }); bts.set(id, b); l.append(b); } if (outros.length) marcar();
+  if (outros.length) l.append(todos); for (const [id,g] of outros) { const b = bt(g.f && aVista(g.f.id) ? g.f.p.split(' ')[0] + ' (' + g.nome + ')' : g.nome, () => { sel.has(id) ? sel.delete(id) : sel.add(id); marcar(); }); bts.set(id, b); l.append(b); } if (outros.length) marcar();
   const f = el('div', null, 'chips'); f.append(bt('Voltar', () => verPista(r.id)), ok);
   c.replaceChildren(t, el('p', 'Só marque quem está perto do seu personagem na cena. Quem está longe não teria como ver.', 'perto'), l.children.length ? l : el('p','Não tem mais ninguém na mesa.','fraco'), f);
 }
@@ -1449,13 +1469,15 @@ function pintarJogadores() {
   if (desenho === desenhoJ) return; if (dedoJ) { jogPendente = true; return; } desenhoJ = desenho; const js0 = jogadores(), topoJ = [];
   if (js0.length) { const m = el('div', null, 'mesaJ'); m.append(el('strong', 'Na mesa')); for (const [k,g] of js0) { const d = el('div'), dup = js0.filter(([,x]) => x.nome === g.nome).length > 1, n = el('span', g.nome, 'pino on');
     const quem = [g.f?.p, dup && 'nome repetido'].filter(Boolean).join(', '); if (quem) n.append(el('small', quem)); const b = bt('Desconectar', () => { if (b.dataset.certo) return desconectar(k); b.dataset.certo = 1; b.textContent = 'Confirmar'; setTimeout(() => { delete b.dataset.certo; b.textContent = 'Desconectar'; }, 4000); }); b.setAttribute('aria-label', 'Desconectar ' + g.nome); d.append(n, b); m.append(d); } topoJ.push(m); }
+  { const m = el('div', null, 'mesaJ'), l = el('div', null, 'chips'), n = ELENCO.filter(([id]) => aVista(id)).length, a = bt('Revelar todos', () => revelar(ELENCO.map(([id]) => id))), b = bt('Ocultar todos', () => revelar([])); a.disabled = n === ELENCO.length; b.disabled = !n; for (const x of [a,b]) x.style.flex = '1'; l.append(a, b);
+    m.append(el('strong', 'Apresentação'), el('span', n ? n + ' de ' + ELENCO.length + ' revelados' : 'Todos ocultos para os jogadores', 'fraco'), l); topoJ.push(m); }
   const foco = document.activeElement?.id, js = jogadores(), sem = js.filter(([,g]) => !g.f), livres = ELENCO.filter(([id]) => !donoDe(id)), out = [];
   if (sem.length) { const e = el('div', null, 'esp'); e.append(el('strong', 'Esperando ficha')); for (const [k,g] of sem) { const d = el('div'); d.append(el('span', g.nome, 'pino on'), escolha('Escolher personagem', livres.map(([id,n]) => [id,n]), id => darFicha(id, k))); e.append(d); } out.push(e); }
   else if (!js.length) out.push(el('p', 'Ninguém entrou ainda. Quando alguém entrar, aparece aqui para você entregar a ficha.', 'fraco'));
   for (const [id] of [...ELENCO].sort((a,b) => !!donoDe(b[0]) - !!donoDe(a[0]))) {
     const o = donoDe(id), e = estadoDe(o), f = fichaDe(id), c = el('div', null, 'jc '+e), cab = el('div', null, 'cabj'), q = el('div'); if (!f) continue;
     q.append(el('strong', f.nome), el('span', o ? o.nome + (situacao(o.f).length ? ', ' + situacao(o.f).join(', ').toLowerCase() : '') : 'Desconectado', 'pino' + (o ? ' on' : '')));
-    const ed = bt('Ver ficha', () => verFicha(id)); ed.id = 'ed-'+id; cab.append(retrato(id, feicao(o?.f)), q, ed); c.append(cab);
+    const ed = bt('Ver ficha', () => verFicha(id)); ed.id = 'ed-'+id; const vv = bt(aVista(id) ? 'Ocultar' : 'Revelar', () => trocarVista(id), aVista(id) ? '' : 'rev'), bs = el('div', null, 'doisb'); vv.id = 'vi-'+id; bs.append(vv, ed); cab.append(retrato(id, feicao(o?.f)), q, bs); c.append(cab);
     if (o) {
       for (const [k,n,cor] of VITAIS) { const l = el('div', null, 'lv'), b = el('div'), i = el('i'), tx = el('span'), mu = x => { const z = bt((x > 0 ? '+' : '−')+Math.abs(x), () => ajustar1(id, k, x)); z.id = 'aj-'+id+k+x; z.setAttribute('aria-label', n+' de '+f.nome+': '+(x > 0 ? 'mais ' : 'menos ')+Math.abs(x)); return z; };
         i.style.setProperty('--b', cor); vital('j-'+id+k, o.f[k+'A'], o.f[k], { onde: 'jog', f: barraDe(i, tx, (a,z) => n+' '+a+'/'+z) }); b.append(i, tx); l.append(mu(-5), mu(-1), b, mu(1), mu(5)); c.append(l); }
@@ -1463,7 +1485,7 @@ function pintarJogadores() {
     } else if (js.length) c.append(escolha('Entregar para…', js.map(([k,g]) => [k, g.nome + (g.f ? ' (troca a ficha)' : '')]), k => darFicha(id, k)));
     out.push(c);
   }
-  $('jogadores').replaceChildren(...topoJ, ...out); if (foco && /^(aj|ed)-/.test(foco)) $(foco)?.focus({ preventScroll: true });
+  $('jogadores').replaceChildren(...topoJ, ...out); if (foco && /^(aj|ed|vi)-/.test(foco)) $(foco)?.focus({ preventScroll: true });
 }
 $('jogadores').addEventListener('focusout', () => setTimeout(() => jogPendente && pintarJogadores(), 0));
 /* ---------- pistas prontas: cifradas no site, só abrem com o login do mestre ---------- */
