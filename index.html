@@ -419,6 +419,7 @@ async function chegou(buf) {
     if (m.k === 'm') return await ordem(m);
     if (m.k === 'p') return await chegaPista(m.h, m.de, false);
     if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { guardaPedaco(m.id).p[m.i] = m.d; await montarPista(m.id); } return; }
+    if (m.k === 'falta') { if (Array.isArray(m.f) && meusPedacos.has(m.id)) await reenviar(m.id, m.f.filter(i => Number.isInteger(i)).slice(0,60)); return; }
     if (m.k === 'recebi') { const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
@@ -740,6 +741,10 @@ async function ordem(m) {
 }
 
 /* ---------- pistas: texto e arquivo em pedaços ---------- */
+/* os pedaços enviados ficam guardados: se algum se perder no caminho, quem recebe pede de novo */
+const meusPedacos = new Map();
+async function reenviar(id, quais) { const l = meusPedacos.get(id); if (l) for (const i of quais) if (l[i]) { await enviar({ k:'parte', de: eu.id, id, i, d: l[i] }, 1); await new Promise(r => setTimeout(r, 120)); } }
+function cobrar(id, vez = 0, tinha = 0) { setTimeout(() => { const c = chegando.get(id); if (!c?.h) return; const tem = c.p.filter(Boolean).length, f = []; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) f.push(i); if (tem === tinha || vez > 2) enviar({ k:'falta', de: eu.id, id, f }, 1); if (vez < 12) cobrar(id, vez+1, tem); }, 2500); }
 const naoEMeu = new Set(), recados = [], enviadas = [], chegando = new Map(); let aberta = null, filaPistas = [];
 const PEDACO = 32000, LIMITE = 1500000;
 const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
@@ -749,13 +754,14 @@ async function mandarPista(p, para) {          // para: null = todos, ou lista d
   const h = { id: p.id, n, pub: minhaPub, meta: await cifrar(k, te.encode(JSON.stringify(meta))) };
   if (para) { h.para = []; for (const id of para) { const g = gente.get(id); if (g?.pk) h.para.push({ id, w: await cifrar(await combinar(g.pk), raw) }); } } else h.k = b64(raw);
   if (mestre) await mandar({ a:'pista', h }); else await enviar({ k:'p', de: eu.id, h }, 1);
-  for (let i = 0; i < n; i++) { await enviar({ k:'parte', de: eu.id, id: p.id, i, d: await cifrar(k, bytes.subarray(i*PEDACO, (i+1)*PEDACO)) }, 1); p.anda?.(Math.round((i+1)/n*100)); await new Promise(r => setTimeout(r, 70)); }
+  const partes = []; if (n) { meusPedacos.delete(p.id); meusPedacos.set(p.id, partes); if (meusPedacos.size > 8) meusPedacos.delete(meusPedacos.keys().next().value); }
+  for (let i = 0; i < n; i++) { partes[i] = await cifrar(k, bytes.subarray(i*PEDACO, (i+1)*PEDACO)); await enviar({ k:'parte', de: eu.id, id: p.id, i, d: partes[i] }, 1); p.anda?.(Math.round((i+1)/n*100)); await new Promise(r => setTimeout(r, 70)); }
 }
 async function chegaPista(h, de, oficial) {
   if (!h || typeof h.id !== 'string' || !(h.n >= 0 && h.n <= 60)) return;
   let raw; if (h.k) raw = de64(h.k); else { const w = h.para?.find(x => x.id === eu.id); if (!w) { naoEMeu.add(h.id); chegando.delete(h.id); return; } raw = await decifrar(await combinar(h.pub), w.w); }
   if (recados.some(x => x.id === h.id)) { enviar({ k:'recebi', de: eu.id, id: h.id }, 1); return; }
-  const c = guardaPedaco(h.id); c.k = await aes(raw, ['decrypt']); c.meta = JSON.parse(td.decode(await decifrar(c.k, h.meta))); c.h = h; c.oficial = oficial; c.so = !h.k; c.de = de; montarPista(h.id);
+  const c = guardaPedaco(h.id); c.k = await aes(raw, ['decrypt']); c.meta = JSON.parse(td.decode(await decifrar(c.k, h.meta))); c.h = h; c.oficial = oficial; c.so = !h.k; c.de = de; if (h.n) cobrar(h.id); montarPista(h.id);
 }
 async function montarPista(id) {
   const c = chegando.get(id); if (!c?.h) return; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) return;
