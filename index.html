@@ -261,7 +261,7 @@ details.cx[open]>summary{margin-bottom:10px}
 .ed{overflow-y:auto;padding:18px 20px;display:grid;gap:22px;align-content:start}
 .ed section{display:grid;gap:10px}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.classes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .classes button{display:grid;gap:3px;text-align:center;padding:12px 6px;border-radius:12px;align-content:center}
 .classes b{font:700 18px/1.2 var(--titulo)}
 .classes small{font-size:14px;color:var(--fraco)}
@@ -289,13 +289,13 @@ details.cx[open]>summary{margin-bottom:10px}
 .pilha{display:grid;gap:14px}
 .so2{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
 .so2 button{border:0;border-radius:0;font-weight:700;padding:4px}
-.jc{border:1px solid var(--linha);border-radius:14px;padding:10px 12px;display:grid;gap:8px;background:#0c0712}
-.jc .cabj{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center}
-.jc .ret{width:62px}
+.jc{border:1px solid var(--linha);border-radius:14px;padding:10px;display:grid;gap:8px;background:#0c0712}
+.jc .cabj{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
+.jc .ret{width:56px}
 .jc.off .ret,.jc.morto .ret{filter:grayscale(1) brightness(.62)}
-.jc strong{font:700 18px/1.2 var(--titulo);display:block}
+.jc strong{font:700 16px/1.2 var(--titulo);display:block}
 .jc .pino{font-size:15px;color:var(--fraco)}
-.jc .lv{display:grid;grid-template-columns:38px 38px minmax(0,1fr) 38px 38px;gap:4px;align-items:center}
+.jc .lv{display:grid;grid-template-columns:34px 34px minmax(0,1fr) 34px 34px;gap:4px;align-items:center}
 .jc .lv button{padding:0;min-height:38px;font-weight:700;font-size:15px}
 .jc .lv div{position:relative;height:38px;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--linha);text-align:center;line-height:36px;font-weight:700}
 .jc .lv i{position:absolute;inset:0;transform-origin:left;background:var(--b)}
@@ -318,9 +318,8 @@ details.cx[open]>summary{margin-bottom:10px}
 #cxMestre.erro input{border-color:#ff4a60;background:#2c0a14}
 #erroMestre{min-height:22px;text-align:center!important;color:#ff8896!important;font-weight:700}
 #visual{display:grid;gap:14px}
-@media(min-width:1101px){#app[data-d=mestre]{grid-template-columns:352px minmax(0,1fr) 400px}}
 @media(max-width:1100px){.per{min-width:80px}.per strong{font-size:13.5px}#elenco{padding:6px 8px 5px}.ret{width:min(100%,92px)}}
-@media(max-width:600px){.duas{grid-template-columns:1fr}.ed{padding:14px}.edB,.edT{padding:10px 14px}.classes{gap:6px}.classes b{font-size:12.5px}.classes small{font-size:13px}.eds{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid{grid-template-columns:minmax(0,1fr)}.gr{grid-template-columns:repeat(4,42px)}.ret{width:74px}.per{min-width:90px}.per .st{font-size:12.5px}}
+@media(max-width:600px){.duas{grid-template-columns:1fr}.ed{padding:14px}.edB,.edT{padding:10px 14px}.classes{gap:6px;grid-template-columns:1fr 1fr}.classes b{font-size:16px}.classes small{font-size:13px}.eds{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid{grid-template-columns:minmax(0,1fr)}.gr{grid-template-columns:repeat(4,42px)}.ret{width:74px}.per{min-width:90px}.per .st{font-size:12.5px}}
 @media(min-width:1101px){.fd{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -804,7 +803,7 @@ function validarFicha(f) {
   return o;
 }
 /* ---------- regras: vida, esforço e sanidade saem da classe, do NEX e dos atributos ---------- */
-const CLASSES = { Combatente: [20,4,2,12,3], Especialista: [16,3,3,16,4], Ocultista: [12,2,4,20,5] };
+const CLASSES = { Mundano: null, Combatente: [20,4,2,12,3], Especialista: [16,3,3,16,4], Ocultista: [12,2,4,20,5] };
 const NEXS = [...Array(20)].map((_,i) => i*5).concat(99);
 const nivel = nex => nex >= 99 ? 20 : Math.floor(nex/5);
 function contas(f) {
@@ -829,8 +828,17 @@ function rolarPericia(p, x = jeito, ini) {
 }
 
 /* ---------- elenco: um retrato por personagem, sempre na tela ---------- */
-const ELENCO = [['kauan','Kauan','#ff2442'],['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['swavy','Swavy','#8a4bff'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff']];
-const imagem = (id, ferido) => 'p/' + id + (ferido ? '-f' : '') + '.webp';
+const ELENCO = [['kauan','Kauan','#ff2442'],['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['swavy','Swavy','#8a4bff'],['emma','Emma','#5f5bff']];
+const ABERTOS = new Set(ELENCO.map(e => e[0]));          // estes têm retrato com o próprio nome; os outros só surgem quando o mestre entrega a ficha
+const revelados = new Map((lerLocal('revelados') || []).filter(x => Array.isArray(x) && /^[a-z]{1,20}$/.test(x[0])).slice(0,2).map(x => [x[0], String(x[1]).slice(0,20)]));
+const conhecer = (id, nome) => { if (/^[a-z]{1,20}$/.test(id) && !ELENCO.some(e => e[0] === id) && ELENCO.length < 8) ELENCO.push([id, String(nome).split(' ')[0].slice(0,20), '#3d7bff']); };
+for (const [id,n] of revelados) conhecer(id, n);
+function descobrir() {
+  const vistos = [...gente.values()].map(g => g.f); if (minha && !mestre) vistos.push(vitais());
+  for (const f of vistos) if (f?.id && !ABERTOS.has(f.id) && !revelados.has(f.id)) { conhecer(f.id, f.p); if (ELENCO.some(e => e[0] === f.id)) { revelados.set(f.id, f.p); salvar('revelados', [...revelados]); } }
+  if (mestre) for (const f of extras) if (f) conhecer(f.id, f.nome);
+}
+const imagem = (id, ferido) => 'p/' + (ABERTOS.has(id) ? id : 'x') + (ferido ? '-f' : '') + '.webp';
 function retrato(id, ferido) {
   const N = 'http://www.w3.org/2000/svg', d = el('div', null, 'ret'), s = document.createElementNS(N,'svg'), i = el('img'), z = document.createElementNS(N,'svg'), e = ELENCO.find(x => x[0] === id);
   d.style.setProperty('--a', e?.[2] || '#8a3ff0'); for (const v of [s,z]) { v.setAttribute('viewBox','0 0 100 100'); v.setAttribute('aria-hidden','true'); }
@@ -843,6 +851,7 @@ const donoDe = id => { if (minha?.id === id && !mestre && dentro) return { nome:
 const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 ? 'ferido' : 'bem';
 const cartas = new Map();
 function pintarElenco() {
+  descobrir();
   const vez = iniVista?.fase === 'ordem' ? iniVista.ordem.find(o => o.vez && !o.npc)?.nome : null;
   for (const [id, nome] of ELENCO) {
     let c = cartas.get(id);
@@ -850,12 +859,13 @@ function pintarElenco() {
     const o = donoDe(id), e = estadoDe(o), src = imagem(id, e === 'ferido' || e === 'morto');
     c.d.className = 'per ' + e + (o ? ' on' : '') + (o && vez === o.nome ? ' vez' : '');
     if (c.img.getAttribute('src') !== src) c.img.src = src;
-    c.pv.textContent = o ? o.f.pvA : ''; c.sa.textContent = o ? o.f.sanA : ''; c.st.textContent = !o ? 'Desconectado' : e === 'morto' ? 'Sem vida' : o.nome; c.st.title = o ? o.nome : '';
+    c.pv.textContent = o ? o.f.pvA : ''; c.sa.textContent = o ? o.f.sanA : ''; c.st.textContent = !o ? (ABERTOS.has(id) || revelados.has(id) ? 'Desconectado' : 'Escondido') : e === 'morto' ? 'Sem vida' : o.nome; c.st.title = o ? o.nome : '';
   }
 }
 
 /* ---------- ficha do jogador ---------- */
 function pintarFicha() {
+  descobrir();
   const c = $('fichaP'), t = $('tela').classList, m = minha; t.toggle('ferido', !!m && m.pvA <= m.pv/2);
   t.toggle('abalado', !!m && m.sanA > 0 && m.sanA <= m.san/2); t.toggle('louco', !!m && m.sanA <= 0);
   if (!m) { const e = el('div', null, 'espera'); e.append(retrato('kauan'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Entregue as fichas na aba Mestre, em Jogadores.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); c.replaceChildren(e); return; }
@@ -884,8 +894,8 @@ function pintarEditor() {
   const mais = (id, rot, val, menos, maisF) => { const d = el('div'), p = el('div', null, 'pp'), a = bt('−', muda(menos)), b = bt('+', muda(maisF)); a.id = id+'m'; b.id = id+'M'; a.setAttribute('aria-label','Diminuir '+rot); b.setAttribute('aria-label','Aumentar '+rot); p.append(a,b); d.append(rot, el('output', val), p); return d; };
   const topo = el('div', null, 'edT'), tt = el('div'); tt.append(el('h2','Editar perfil'), el('span', f.nome, 'fraco')); topo.append(retrato(f.id), tt);
   const ids = el('div', null, 'duas'); ids.append(txt('edNome','Nome','nome',40), txt('edOrig','Origem','origem',40));
-  const cl = el('div', null, 'classes'); for (const k in CLASSES) { const z = contas({ ...f, classe: k }), b = bt(null, muda(() => f.classe = k)); b.id = 'cl'+k; b.setAttribute('aria-pressed', f.classe === k); b.append(el('b', k), el('small', 'Vida '+z.pv+', Esforço '+z.pe), el('small', 'Sanidade '+z.san)); cl.append(b); }
-  const nx = el('div', null, 'nex'), i = NEXS.indexOf(f.nex) < 0 ? nivel(f.nex) : NEXS.indexOf(f.nex), me = bt('−5%', muda(() => f.nex = NEXS[i-1])), ma = bt(i === 19 ? '99%' : '+5%', muda(() => f.nex = NEXS[i+1])), meio = el('div'), tri = el('div', null, 'trilha'); me.id = 'nxm'; ma.id = 'nxM'; me.disabled = !i; ma.disabled = i >= 20;
+  const cl = el('div', null, 'classes'); for (const k in CLASSES) { const z = contas({ ...f, classe: k, nex: k === 'Mundano' ? 0 : f.nex }), b = bt(null, muda(() => { f.classe = k; if (k === 'Mundano') f.nex = 0; })); b.id = 'cl'+k; b.setAttribute('aria-pressed', f.classe === k); b.append(el('b', k), el('small', 'Vida '+z.pv+', Esforço '+z.pe), el('small', 'Sanidade '+z.san)); cl.append(b); }
+  const nx = el('div', null, 'nex'), i = NEXS.indexOf(f.nex) < 0 ? nivel(f.nex) : NEXS.indexOf(f.nex), me = bt('−5%', muda(() => f.nex = NEXS[i-1])), ma = bt(i === 19 ? '99%' : '+5%', muda(() => f.nex = NEXS[i+1])), meio = el('div'), tri = el('div', null, 'trilha'); me.id = 'nxm'; ma.id = 'nxM'; me.disabled = !i; ma.disabled = i >= 20 || f.classe === 'Mundano';
   for (let k = 1; k <= 20; k++) { const x = el('i', null, k <= i ? 'ja' : ''); x.style.setProperty('--c', 'color-mix(in oklab,#e0182f,#2f57e8 '+Math.round((k-1)/19*100)+'%)'); tri.append(x); } meio.append(el('output', f.nex+'%'), tri); nx.append(me, meio, ma);
   const at = el('div', null, 'eds'); for (const k in f.atr) at.append(mais('at'+k, k, f.atr[k], () => f.atr[k] = Math.max(0, f.atr[k]-1), () => f.atr[k] = Math.min(10, f.atr[k]+1)));
   const vi = el('div', null, 'eds'), mao = k => d => () => { f.auto = false; f[k] = Math.max(1, Math.min(999, f[k]+d)); if (k !== 'def') f[k+'A'] = Math.min(f[k], f[k+'A'] + Math.max(0,d)); };
@@ -893,7 +903,7 @@ function pintarEditor() {
   const au = el('label', null, 'ck'), ax = el('input'); ax.type = 'checkbox'; ax.id = 'edAuto'; ax.checked = f.auto; ax.onchange = muda(() => f.auto = ax.checked); au.append(ax, 'Calcular sozinho pela classe, NEX e atributos');
   const pg = el('div', null, 'pgrid'); for (const p of PERICIAS) { const d = el('div'), g = el('div', null, 'gr'), w = el('span', p); w.append(el('small', '  '+ATRIB[p], 'fraco')); for (const [v,n] of GRAUS) { const b = bt('+'+v, muda(() => v ? f.per[p] = v : delete f.per[p])); b.id = 'pg'+p+v; b.title = n; b.setAttribute('aria-label', p+': '+n); b.setAttribute('aria-pressed', (f.per[p]||0) === v); g.append(b); } d.append(w, g); pg.append(d); }
   const it = el('textarea'); it.id = 'edItens'; it.value = f.itens.join('\n'); it.setAttribute('aria-label','Um item por linha'); it.oninput = () => f.itens = it.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0,30);
-  const corpo = el('div', null, 'ed'); corpo.id = 'edCorpo'; corpo.append(sec('Quem é', ids), sec('Classe', cl), sec('NEX', nx), sec('Atributos', at), sec('Vida, esforço e sanidade', au, vi), sec('Perícias: +0 destreinado, +5 treinado, +10 veterano, +15 expert', pg), sec('Inventário, um item por linha', it));
+  const corpo = el('div', null, 'ed'); corpo.id = 'edCorpo'; corpo.append(sec('Quem é', ids), sec('Classe', cl), sec('NEX', nx, ...(f.classe === 'Mundano' ? [el('p','Mundano fica em 0%. Para subir o NEX, escolha uma classe.','fraco')] : [])), sec('Atributos', at), sec('Vida, esforço e sanidade', au, vi), sec('Perícias: +0 destreinado, +5 treinado, +10 veterano, +15 expert', pg), sec('Inventário, um item por linha', it));
   const rod = el('div', null, 'edB'), ok = el('button', 'Salvar perfil', 'forte'); rod.append(bt('Cancelar', fecharEditor), ok);
   $('edForm').replaceChildren(topo, corpo, rod); corpo.scrollTop = rol; if (foco && $(foco)) $(foco).focus({ preventScroll: true });
 }
@@ -1081,13 +1091,13 @@ async function darFicha(id, quem) {
 const escolha = (rot, ops, f) => { const s = el('select'); s.setAttribute('aria-label', rot); s.append(new Option(rot,''), ...ops.map(([v,t]) => new Option(t,v))); s.onchange = () => { const v = s.value; s.blur(); if (v) f(v); }; return s; };
 let jogPendente = false;
 function pintarJogadores() {
-  if (!mestre) return; if (document.activeElement?.matches?.('#jogadores select')) { jogPendente = true; return; } jogPendente = false;
+  if (!mestre) return; descobrir(); if (document.activeElement?.matches?.('#jogadores select')) { jogPendente = true; return; } jogPendente = false;
   const foco = document.activeElement?.id, js = jogadores(), sem = js.filter(([,g]) => !g.f), livres = ELENCO.filter(([id]) => !donoDe(id)), out = [];
   if (sem.length) { const e = el('div', null, 'esp'); e.append(el('strong', 'Esperando ficha')); for (const [k,g] of sem) { const d = el('div'); d.append(el('span', g.nome, 'pino on'), escolha('Escolher personagem', livres.map(([id,n]) => [id,n]), id => darFicha(id, k))); e.append(d); } out.push(e); }
   else if (!js.length) out.push(el('p', 'Ninguém entrou ainda. Quando alguém entrar, aparece aqui para você entregar a ficha.', 'fraco'));
   for (const [id] of [...ELENCO].sort((a,b) => !!donoDe(b[0]) - !!donoDe(a[0]))) {
     const o = donoDe(id), e = estadoDe(o), f = fichaDe(id), c = el('div', null, 'jc '+e), cab = el('div', null, 'cabj'), q = el('div'); if (!f) continue;
-    q.append(el('strong', f.nome), el('span', o ? o.nome + (situacao(o.f).length ? ', ' + situacao(o.f).join(', ').toLowerCase() : '') : 'Desconectado', 'pino' + (o ? ' on' : '')));
+    q.append(el('strong', f.nome), el('span', o ? o.nome + (situacao(o.f).length ? ', ' + situacao(o.f).join(', ').toLowerCase() : '') : ABERTOS.has(id) || revelados.has(id) ? 'Desconectado' : 'Escondido até você entregar', 'pino' + (o ? ' on' : '')));
     const ed = bt('Editar', () => abrirEditor(o ? { ...f, ...Object.fromEntries(['pv','pe','san'].flatMap(k => [[k,o.f[k]],[k+'A',o.f[k+'A']]])) } : f, n => { guardarCopia(n); const d = donoDe(id); if (d?.k) darFicha(id, d.k); pintarJogadores(); })); ed.id = 'ed-'+id; cab.append(retrato(id, e === 'ferido' || e === 'morto'), q, ed); c.append(cab);
     if (o) {
       for (const [k,n,cor] of VITAIS) { const l = el('div', null, 'lv'), b = el('div'), i = el('i'), mu = x => { const z = bt((x > 0 ? '+' : '−')+Math.abs(x), () => { const g = gente.get(o.k); if (!g?.f) return; g.f[k+'A'] = Math.max(0, Math.min(g.f[k], g.f[k+'A']+x)); mandar({ a:'ajuste', para: o.k, c: k, v: g.f[k+'A'] }); pintarJogadores(); pintarElenco(); }); z.id = 'aj-'+id+k+x; z.setAttribute('aria-label', n+' de '+f.nome+': '+(x > 0 ? 'mais ' : 'menos ')+Math.abs(x)); return z; };
