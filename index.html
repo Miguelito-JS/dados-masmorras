@@ -378,9 +378,10 @@ details.cx[open]>summary{margin-bottom:10px}
  .per:nth-child(1){grid-row:1/4}.per:nth-child(2){grid-row:4/7}.per:nth-child(3){grid-row:7/10}.per:nth-child(4){grid-row:10/13}
  .per:nth-child(5){grid-row:1/5}.per:nth-child(6){grid-row:5/9}.per:nth-child(7){grid-row:9/13}
  .per .ret{width:min(64px,25cqh - 21px)}
- .per .n{bottom:-3px;font-size:17px}.per .n small{display:none}.per .pv{left:-2px;color:#ffb3bc}.per .san{right:-2px;color:#bccfff}
+ .per .n{bottom:auto;top:50%;transform:translateY(-50%);font-size:15px;line-height:1}.per .n small{display:none}.per .pv{left:calc(50% - 37px);right:auto;color:#ffb3bc}.per .san{right:calc(50% - 37px);left:auto;color:#bccfff}
  .per strong{font-size:12px;line-height:1;margin-top:5px;display:flex;align-items:center;gap:4px}
- .per .st{display:none}
+ .per .st{display:none}.per.on .st{display:block;font-size:11.5px;line-height:1;max-width:74px;color:#e6ffe9}.per.on .st::before{display:none}
+ .per.on .ret{width:min(64px,25cqh - 20px)}.per.on strong{margin-top:-2px}
  .per strong::before{content:"";width:8px;height:8px;border-radius:50%;background:#6d6280}
  .per.on strong::before{background:#2fe36b;animation:pisca 1.5s ease-in-out infinite}
 }
