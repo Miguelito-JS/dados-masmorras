@@ -225,9 +225,12 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .arq span.bt{border:1px solid var(--linha);background:var(--campo);border-radius:8px;padding:10px 14px;cursor:pointer;flex:none}
 .arq input:focus-visible+span.bt{outline:3px solid #fff}
 #pista{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:14px;background:#030106e8;overflow:auto}
-#pista>div{width:min(760px,100%);background:#0b0611;border:1px solid #6a3fb5;border-radius:14px;padding:18px;display:grid;gap:12px}
+#pista>div{width:min(760px,100%);grid-template-columns:minmax(0,1fr);background:#0b0611;border:1px solid #6a3fb5;border-radius:14px;padding:18px;display:grid;gap:12px}
 #pista h2{font-size:26px}
 #pista img,#pista video{display:block;max-width:100%;max-height:62vh;margin:0 auto;border-radius:8px}
+#pista .quadro{overflow:auto;max-height:66vh;max-height:66dvh;border-radius:8px;cursor:zoom-in;min-width:0}
+#pista .quadro.grande{cursor:zoom-out}
+#pista .quadro.grande img{max-width:none;max-height:none;width:max(190%,900px);margin:0}
 #pista audio{width:100%}
 #pista .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;margin:0}
 .perto{margin:0;background:#3a0a16;border:1px solid #d93046;border-radius:10px;padding:10px 12px;font-weight:500}
@@ -321,8 +324,18 @@ details.cx[open]>summary{margin-bottom:10px}
 .edB .forte{flex:1}
 /* ---- painel do mestre ---- */
 .pilha{display:grid;gap:14px}
+.pilha[hidden]{display:none}
+.praQuem{position:sticky;top:0;z-index:1;background:#0b0611;padding:2px 0 10px;border-bottom:1px solid var(--linha);box-shadow:0 -13px 0 #0b0611}
+#pistas h2{font-size:17px;margin:4px 0 0}
+#pistas li{grid-template-columns:64px 1fr;gap:4px 10px}
+#pistas .mini{grid-row:span 2;width:64px;height:64px;padding:0;overflow:hidden;border-radius:8px;align-self:start}
+#pistas .mini img{display:block;width:100%;height:100%;object-fit:cover}
+#pistas .chips,#pistas .com{grid-column:1/-1}
+#pistas .com{color:#8ff0b0;font-size:15px;margin:0}
+#pistas .chips .forte{flex:1}
+#pSit:empty{display:none}
 .dupla{display:grid;gap:12px}
-.so2{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
+.so2{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
 .so2 button{border:0;border-radius:0;font-weight:700;padding:4px}
 .jc{border:1px solid var(--linha);border-radius:14px;padding:10px;display:grid;gap:8px;background:#0c0712}
 .jc .cabj{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -412,9 +425,10 @@ details.cx[open]>summary{margin-bottom:10px}
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
   <div id="pRec" class="rola"><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><ul class="linhas" id="recados"></ul></div>
   <div id="pMestre" class="rola">
-   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sMos">Mostrar</button></div>
+   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sMos">Mostrar</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
    <div id="sIni" hidden><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
+   <div id="sPis" hidden class="pilha"><div class="praQuem"><div style="margin-bottom:6px">Liberar para</div><div class="chips" id="pPara"></div></div><p class="fraco" id="pSit" role="status"></p><div id="pistas" class="pilha"></div></div>
    <div id="sMos" hidden class="pilha"><form id="mostra" style="display:grid;gap:10px">
     <input type="text" id="mTit" maxlength="80" placeholder="Título (opcional)" aria-label="Título">
     <textarea id="mTxt" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
@@ -992,7 +1006,8 @@ const cifrar = async (k, dados) => { const iv = crypto.getRandomValues(new Uint8
 const decifrar = async (k, s) => { const u = de64(s); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: u.slice(0,12) }, k, u.slice(12))); };
 async function gerarChaves() { parChaves = await crypto.subtle.generateKey(ECDH, false, ['deriveKey']); minhaPub = b64(new Uint8Array(await crypto.subtle.exportKey('raw', parChaves.publicKey))); }
 const combinar = async pub => crypto.subtle.deriveKey({ name:'ECDH', public: await crypto.subtle.importKey('raw', de64(pub), ECDH, false, []) }, parChaves.privateKey, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
-async function abrirCofre(dados) { mestre = await crypto.subtle.importKey('pkcs8', de64(dados.pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); extras = dados.extras.map(validarFicha); }
+let chavePistas = null;
+async function abrirCofre(dados) { chavePistas = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode('pistas:' + dados.pk)), 'AES-GCM', false, ['decrypt']); mestre = await crypto.subtle.importKey('pkcs8', de64(dados.pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); extras = dados.extras.map(validarFicha); }
 async function entrarMestre(senha) {
   const k = await crypto.subtle.deriveKey({ name:'PBKDF2', salt: de64(COFRE.sal), iterations: COFRE.n, hash:'SHA-256' }, await crypto.subtle.importKey('raw', te.encode(senha), 'PBKDF2', false, ['deriveKey']), { name:'AES-GCM', length:256 }, false, ['decrypt']);
   let t; try { t = td.decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: de64(COFRE.iv) }, k, de64(COFRE.ct))); } catch { return false; }
@@ -1032,7 +1047,7 @@ async function chegaPista(h, de, oficial) {
   if (!h || typeof h.id !== 'string' || !(h.n >= 0 && h.n <= 60)) return;
   let raw; if (h.k) raw = de64(h.k); else { const w = h.para?.find(x => x.id === eu.id); if (!w) { naoEMeu.add(h.id); chegando.delete(h.id); return; } raw = await decifrar(await combinar(h.pub), w.w); }
   if (recados.some(x => x.id === h.id)) { enviar({ k:'recebi', de: eu.id, id: h.id }, 1); return; }
-  const c = guardaPedaco(h.id); c.k = await aes(raw, ['decrypt']); c.meta = JSON.parse(td.decode(await decifrar(c.k, h.meta))); c.h = h; c.oficial = oficial; c.so = !h.k; c.de = de; if (h.n) cobrar(h.id); montarPista(h.id);
+  naoEMeu.delete(h.id); const c = guardaPedaco(h.id); if (c.h && c.h.meta !== h.meta) c.p = []; c.k = await aes(raw, ['decrypt']); c.meta = JSON.parse(td.decode(await decifrar(c.k, h.meta))); c.h = h; c.oficial = oficial; c.so = !h.k; c.de = de; if (h.n) cobrar(h.id); montarPista(h.id);
 }
 async function montarPista(id) {
   const c = chegando.get(id); if (!c?.h) return; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) return;
@@ -1049,7 +1064,10 @@ let endereco = null;
 function corpoArquivo(r) {
   if (!r.bytes) return null; const t = Object.keys(MOSTRA).find(k => MOSTRA[k].test(r.mime)), pdf = r.mime === 'application/pdf';
   endereco = URL.createObjectURL(new Blob([r.bytes], { type: t || pdf ? r.mime : 'application/octet-stream' }));
-  if (t) { const e = el(t); e.src = endereco; if (t === 'img') e.alt = r.tit || 'Imagem enviada'; else e.controls = true; return e; }
+  if (t) { const e = el(t); e.src = endereco; if (t !== 'img') { e.controls = true; return e; }
+    e.alt = r.tit || 'Imagem enviada'; const q = el('div', null, 'quadro'); q.tabIndex = 0; q.setAttribute('role','button'); q.setAttribute('aria-label','Ampliar ' + e.alt); q.append(e);
+    q.onclick = v => { const b = e.getBoundingClientRect(), x = v.clientX ? (v.clientX-b.left)/b.width : .5, y = v.clientY ? (v.clientY-b.top)/b.height : .5; if (q.classList.toggle('grande')) { q.scrollLeft = x*q.scrollWidth - q.clientWidth/2; q.scrollTop = y*q.scrollHeight - q.clientHeight/2; } };
+    q.onkeydown = v => { if (v.key === 'Enter') q.click(); }; return q; }
   const a = el('a', (pdf ? 'Abrir ' : 'Baixar ') + r.arq); a.href = endereco; if (pdf) a.target = '_blank'; else a.download = r.arq; a.style.color = '#c9b3ff'; return a;
 }
 function verPista(id) {
@@ -1059,7 +1077,7 @@ function verPista(id) {
   const a = corpoArquivo(r); if (a) c.append(a); if (r.txt) c.append(el('p', r.txt, 'txt'));
   const rod = el('div', null, 'chips'), fe = bt('Fechar', () => fecharPista(), 'forte'); fe.style.flex = '1';
   if (r.so) { if (r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar para alguém', () => escolherPerto(r))); }
-  rod.append(fe); c.append(rod); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
+  rod.append(fe); if (c.querySelector('.quadro')) c.append(el('p', 'Toque na imagem para ampliar.', 'fraco')); c.append(rod); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
 }
 function escolherPerto(r) {
   const c = $('piC'), t = el('h2','Quem está perto de você?'), sel = new Set(), l = el('div', null, 'chips'); t.id = 'piTit';
@@ -1125,7 +1143,8 @@ const jogadores = () => [...gente].filter(([id]) => id !== mestreId && id !== eu
 function pintarPara() {
   const js = jogadores(); if (para) for (const id of para) if (!gente.has(id)) para.delete(id);
   const t = bt('Todos', () => { para = null; pintarPara(); }); t.setAttribute('aria-pressed', !para);
-  $('mPara').replaceChildren(t, ...js.map(([id,g]) => { const b = bt('Só ' + g.nome, () => { para ??= new Set(); para.has(id) ? para.delete(id) : para.add(id); if (!para.size) para = null; pintarPara(); }); b.setAttribute('aria-pressed', !!para?.has(id)); return b; }));
+  const lista = () => [t, ...js.map(([id,g]) => { const b = bt('Só ' + g.nome, () => { para ??= new Set(); para.has(id) ? para.delete(id) : para.add(id); if (!para.size) para = null; pintarPara(); }); b.setAttribute('aria-pressed', !!para?.has(id)); return b; })];
+  $('mPara').replaceChildren(...lista()); const t2 = lista(); t2[0] = bt('Todos', t.onclick); t2[0].setAttribute('aria-pressed', !para); $('pPara').replaceChildren(...t2); pintarPistas();
   $('mPerto').closest('label').hidden = !para; $('mEnv').textContent = para ? 'Mostrar só para ' + [...para].map(i => gente.get(i).nome).join(', ') : 'Mostrar para todos';
 }
 async function prepararArquivo(f) {
@@ -1145,8 +1164,9 @@ $('mostra').onsubmit = async e => {
 };
 async function despachar(v) { v.vai = 0; pintarEnviadas(); await mandarPista({ ...v, anda: x => { v.vai = x; pintarEnviadas(); } }, v.ids); v.vai = null; pintarEnviadas(); }
 function pintarEnviadas() {
-  $('cxEnv').hidden = !enviadas.length;
-  $('enviados').replaceChildren(...enviadas.slice(0,20).map(v => { const li = el('li'), b = el('div', null, 'chips'), ok = v.alvo.filter(a => v.ok.has(a.nome)), nao = v.alvo.filter(a => !v.ok.has(a.nome));
+  pintarPistas(); const soltas = enviadas.filter(v => !v.pista);
+  $('cxEnv').hidden = !soltas.length;
+  $('enviados').replaceChildren(...soltas.slice(0,20).map(v => { const li = el('li'), b = el('div', null, 'chips'), ok = v.alvo.filter(a => v.ok.has(a.nome)), nao = v.alvo.filter(a => !v.ok.has(a.nome));
     li.append(el('strong', v.tit || v.txt?.slice(0,50) || v.arq), el('span', v.vai != null ? 'Enviando… ' + (v.bytes ? v.vai + '%' : '') : (v.ids ? 'Só para alguns. ' : 'Para todos. ') + (ok.length ? 'Chegou para ' + ok.map(a => a.nome).join(', ') + '.' : '') + (nao.length ? ' Ainda não chegou para ' + nao.map(a => a.nome).join(', ') + '.' : ''), 'fraco'));
     const re = bt('Enviar de novo', () => { if (v.ids) { v.ids = [...gente].filter(([,g]) => v.alvo.some(a => a.nome === g.nome)).map(([i]) => i); } else v.alvo = jogadores().map(([i,g]) => ({ i, nome: g.nome })); despachar(v); }); re.disabled = v.vai != null;
     b.append(re, bt('Tirar da tela deles', () => { mandar({ a:'tirar', id: v.id }); enviadas.splice(enviadas.indexOf(v),1); pintarEnviadas(); })); li.append(b); return li; }));
@@ -1181,7 +1201,48 @@ function pintarJogadores() {
   $('jogadores').replaceChildren(...out); if (foco && /^(aj|ed)-/.test(foco)) $(foco)?.focus({ preventScroll: true });
 }
 $('jogadores').addEventListener('focusout', () => setTimeout(() => jogPendente && pintarJogadores(), 0));
-const sub = a => { for (const b of $('subs').children) { b.setAttribute('aria-pressed', b.dataset.s === a); $(b.dataset.s).hidden = b.dataset.s !== a; } };
+/* ---------- pistas prontas: cifradas no site, só abrem com o login do mestre ---------- */
+let saiu = {}, pediuPistas = false; const linhaP = new Map(), bytesP = new Map();   // saiu: id -> { u: id do envio, nomes: [quem já tem] }
+async function abrirPacote(id) { const r = await fetch('p/' + id + '.bin'); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.subarray(0,12) }, chavePistas, b.subarray(12))); }
+async function bytesDe(id) { if (!bytesP.has(id)) bytesP.set(id, await abrirPacote(id)); return bytesP.get(id); }
+async function carregarPistas() {
+  if (pediuPistas || !mestre) return; pediuPistas = true; saiu = lerLocal('pistas') || {}; $('pSit').textContent = 'Abrindo as pistas…';
+  try {
+    const l = JSON.parse(td.decode(await abrirPacote('m-00')));
+    $('pistas').replaceChildren(...l.flatMap(g => { const u = el('ul', null, 'linhas'); for (const p of g.ps) u.append(linhaPista(p)); return [el('h2', g.cena), u]; }));
+    $('pSit').textContent = ''; pintarPistas();
+  } catch { pediuPistas = false; $('pSit').replaceChildren('Não consegui abrir as pistas. ', bt('Tentar de novo', carregarPistas)); }
+}
+function linhaPista(p) {
+  const li = el('li'), m = bt('', () => espiar(p), 'mini'), i = el('img'), com = el('p', null, 'com'), ch = el('div', null, 'chips'), ir = bt('Liberar', () => liberar(p)), ti = bt('Tirar', () => recolher(p));
+  i.src = 'data:image/webp;base64,' + p.mini; i.alt = ''; m.append(i); m.setAttribute('aria-label', 'Ver ' + p.tit); ti.setAttribute('aria-label', 'Tirar ' + p.tit + ' da tela deles');
+  ch.append(ir, ti); li.append(m, el('strong', p.tit), el('span', p.quando, 'fraco'), com, ch); linhaP.set(p.id, { p, com, ir, ti }); return li;
+}
+function pintarPistas() {
+  const js = jogadores(), alvo = (para ? js.filter(([id]) => para.has(id)) : js).map(([,g]) => g.nome);
+  for (const [id, { p, com, ir, ti }] of linhaP) {
+    const s = saiu[id], v = enviadas.find(x => x.pista === id), tem = s?.nomes || [], todas = alvo.length > 0 && alvo.every(n => tem.includes(n)), falta = v ? v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.nome) : [];
+    com.hidden = !tem.length; com.textContent = v?.vai != null ? 'Enviando… ' + v.vai + '%' : 'Com ' + tem.join(', ') + (falta.length ? '. Ainda não chegou para ' + falta.join(', ') : '');
+    ir.textContent = todas ? 'Enviar de novo' : para ? 'Liberar só para ' + alvo.join(', ') : 'Liberar para todos'; ir.className = todas ? '' : 'forte'; ir.disabled = v?.vai != null || !alvo.length; ti.hidden = !tem.length;
+    ir.setAttribute('aria-label', ir.textContent + ': ' + p.tit);
+  }
+  if (linhaP.size) $('pSit').textContent = js.length ? '' : 'Ninguém na mesa ainda. Os botões acendem quando alguém entrar.';
+}
+async function liberar(p) {
+  const ids = para ? [...para] : null, alvo = (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })); if (!alvo.length) return;
+  let bytes; try { bytes = await bytesDe(p.id); } catch { avisar('Não consegui abrir a pista. Veja a internet e tente de novo.'); return; }
+  const s = saiu[p.id] ??= { u: uid(), nomes: [] }; for (const a of alvo) if (!s.nomes.includes(a.nome)) s.nomes.push(a.nome); salvar('pistas', saiu);
+  const antes = enviadas.findIndex(x => x.pista === p.id); if (antes >= 0) enviadas.splice(antes, 1);
+  const v = { id: s.u, pista: p.id, tit: p.tit, txt: '', bytes, mime: 'image/webp', arq: p.tit, perto: !!ids, ids, alvo, ok: new Set() }; enviadas.unshift(v); await despachar(v);
+}
+function recolher(p) { const s = saiu[p.id]; if (!s) return; mandar({ a:'tirar', id: s.u }); delete saiu[p.id]; salvar('pistas', saiu); const i = enviadas.findIndex(x => x.pista === p.id); if (i >= 0) enviadas.splice(i, 1); pintarPistas(); }
+async function espiar(p) {
+  let b; try { b = await bytesDe(p.id); } catch { avisar('Não consegui abrir a pista. Veja a internet e tente de novo.'); return; }
+  if (endereco) URL.revokeObjectURL(endereco); const c = $('piC'), t = el('h2', p.tit), fe = bt('Fechar', () => fecharPista(), 'forte'); t.id = 'piTit'; aberta = 'espiar';
+  c.replaceChildren(t, el('p', 'Só você está vendo. ' + p.quando, 'fraco'), corpoArquivo({ bytes: b, mime: 'image/webp', tit: p.tit }), fe); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
+}
+
+const sub = a => { if (a === 'sPis') carregarPistas(); for (const b of $('subs').children) { b.setAttribute('aria-pressed', b.dataset.s === a); $(b.dataset.s).hidden = b.dataset.s !== a; } };
 for (const b of $('subs').children) b.onclick = () => sub(b.dataset.s);
 sub('sJog');
 function pintarMestre() { if (!mestre) return; pintarPara(); pintarJogadores(); pintarMestreIni(); }
