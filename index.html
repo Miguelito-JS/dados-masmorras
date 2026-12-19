@@ -321,9 +321,9 @@ details.cx[open]>summary{margin-bottom:10px}
 .gr button{border:0;border-radius:0;min-height:38px;padding:0;font-weight:700;background:none}
 .gr{position:relative;isolation:isolate}.gr::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:25%;background:#6d35c9;transform:translateX(calc(var(--i,0)*100%));transition:transform .3s cubic-bezier(.3,.8,.3,1)}
 .gr [aria-pressed=true]{background:none}
-.quais{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quais{--rd:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .quais button{padding:5px 2px;font-weight:700;font-size:15px;line-height:1.1;color:var(--fraco);min-height:46px}
-.quais .on{color:#fff}.quais small{display:block;font-weight:400;font-size:13px;color:#8ff0b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quais .on,.quais [aria-pressed=true]{color:#fff}.quais small{display:block;font-weight:400;font-size:13px;color:#8ff0b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toque{position:fixed;z-index:5;top:66px;left:50%;translate:-50% 0;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:14px;border-color:#b68cff;background:linear-gradient(90deg,#7c0f25,#4b2490 60%,#2443bd);color:#fff;font-size:18px;box-shadow:0 10px 30px #000c;animation:surge .3s ease-out}
 #toque span{text-decoration:underline;text-underline-offset:3px}
 .edB{display:flex;gap:10px;padding:12px 20px;background:var(--painel)}
@@ -332,6 +332,10 @@ details.cx[open]>summary{margin-bottom:10px}
 .pilha{display:grid;gap:14px}
 .pilha[hidden]{display:none}
 .praQuem{position:sticky;top:-14px;z-index:1;background:#110a18;padding:10px 0;margin-top:-6px;border-bottom:1px solid var(--linha)}
+.so2.paraQ{display:flex;overflow-x:auto;overscroll-behavior-x:contain;background:var(--campo);--rd:0}
+.paraQ button{flex:1 0 auto;min-width:64px;min-height:48px;padding:4px 12px;line-height:1.1}
+.paraQ small{display:block;font-weight:400;font-size:13px;color:var(--fraco)}.paraQ [aria-pressed=true] small{color:#fff}
+.paraQ::-webkit-scrollbar{height:7px}.paraQ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--sangue),var(--roxo),var(--energia)) padding-box;border:2px solid #0000}
 #pistas h2{font-size:17px;margin:4px 0 0}
 #pistas li{grid-template-columns:64px 1fr;gap:4px 10px}
 #pistas .mini{grid-row:span 2;width:64px;height:64px;padding:0;overflow:hidden;border-radius:8px;align-self:start}
@@ -465,12 +469,12 @@ button:active:not(:disabled){transform:scale(.96)}
    <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sMos">Mostrar</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
    <div id="sIni" hidden><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
-   <div id="sPis" hidden class="pilha"><div class="praQuem"><div style="margin-bottom:6px">Liberar para</div><div class="chips" id="pPara"></div></div><p class="fraco" id="pSit" role="status"></p><div id="pistas" class="pilha"></div></div>
+   <div id="sPis" hidden class="pilha"><div class="praQuem"><div style="margin-bottom:6px">Liberar para</div><div class="so2 paraQ" id="pPara" role="group" aria-label="Liberar para"></div></div><p class="fraco" id="pSit" role="status"></p><div id="pistas" class="pilha"></div></div>
    <div id="sMos" hidden class="pilha"><form id="mostra" style="display:grid;gap:10px">
     <input type="text" id="mTit" maxlength="80" placeholder="Título (opcional)" aria-label="Título">
     <textarea id="mTxt" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
     <label class="arq"><input type="file" id="mArq"><span class="bt">Escolher arquivo</span><span id="mNome" class="fraco">Imagem, PDF, áudio ou vídeo curto</span></label>
-    <div><div style="margin-bottom:6px">Mostrar para</div><div class="chips" id="mPara"></div></div>
+    <div style="margin-bottom:6px">Mostrar para</div><div class="so2 paraQ" id="mPara" role="group" aria-label="Mostrar para"></div>
     <label class="ck"><input type="checkbox" id="mPerto" checked> Avisar que só pode mostrar a quem estiver perto</label>
     <button class="forte" id="mEnv">Mostrar</button><p class="fraco" id="mSit" role="status"></p>
    </form>
@@ -645,8 +649,8 @@ async function chegou(buf) {
   try {
     if (m.k === 'm') return await ordem(m);
     if (m.k === 'p') return await chegaPista(m.h, m.de, false);
-    if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { guardaPedaco(m.id).p[m.i] = m.d; await montarPista(m.id); } return; }
-    if (m.k === 'falta') { if (Array.isArray(m.f) && meusPedacos.has(m.id)) await reenviar(m.id, m.f.filter(i => Number.isInteger(i)).slice(0,60)); return; }
+    if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { const c = guardaPedaco(m.id); if (!c.h || c.de === m.de) { c.p[m.i] = m.d; await montarPista(m.id); } } return; }
+    if (m.k === 'falta') { if (Array.isArray(m.f) && (!m.para || m.para === eu.id) && meusPedacos.has(m.id)) await reenviar(m.id, m.f.filter(i => Number.isInteger(i)).slice(0,60)); return; }
     if (m.k === 'copia') { const g = gente.get(m.de); if (mestre && g?.pk) { const f = validarFicha(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (f && g.f?.id === f.id) conferir(f, m.de); } return; }
     if (m.k === 'recebi') { const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
@@ -693,7 +697,7 @@ async function conectar() {
   for (const url of SERVIDORES) {
     const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 4000, connectTimeout: 9000, keepalive: 40 });
     clientes.push(c);
-    c.on('connect', () => { estado(); c.subscribe(topico, e => { if (e) return; presenca('oi'); if (mestre) { mandar({ a:'sou' }); if (ini) mandar(publica()); } }); });
+    c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandar({ a:'sou' }); if (ini) mandar(publica()); } }); });
     c.on('close', estado); c.on('error', () => {}); c.on('message', (_,b) => chegou(b));
   }
   setInterval(() => { presenca('aqui'); mostrarGente(); }, 20000);
@@ -823,13 +827,14 @@ if (ehFone.matches && lerLocal('larga')) estender(true);
 /* ao rolar com a mesa estendida, a página sobe para mostrar os dados caindo */
 const verMesa = () => { if (ehFone.matches && $('app').classList.contains('larga')) $('app').scrollTo({ top: 0, behavior: 'smooth' }); };
 /* marca que desliza entre os botões de um grupo */
-for (const g of document.querySelectorAll('#subs,#abas,.guias,#graus,#modo2')) {
+function deslizar(g) {
   g.classList.add('desliza');
   const por = () => { const b = g.querySelector('button[aria-pressed=true]:not([hidden])'); if (!b?.offsetWidth) { if (!b) g.style.setProperty('--w', '0px'); g.classList.remove('pronta'); return; }
     for (const [k,v] of [['x',b.offsetLeft],['y',b.offsetTop],['w',b.offsetWidth],['h',b.offsetHeight]]) g.style.setProperty('--'+k, v+'px');
     if (!g.classList.contains('pronta')) requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('pronta'))); };
   new MutationObserver(por).observe(g, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed','hidden'] }); new ResizeObserver(por).observe(g); por();
 }
+document.querySelectorAll('#subs,#abas,.guias,#graus,#modo2,.paraQ').forEach(deslizar);
 const fecharFolha = () => { if (!celular.matches || !folha) return; if (history.state?.folha) history.back(); else aba(abaBase); };
 addEventListener('popstate', () => { if (folha && celular.matches) aba(abaBase); });
 $('fechaF').onclick = fecharFolha;
@@ -1021,7 +1026,7 @@ function vital(chave, valor, max, pinta) {
 }
 const barraDe = (i, b, fmt) => (v, max) => { i.style.transform = 'scaleX(' + Math.max(0, Math.min(1, v/max)) + ')'; const t = fmt(Math.round(v), max); if (b.textContent !== t) b.textContent = t; };
 /* o mestre olha e muda a ficha de qualquer personagem; o jogador só vê a dele e mexe no NEX */
-let vendo = null, desenhoF = '';
+let vendo = null, desenhoF = '', desenhoDe, quais = null;
 const fichaViva = id => { const f = fichaDe(id), o = donoDe(id); return f && o ? { ...f, ...Object.fromEntries(['pv','pe','san'].flatMap(k => [[k,o.f[k]],[k+'A',o.f[k+'A']]])) } : f; };
 function ajustar1(id, k, d) {
   const o = donoDe(id), f = validarFicha(fichaViva(id)); if (!f) return; f[k+'A'] = Math.max(0, Math.min(f[k], f[k+'A']+d)); f.em = Date.now(); guardarCopia(f);
@@ -1038,8 +1043,16 @@ function pintarFicha() {
   const desenho = JSON.stringify([m && { ...m, pvA: 0, peA: 0, sanA: 0, em: 0 }, m && situacao(m), com.map(([id]) => [id, donoDe(id).nome]), !!mestre, per && 0]);
   if (m) for (const [k] of VITAIS) vital('f-'+m.id+k, m[k+'A'], m[k]);
   if (desenho === desenhoF && c.firstChild) return; desenhoF = desenho;
-  const escolher = []; if (mestre) { const l = el('div', null, 'quais'); for (const [id,n] of com.concat(sem)) { const o = donoDe(id), b = bt(null, () => verFicha(id)); b.append(el('span', n)); if (o) b.append(el('small', o.nome)); b.setAttribute('aria-pressed', vendo === id); b.classList.toggle('on', !!o); l.append(b); } escolher.push(l); }
-  if (!m) { const e = el('div', null, 'espera'); e.append(retrato('kauan'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Escolha um personagem acima para ver e mudar a ficha dele.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); c.replaceChildren(...escolher, e); return; }
+  /* a lista de personagens fica parada; só o resto da ficha é trocado, para a marca poder deslizar */
+  if (mestre) {
+    if (!quais) { quais = el('div', null, 'quais'); deslizar(quais); } if (c.firstChild !== quais) c.replaceChildren(quais);
+    const ops = com.concat(sem).map(([id,n]) => [id, n, donoDe(id)?.nome || '']), marca = JSON.stringify(ops);
+    if (quais.dataset.ops !== marca) { quais.dataset.ops = marca; quais.replaceChildren(...ops.map(([id,n,j]) => { const b = bt(null, () => verFicha(id), j ? 'on' : ''); b.dataset.v = id; b.append(el('span', n)); if (j) b.append(el('small', j)); return b; })); }
+    for (const b of quais.children) b.setAttribute('aria-pressed', b.dataset.v === vendo);
+  }
+  const trocou = m?.id !== desenhoDe; desenhoDe = m?.id;
+  const por = (...x) => { if (mestre) while (quais.nextSibling) quais.nextSibling.remove(); else c.replaceChildren(); if (trocou) x.forEach(e => e.style.animation = 'surge .3s ease-out'); c.append(...x); };
+  if (!m) { const e = el('div', null, 'espera'); e.append(retrato('kauan'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Escolha um personagem acima para ver e mudar a ficha dele.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); por(e); return; }
   const capa = el('div', null, 'capa'), q = el('div'), s = el('div', null, 'selos'); q.append(el('h2', m.nome), el('p', [m.origem, m.classe].filter(Boolean).join(', '), 'fraco'));
   situacao(m).forEach(x => s.append(el('span', x, 'mau'))); s.append(el('span','NEX '+m.nex+'%'), el('span','Defesa '+m.def), el('span', m.desl)); q.append(s); capa.append(retrato(m.id, m.pvA <= m.pv/2), q);
   const v = el('div', null, 'vt');
@@ -1051,8 +1064,8 @@ function pintarFicha() {
   const tr = PERICIAS.filter(p => m.per[p]).sort((x,y) => m.per[y]-m.per[x] || x.localeCompare(y)), A = el('div', null, 'ps tr'), B = el('div', null, 'ps'), de = el('details', null, 'cx'); A.append(...tr.map(linha)); B.append(...PERICIAS.filter(p => !m.per[p]).map(linha)); de.open = outrasAbertas || !tr.length; de.ontoggle = () => outrasAbertas = de.open; de.append(el('summary','Outras perícias'), B);
   const it = el('div', null, 'cx'), li = el('div', null, 'itens'); it.append(el('h3','Inventário')); li.append(...m.itens.map(x => el('span', x))); it.append(m.itens.length ? li : el('p','Nada por enquanto.','fraco')); it.firstChild.style.cssText = 'margin:0;font:700 16px var(--titulo)';
   const ti = el('div', null, 'tit'); ti.append(el('h3', mestre ? 'Perícias' : 'Toque para rolar'));
-  const ed = mestre ? bt('Mudar ficha', () => editarDe(m.id), 'forte') : bt('Mudar NEX', () => abrirEditor(m, f => { if (!minha || f.nex === minha.nex) return; minha.nex = f.nex; recalcular(minha); guardarFicha(); avisar('NEX em ' + minha.nex + '%. O mestre foi avisado.'); }, true));
-  c.replaceChildren(...escolher, capa, ...(mestre ? [ed] : []), v, a, ti, ...(tr.length ? [A] : []), de, it, ...(mestre ? [] : [ed]));
+  const ed = mestre ? bt('Mudar ficha', () => editarDe(m.id), 'forte') : bt('Mudar NEX', () => abrirEditor(m, f => { if (!minha || f.nex === minha.nex) return; minha.nex = f.nex; recalcular(minha); guardarFicha(); presenca('aqui'); mandarCopia(); avisar('NEX em ' + minha.nex + '%. O mestre foi avisado.'); }, true));
+  por(capa, ...(mestre ? [ed] : []), v, a, ti, ...(tr.length ? [A] : []), de, it, ...(mestre ? [] : [ed]));
 }
 
 /* ---------- editor: completo para o mestre, só NEX para o jogador ---------- */
@@ -1124,13 +1137,13 @@ async function ordem(m) {
 /* os pedaços enviados ficam guardados: se algum se perder no caminho, quem recebe pede de novo */
 const meusPedacos = new Map();
 async function reenviar(id, quais) { const l = meusPedacos.get(id); if (l) for (const i of quais) if (l[i]) { await enviar({ k:'parte', de: eu.id, id, i, d: l[i] }, 1); await new Promise(r => setTimeout(r, 120)); } }
-function cobrar(id, vez = 0, tinha = 0) { setTimeout(() => { const c = chegando.get(id); if (!c?.h) return; const tem = c.p.filter(Boolean).length, f = []; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) f.push(i); if (tem === tinha || vez > 2) enviar({ k:'falta', de: eu.id, id, f }, 1); if (vez < 12) cobrar(id, vez+1, tem); }, 2500); }
+function cobrar(id, vez = 0, tinha = 0) { setTimeout(() => { const c = chegando.get(id); if (!c?.h) return; const tem = c.p.filter(Boolean).length, f = []; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) f.push(i); if (tem === tinha || vez > 2) enviar({ k:'falta', de: eu.id, id, f, para: c.de }, 1); if (vez < 12) cobrar(id, vez+1, tem); }, vez ? 1300 : 800); }
 const naoEMeu = new Set(), recados = [], enviadas = [], chegando = new Map(); let aberta = null, filaPistas = [];
 const PEDACO = 32000, LIMITE = 1500000;
 const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
 async function mandarPista(p, para) {          // para: null = todos, ou lista de ids
   const raw = crypto.getRandomValues(new Uint8Array(32)), k = await aes(raw, ['encrypt']), bytes = p.bytes, n = bytes ? Math.ceil(bytes.length/PEDACO) : 0;
-  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
+  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, so: p.so ?? !!para, ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
   const h = { id: p.id, n, pub: minhaPub, meta: await cifrar(k, te.encode(JSON.stringify(meta))) };
   if (para) { h.para = []; for (const id of para) { const g = gente.get(id); if (g?.pk) h.para.push({ id, w: await cifrar(await combinar(g.pk), raw) }); } } else h.k = b64(raw);
   if (mestre) await mandar({ a:'pista', h }); else await enviar({ k:'p', de: eu.id, h }, 1);
@@ -1141,7 +1154,12 @@ async function chegaPista(h, de, oficial) {
   if (!h || typeof h.id !== 'string' || !(h.n >= 0 && h.n <= 60)) return;
   let raw; if (h.k) raw = de64(h.k); else { const w = h.para?.find(x => x.id === eu.id); if (!w) { naoEMeu.add(h.id); chegando.delete(h.id); return; } raw = await decifrar(await combinar(h.pub), w.w); }
   if (recados.some(x => x.id === h.id)) { enviar({ k:'recebi', de: eu.id, id: h.id }, 1); return; }
-  naoEMeu.delete(h.id); const c = guardaPedaco(h.id); if (c.h && c.h.meta !== h.meta) c.p = []; c.k = await aes(raw, ['decrypt']); c.meta = JSON.parse(td.decode(await decifrar(c.k, h.meta))); c.h = h; c.oficial = oficial; c.so = !h.k; c.de = de; if (h.n) cobrar(h.id); montarPista(h.id);
+  naoEMeu.delete(h.id); const c = guardaPedaco(h.id); if (c.h && c.h.meta !== h.meta) c.p = []; c.k = await aes(raw, ['decrypt']); c.meta = JSON.parse(td.decode(await decifrar(c.k, h.meta))); c.h = h; c.oficial = oficial; c.so = c.meta.so ?? !h.k; c.de = de; if (c.meta.tipo !== 'ficha' && !c.avisei) { c.avisei = true; pingar(h.id, c); } if (h.n) cobrar(h.id); montarPista(h.id);
+}
+/* a notificação toca assim que o aviso chega, sem esperar a imagem inteira */
+function pingar(id, c) {
+  const nome = String(c.meta.tit || '').slice(0,60), quem = c.oficial ? '' : gente.get(c.de)?.nome;
+  toque((quem ? quem + ' mostrou' : c.h.n ? 'Nova pista' : 'Novo recado') + (nome ? ': ' + nome : ''), () => recados.some(x => x.id === id) ? verPista(id) : aba('rec'), id); navigator.vibrate?.([90,60,140]);
 }
 async function montarPista(id) {
   const c = chegando.get(id); if (!c?.h) return; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) return;
@@ -1166,17 +1184,19 @@ function corpoArquivo(r) {
 }
 function verPista(id) {
   const r = recados.find(x => x.id === id); if (!r) return proxima(); if (endereco) { URL.revokeObjectURL(endereco); endereco = null; }
-  aberta = id; r.visto = true; pintarRecados(); const c = $('piC'), t = el('h2', r.tit || (r.txt ? 'Recado' : 'Você vê isto')); t.id = 'piTit';
+  aberta = id; r.visto = true; if (toqueDe === id) $('toque').hidden = true; pintarRecados(); const c = $('piC'), t = el('h2', r.tit || (r.txt ? 'Recado' : 'Você vê isto')); t.id = 'piTit';
   c.replaceChildren(t, el('p', (r.so ? 'Só para você. ' : 'Para todos. ') + (r.quem === 'Mestre' ? 'Do mestre.' : r.aviso ? 'Aviso do jogo.' : r.quem + ' mostrou.'), 'fraco'));
   const a = corpoArquivo(r); if (a) c.append(a); if (r.txt) c.append(el('p', r.txt, 'txt'));
   const rod = el('div', null, 'chips'), fe = bt('Fechar', () => fecharPista(), 'forte'); fe.style.flex = '1';
-  if (r.so && !r.aviso) { if (r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar para alguém', () => escolherPerto(r))); }
+  if (r.so && !r.aviso) { if (r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar aos outros', () => escolherPerto(r))); }
   rod.append(fe); if (c.querySelector('.quadro')) c.append(el('p', 'Toque na imagem para ampliar.', 'fraco')); c.append(rod); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
 }
 function escolherPerto(r) {
   const c = $('piC'), t = el('h2','Quem está perto de você?'), sel = new Set(), l = el('div', null, 'chips'); t.id = 'piTit';
-  const ok = bt('Mostrar', async () => { ok.disabled = true; ok.textContent = 'Mostrando…'; await mandarPista({ ...r, id: uid(), anda: x => ok.textContent = 'Mostrando… '+x+'%' }, [...sel]); fecharPista(); avisar('Você mostrou para ' + [...sel].map(i => gente.get(i)?.nome).filter(Boolean).join(', ')); }, 'forte'); ok.disabled = true; ok.style.flex = '1';
-  for (const [id,g] of gente) if (id !== mestreId) { const b = bt(g.nome, () => { sel.has(id) ? sel.delete(id) : sel.add(id); b.setAttribute('aria-pressed', sel.has(id)); ok.disabled = !sel.size; }); b.setAttribute('aria-pressed', false); l.append(b); }
+  const outros = [...gente].filter(([id]) => id !== mestreId), todos = bt('Todos', () => { const v = sel.size < outros.length; sel.clear(); if (v) for (const [id] of outros) sel.add(id); marcar(); }), bts = new Map();
+  const marcar = () => { todos.setAttribute('aria-pressed', sel.size === outros.length); for (const [id,b] of bts) b.setAttribute('aria-pressed', sel.has(id)); ok.disabled = !sel.size; ok.textContent = sel.size === outros.length && sel.size > 1 ? 'Mostrar para todos' : 'Mostrar'; };
+  const ok = bt('Mostrar', async () => { ok.disabled = true; ok.textContent = 'Mostrando…'; const ids = [...sel]; await mandarPista({ ...r, so: ids.length < outros.length, anda: x => ok.textContent = 'Mostrando… '+x+'%' }, ids); fecharPista(); avisar('Você mostrou para ' + (ids.length === outros.length && ids.length > 1 ? 'todos' : ids.map(i => gente.get(i)?.nome).filter(Boolean).join(', '))); }, 'forte'); ok.disabled = true; ok.style.flex = '1';
+  if (outros.length) l.append(todos); for (const [id,g] of outros) { const b = bt(g.f ? g.f.p.split(' ')[0] + ' (' + g.nome + ')' : g.nome, () => { sel.has(id) ? sel.delete(id) : sel.add(id); marcar(); }); bts.set(id, b); l.append(b); } if (outros.length) marcar();
   const f = el('div', null, 'chips'); f.append(bt('Voltar', () => verPista(r.id)), ok);
   c.replaceChildren(t, el('p', 'Só marque quem está perto do seu personagem na cena. Quem está longe não teria como ver.', 'perto'), l.children.length ? l : el('p','Não tem mais ninguém na mesa.','fraco'), f);
 }
@@ -1239,10 +1259,13 @@ function pintarMestreIni() {
 let para = null, arquivo = null;                // para: null = todos, Set = só estes
 const jogadores = () => [...gente].filter(([id]) => id !== mestreId && id !== eu.id);
 function pintarPara() {
-  const js = jogadores(); if (para) for (const id of para) if (!gente.has(id)) para.delete(id);
-  const t = bt('Todos', () => { para = null; pintarPara(); }); t.setAttribute('aria-pressed', !para);
-  const lista = () => [t, ...js.map(([id,g]) => { const b = bt('Só ' + g.nome, () => { para ??= new Set(); para.has(id) ? para.delete(id) : para.add(id); if (!para.size) para = null; pintarPara(); }); b.setAttribute('aria-pressed', !!para?.has(id)); return b; })];
-  $('mPara').replaceChildren(...lista()); const t2 = lista(); t2[0] = bt('Todos', t.onclick); t2[0].setAttribute('aria-pressed', !para); $('pPara').replaceChildren(...t2); pintarPistas();
+  const js = jogadores(); if (para) { for (const id of para) if (!gente.has(id)) para.delete(id); if (!para.size) para = null; }
+  const ops = [['', 'Todos'], ...js.map(([id,g]) => g.f ? [id, g.f.p.split(' ')[0], g.nome] : [id, g.nome])], marca = JSON.stringify(ops);
+  for (const s of [$('mPara'), $('pPara')]) {
+    if (s.dataset.ops !== marca) { s.dataset.ops = marca; s.replaceChildren(...ops.map(([v,t,q]) => { const b = bt(t, () => { para = v ? new Set([v]) : null; pintarPara(); b.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' }); }); b.dataset.v = v; if (q) b.append(el('small', q)); return b; })); }
+    for (const b of s.children) b.setAttribute('aria-pressed', b.dataset.v === (para ? [...para][0] : ''));
+  }
+  pintarPistas();
   $('mPerto').closest('label').hidden = !para; $('mEnv').textContent = para ? 'Mostrar só para ' + [...para].map(i => gente.get(i).nome).join(', ') : 'Mostrar para todos';
 }
 async function prepararArquivo(f) {
@@ -1260,7 +1283,9 @@ $('mostra').onsubmit = async e => {
   const v = { ...p, ids, alvo: (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })), ok: new Set() }; enviadas.unshift(v);
   $('mTit').value = $('mTxt').value = ''; arquivo = null; $('mNome').textContent = 'Imagem, PDF, áudio ou vídeo curto'; $('mSit').textContent = ''; pintarEnviadas(); await despachar(v);
 };
-async function despachar(v) { v.vai = 0; pintarEnviadas(); await mandarPista({ ...v, anda: x => { v.vai = x; pintarEnviadas(); } }, v.ids); v.vai = null; pintarEnviadas(); }
+async function despachar(v) { v.vai = 0; pintarEnviadas(); await mandarPista({ ...v, anda: x => { v.vai = x; pintarEnviadas(); } }, v.ids); v.vai = null; pintarEnviadas(); insistir(v); }
+/* se não chegou para alguém que está na mesa, manda de novo só para essa pessoa */
+function insistir(v, vez = 0) { if (vez < 3) setTimeout(async () => { if (!enviadas.includes(v) || v.vai != null) return; const ids = v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.i); if (!ids.length) return; await mandarPista({ ...v, so: !!v.ids }, ids); insistir(v, vez+1); }, 7000); }
 function pintarEnviadas() {
   pintarPistas(); const soltas = enviadas.filter(v => !v.pista);
   $('cxEnv').hidden = !soltas.length;
@@ -1292,7 +1317,7 @@ function avisoNex(a, d, quem) {
   const r = { id: uid(), tit, txt: quem + ' mudou o NEX de ' + a.nome + ' de ' + a.nex + '% para ' + d.nex + '%.' + (mud.length ? '\n' + mud.join('\n') : ''), so: true, aviso: true, quem, quando: Date.now() };
   recados.unshift(r); salvar('avisos', recados.filter(x => x.aviso).slice(0,30)); pintarRecados(); toque(tit, () => verPista(r.id));
 }
-let fimToque; function toque(txt, f) { const t = $('toque'); t.replaceChildren(el('strong', txt), el('span', 'Ver')); t.onclick = () => { t.hidden = true; f(); }; t.hidden = true; void t.offsetWidth; t.hidden = false; if (som && audio) [523,784].forEach((h,i) => tom(h, h, .18, .35, i*.12, 'triangle')); clearTimeout(fimToque); fimToque = setTimeout(() => t.hidden = true, 12000); }
+let fimToque, toqueDe = null; function toque(txt, f, id = null) { toqueDe = id; const t = $('toque'); t.replaceChildren(el('strong', txt), el('span', 'Ver')); t.onclick = () => { t.hidden = true; f(); }; t.hidden = true; void t.offsetWidth; t.hidden = false; if (som && audio) [659,880,1175].forEach((h,i) => tom(h, h, .26, .5, i*.11, 'triangle')); clearTimeout(fimToque); fimToque = setTimeout(() => t.hidden = true, 12000); }
 function desconectar(k) { mandar({ a:'sair', para: k }); expulsos.add(k); gente.delete(k); para?.delete(k); if (para && !para.size) para = null; dedoJ = false; mostrarGente(); const antes = ini?.fase; fecharIni(); if (ini?.fase !== antes) iniMudou(); }
 async function darFicha(id, quem) {
   const antes = donoDe(id), f = fichaDe(id); if (!f || !gente.has(quem)) return; if (!f.em || !copias[id]) { f.em ||= Date.now(); guardarCopia(f); }
@@ -1335,7 +1360,7 @@ async function carregarPistas() {
   try {
     const l = JSON.parse(td.decode(await abrirPacote('m-00')));
     $('pistas').replaceChildren(...l.flatMap(g => { const u = el('ul', null, 'linhas'); for (const p of g.ps) u.append(linhaPista(p)); return [el('h2', g.cena), u]; }));
-    $('pSit').textContent = ''; pintarPistas();
+    $('pSit').textContent = ''; pintarPistas(); (async () => { for (const g of l) for (const p of g.ps) await bytesDe(p.id).catch(() => {}); })();
   } catch { pediuPistas = false; $('pSit').replaceChildren('Não consegui abrir as pistas. ', bt('Tentar de novo', carregarPistas)); }
 }
 function linhaPista(p) {
@@ -1367,6 +1392,7 @@ async function espiar(p) {
   c.replaceChildren(t, el('p', 'Só você está vendo. ' + p.quando, 'fraco'), corpoArquivo({ bytes: b, mime: 'image/webp', tit: p.tit }), fe); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
 }
 
+for (const q of document.querySelectorAll('.paraQ')) q.addEventListener('wheel', e => { if (q.scrollWidth > q.clientWidth && !e.deltaX) { e.preventDefault(); q.scrollLeft += e.deltaY; } }, { passive: false });
 const sub = a => { if (a === 'sPis') carregarPistas(); for (const b of $('subs').children) { b.setAttribute('aria-pressed', b.dataset.s === a); $(b.dataset.s).hidden = b.dataset.s !== a; } };
 for (const b of $('subs').children) b.onclick = () => sub(b.dataset.s);
 sub('sJog');
