@@ -368,26 +368,46 @@ details.cx[open]>summary{margin-bottom:10px}
 #visual{display:grid;gap:14px}
 @media(max-width:1100px){#elenco{justify-content:center;gap:2px;padding:4px 6px 8px;background:#170a20;overflow:hidden}.per{min-width:0;cursor:pointer}.per strong{font-size:13.5px}.ret{width:min(100%,92px)}}
 @media(max-width:600px){.duas{grid-template-columns:1fr}.ed{padding:14px}.edB,.edT{padding:10px 14px}.classes{gap:6px;grid-template-columns:1fr 1fr}.classes b{font-size:16px}.classes small{font-size:13px}.eds{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid{grid-template-columns:minmax(0,1fr)}.gr{grid-template-columns:repeat(4,42px)}}
-/* celular: mesa na largura toda e personagens embaixo dela, 5 e 2; "Estender" esconde os botões e aumenta tudo */
-#estender{display:none}
+/* botão de tela cheia, ao lado do menu */
+#estender{flex:none;width:48px;height:44px;padding:0;display:grid;place-items:center;color:#fff}
+#estender svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#estender g{transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+#estender[aria-pressed=true]{background:#4b2490}#estender[aria-pressed=true] g{transform:rotate(180deg)}
+#estender:hover svg{scale:1.08}
+/* a marca roxa desliza de um botão para o outro */
+.desliza{position:relative;isolation:isolate;--marcaB:#4b2490}
+.desliza::before{content:"";position:absolute;left:0;top:0;z-index:-1;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));border-radius:var(--rd,8px);background:var(--marcaB)}
+.desliza.pronta::before{transition:transform .32s cubic-bezier(.3,.8,.3,1),width .32s cubic-bezier(.3,.8,.3,1),height .32s}
+.desliza.desliza button{background:none;transition:border-color .25s,color .25s,transform .12s}
+#subs{background:var(--campo)}#subs button{--rd:0}#abas,#modo2{--marcaB:linear-gradient(90deg,#b4122a,#7a2bd0);--rd:11px}#subs{--rd:0}
+button{transition:background-color .2s,border-color .2s,color .2s,opacity .2s,transform .12s}
+button:active:not(:disabled){transform:scale(.96)}
+#tipos svg{transition:transform .25s cubic-bezier(.3,1.6,.5,1),fill .2s,stroke .2s}#tipos .tem svg{transform:scale(1.14) rotate(-8deg)}#tipos .mais:active svg{transform:scale(.88)}
+#menu i{transition:transform .2s}#menu:active i:nth-child(1){transform:translateY(3px)}#menu:active i:nth-child(3){transform:translateY(-3px)}
+.ret{transition:transform .3s,filter .3s}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}}
+#pMestre>div:not(.so2),#pRec,#pLog,#fichaP,#teste,#livre{animation:surge .26s ease-out}
+/* celular: a página rola; a mesa fica presa no alto, depois os personagens (5 e 2) e embaixo os botões de rolar */
 @media(max-width:600px){
- #app{--r:min(56px,15vw,8dvh);grid-template-rows:auto auto auto minmax(0,1fr)}
- #mesa{grid-template-rows:auto auto auto;align-content:start}#tela{height:max(136px,25dvh)}
- #mesa>*{grid-column:1}#faixa{grid-row:2;align-self:end;z-index:1;pointer-events:none;height:36px!important;font-size:15px;background:linear-gradient(#0000,#170a20e6 60%);text-shadow:0 1px 3px #000}#faixa b{font-size:28px}#elenco{grid-row:3}
- #abas{grid-template-columns:1.25fr 1fr .85fr}#abas button{font-size:min(15.5px,4.3vw);padding:4px 2px;min-height:42px}#estender{display:block}
- #elenco{flex-wrap:wrap;gap:6px 0;padding:2px 6px 8px}
- .per{flex:0 0 20%;justify-items:center}
- .per .ret{width:var(--r)}
- .per .n{bottom:-2px;font-size:17px}.per .n small{display:none}.per .pv{left:-8px;color:#ffb3bc}.per .san{right:-8px;color:#bccfff}
- .per strong{font-size:min(12.5px,3.4vw);line-height:1;margin-top:4px;display:flex;align-items:center;gap:4px}
- .per .st{display:none}.per.on .st{display:block;font-size:12.5px;line-height:1.1;max-width:19vw;margin-top:1px;color:#e6ffe9}.per.on .st::before{display:none}
+ #app{--t:max(168px,28dvh);display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+ #app::-webkit-scrollbar{display:none}#app>*{flex:none}
+ #mesa{display:contents}
+ header{position:sticky;top:0;z-index:1;height:56px;width:100%}
+ #tela{height:var(--t);flex:none;position:sticky;top:56px;z-index:1}
+ #faixa,#faixa.crit,#faixa.falha{position:sticky;top:calc(56px + var(--t));z-index:1;flex:none;height:40px;font-size:16px;box-shadow:0 8px 10px -6px #000a}#faixa b{font-size:29px}
+ #ini{flex:none}
+ #elenco{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0;padding:14px 14px 18px;overflow:visible}
+ .per{flex:0 0 20%;justify-items:center}.per:nth-child(6){margin-right:4%}.per:nth-child(7){margin-left:4%}
+ .per .ret{width:min(100%,84px)}
+ .per .n{bottom:-5px;font-size:19px}.per .n small{display:none}.per .pv{left:1px;color:#ffb3bc}.per .san{right:1px;color:#bccfff}
+ .per strong{font-size:min(13px,3.4vw);line-height:1;margin-top:7px;display:flex;align-items:center;gap:4px}
+ .per .st{display:none}.per.on .st{display:block;font-size:13.5px;line-height:1.15;max-width:18vw;margin-top:2px;color:#e6ffe9}.per.on .st::before{display:none}
  .per strong::before{content:"";width:8px;height:8px;border-radius:50%;background:#6d6280}
  .per.on strong::before{background:#2fe36b;animation:pisca 1.5s ease-in-out infinite}
- #app.larga{--r:min(72px,18vw,11dvh);grid-template-rows:auto minmax(0,1fr) auto 0}
- .larga #mesa{grid-template-rows:auto minmax(0,1fr) auto auto}.larga #tela{height:auto}.larga #faixa{grid-row:3;background:none}.larga #elenco{grid-row:4}
- .larga #ctl:not(.folha){visibility:hidden;overflow:hidden;padding:0}
- .larga #abas{margin-bottom:10px}.larga #abas [data-a]{background:none}
- .larga #elenco{gap:12px 0;padding-bottom:12px}
+ #abas{margin-bottom:4px}
+ #ctl:not(.folha){overflow:visible;padding-bottom:28px;scroll-margin-top:calc(100px + var(--t))}
+ /* tela estendida: a mesa cresce até sobrar só o lugar dos personagens; os botões ficam mais para baixo */
+ #app.larga{--t:max(40dvh,calc(100dvh - 56px - 40px - 264px))}.larga #tela,.larga #faixa{position:relative;top:0}
 }
 @media(min-width:1101px){.fd{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -402,10 +422,11 @@ details.cx[open]>summary{margin-bottom:10px}
   <button id="perso" type="button">Meus dados</button>
   <button id="som" type="button" aria-pressed="true">Som</button>
   <button id="copiar" type="button">Copiar link</button>
+  <button type="button" id="estender" aria-pressed="false" aria-label="Estender a tela"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M9 9 2 2M2 7.5V2h5.5"/></g><g><path d="M15 9l7-7M16.5 2H22v5.5"/></g><g><path d="M9 15l-7 7M2 16.5V22h5.5"/></g><g><path d="M15 15l7 7M22 16.5V22h-5.5"/></g></svg></button>
   <button id="menu" type="button" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
  </header>
  <main id="mesa"><div id="ini" hidden aria-live="polite"></div><div id="tela"></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div><div id="elenco" aria-label="Personagens"></div></main>
- <nav id="abas"><button type="button" data-a="teste">Teste de perícia</button><button type="button" data-a="livre">Dados livres</button><button type="button" id="estender" aria-pressed="false">Estender</button></nav>
+ <nav id="abas"><button type="button" data-a="teste">Teste de perícia</button><button type="button" data-a="livre">Dados livres</button></nav>
  <div id="topoF" hidden><strong></strong><button type="button" id="fechaF">Fechar</button></div>
  <div id="ctl">
   <div class="guias so-pc"><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="teste">Rolar</button></div>
@@ -583,7 +604,7 @@ async function andar() {
       $('faixa').className = ''; $('faixa').append(el('span', r.nome + ' está rolando…'));
       try { await cena.rolar(r, calcular(r).dados); } catch (e) { console.error(e); }
     }
-    faixa(r); anotar(r); if (!document.hidden) somFinal(calcular(r).classe);
+    faixa(r); anotar(r); if (!r.ini) iniRecebe(r); if (!document.hidden) somFinal(calcular(r).classe);
     if (fila.length && !pular) await new Promise(k => setTimeout(k, 900));
   }
   ocupado = false;
@@ -726,9 +747,11 @@ function preparar(f) {
   const x = { des: [-1,' com desvantagem'], van: [1,' com vantagem'] }[f] || [0,''], m = montar(x[0]);
   return { tipos: Array(m.q).fill(20), modo: m.modo, bonus: grau+bon, rotulo: (per || 'Teste') + x[1] };
 }
-function lancar(f, lance, ini) {
+function lancar(f, lance, ini) { verMesa();
   if (!dentro || Date.now() - ultima < 500) return false; ultima = Date.now(); fonte = f;
   const { tipos, ...p } = preparar(f);
+  /* com a iniciativa pedida, o primeiro teste sem perícia escolhida já vale como iniciativa */
+  if (!ini && f !== 'livre' && !mestre && iniVista?.fase && !iniJa.has(iniVista.id) && !iniVista.ordem.some(o => !o.npc && o.nome === eu.nome) && (per === 'Iniciativa' || !per && iniVista.fase === 'rolando')) { ini = iniVista.id; iniJa.add(ini); p.rotulo = p.rotulo.replace(/^Teste/, 'Iniciativa'); pintarIni(iniVista); }
   const r = { id: uid(), nome: eu.nome, pele: eu.pele, ...p, lance: validarLance(lance), dados: tipos.map(t => ({ t, v: sortear(t) })), semente: sortear(2**31), quando: Date.now() };
   if (ini) r.ini = ini;
   if ($('secreta').checked && !ini) r.secreta = true; else enviar({ k:'rolou', de: eu.id, r });
@@ -776,11 +799,23 @@ const aba = a => {
   for (const b of document.querySelectorAll('.guias [data-a]')) b.setAttribute('aria-pressed', ESQ.includes(b.dataset.a) ? (b.dataset.a === 'ficha') === (abaE === 'ficha') : b.dataset.a === abaD);
 };
 /* o botão Voltar do celular fecha a tela aberta em vez de sair do site */
-const estender = v => { $('app').classList.toggle('larga', v); $('estender').textContent = v ? 'Voltar' : 'Estender'; $('estender').setAttribute('aria-pressed', v); salvar('larga', v); };
-/* onde o aparelho deixa (Android), também some com a barra do navegador; no iPhone só a mesa cresce */
-$('estender').onclick = () => { const v = !$('app').classList.contains('larga'); estender(v); try { if (v) document.documentElement.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch {} };
-for (const b of document.querySelectorAll('#abas [data-a]')) b.addEventListener('click', () => { if ($('app').classList.contains('larga')) $('estender').click(); });
-if (lerLocal('larga')) estender(true);
+const ehFone = matchMedia('(max-width:600px)'), podeCheia = !!document.documentElement.requestFullscreen && document.fullscreenEnabled;
+const estender = v => { $('app').classList.toggle('larga', v); $('estender').setAttribute('aria-pressed', v); $('estender').setAttribute('aria-label', v ? 'Voltar ao tamanho normal' : 'Estender a tela'); if (v) $('app').scrollTop = 0; };
+/* onde o aparelho deixa (Android e PC), também some com a barra do navegador; no iPhone só a mesa cresce */
+$('estender').onclick = () => { const v = !$('app').classList.contains('larga'); estender(v); salvar('larga', v && ehFone.matches); if (podeCheia) (v ? document.documentElement.requestFullscreen() : document.fullscreenElement ? document.exitFullscreen() : Promise.resolve()).catch(() => {}); };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('app').classList.contains('larga')) { estender(false); salvar('larga', false); } });
+const mostraExt = () => $('estender').hidden = !ehFone.matches && !podeCheia; ehFone.addEventListener('change', mostraExt); mostraExt();
+if (ehFone.matches && lerLocal('larga')) estender(true);
+/* ao rolar com a mesa estendida, a página sobe para mostrar os dados caindo */
+const verMesa = () => { if (ehFone.matches && $('app').classList.contains('larga')) $('app').scrollTo({ top: 0, behavior: 'smooth' }); };
+/* marca que desliza entre os botões de um grupo */
+for (const g of document.querySelectorAll('#subs,#abas,.guias,#graus,#modo2')) {
+  g.classList.add('desliza');
+  const por = () => { const b = g.querySelector('button[aria-pressed=true]:not([hidden])'); if (!b?.offsetWidth) { if (!b) g.style.setProperty('--w', '0px'); g.classList.remove('pronta'); return; }
+    for (const [k,v] of [['x',b.offsetLeft],['y',b.offsetTop],['w',b.offsetWidth],['h',b.offsetHeight]]) g.style.setProperty('--'+k, v+'px');
+    if (!g.classList.contains('pronta')) requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('pronta'))); };
+  new MutationObserver(por).observe(g, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed','hidden'] }); new ResizeObserver(por).observe(g); por();
+}
 const fecharFolha = () => { if (!celular.matches || !folha) return; if (history.state?.folha) history.back(); else aba(abaBase); };
 addEventListener('popstate', () => { if (folha && celular.matches) aba(abaBase); });
 $('fechaF').onclick = fecharFolha;
@@ -1124,7 +1159,9 @@ function pintarIni(antes) {
 const publica = () => ini ? { a:'ini', seq: Date.now(), id: ini.id, fase: ini.fase, rodada: ini.rodada, ordem: ini.ordem.map(o => ({ nome: o.npc && o.oculto ? '???' : o.nome, v: o.npc ? null : o.v, npc: !!o.npc, vez: ini.fase === 'ordem' && o.u === ini.vez })) } : { a:'ini', seq: Date.now(), fase: '' };
 const chaveIni = o => o.k ?? o.v + (o.d||0)/1000;
 function iniMudou() { if (ini) ini.ordem.sort((a,b) => chaveIni(b)-chaveIni(a)); salvar('ini', ini); const antes = iniVista; iniVista = publica(); mandar(iniVista); pintarIni(antes); pintarMestreIni(); }
-function iniRecebe(r) { if (!mestre || !ini || r.ini !== ini.id) return; const v = calcular(r).total, o = ini.ordem.find(x => !x.npc && x.nome === r.nome); if (o) return; ini.ordem.push({ u: uid(), nome: r.nome, v, d: r.bonus }); iniMudou(); }
+function iniRecebe(r) { if (!mestre || !ini || r.ini !== ini.id && !(ini.fase === 'rolando' && !r.ini && /^(Teste|Iniciativa)( com|$)/.test(r.rotulo) && jogadores().some(([,g]) => g.nome === r.nome))) return; const v = calcular(r).total, o = ini.ordem.find(x => !x.npc && x.nome === r.nome); if (o) return; ini.ordem.push({ u: uid(), nome: r.nome, v, d: r.bonus });
+  if (ini.fase === 'rolando' && jogadores().every(([,g]) => ini.ordem.some(x => !x.npc && x.nome === g.nome))) { ini.fase = 'ordem'; ini.rodada = 1; ini.vez = [...ini.ordem].sort((a,b) => chaveIni(b)-chaveIni(a))[0].u; }   // todos rolaram: a ordem começa sozinha
+  iniMudou(); }
 function andarVez(d) { const o = ini.ordem, i = o.findIndex(x => x.u === ini.vez); let j = i+d; if (j >= o.length) { j = 0; ini.rodada++; } if (j < 0) { if (ini.rodada < 2) return; j = o.length-1; ini.rodada--; } ini.vez = o[j].u; iniMudou(); }
 function pintarMestreIni() {
   const c = $('mIni');
