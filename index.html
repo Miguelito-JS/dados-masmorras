@@ -341,6 +341,23 @@ details.cx[open]>summary{margin-bottom:10px}
 .quais{--rd:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .quais button{padding:5px 2px;font-weight:700;font-size:15px;line-height:1.1;color:var(--fraco);min-height:46px}
 .quais .on,.quais [aria-pressed=true]{color:#fff}.quais small{display:block;font-weight:400;font-size:13px;color:#8ff0b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cartoes{position:fixed;z-index:2;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;width:min(460px,calc(100% - 20px));display:grid;gap:10px;pointer-events:none}
+.cartao{pointer-events:auto;display:grid;gap:10px;padding:12px 14px;border:1px solid #b68cff;border-radius:16px;background:#120a1cf5;box-shadow:0 10px 34px #000d;animation:sobe .32s cubic-bezier(.3,.8,.3,1)}
+.cartao strong{font:700 19px/1.2 var(--titulo);text-align:center}.cartao .chips button{flex:1 1 auto;min-height:48px;font-size:17px}
+.cartao .chama{background:#d8182f;border-color:#ff6072;font-weight:700;color:#fff}.cartao.crit{border-color:#ffd36a;box-shadow:0 0 26px #ffb52a88,0 10px 34px #000d}.cartao.crit strong{color:#ffd98a}
+@keyframes sobe{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@media(min-width:1101px){#cartoes{bottom:270px}.larga~#cartoes{bottom:33dvh}}
+.ps.at button,.ps.at .pl{background:linear-gradient(90deg,#5a1020,#24101c);border-color:#a8324a;padding:8px 12px}.ps.at small{display:block;margin:2px 0 0;line-height:1.25}
+.pedL{display:flex!important;align-items:center;gap:10px}.pedL>span:first-child{flex:1}.pedL b{font:700 20px var(--titulo)}.passou{color:#7df0a6;font-weight:700}.falhou{color:#ff8896;font-weight:700}
+.linhas li.ord{flex-wrap:wrap}.ord .lv{flex:1 0 100%;display:grid;grid-template-columns:38px 38px minmax(0,1fr) 38px 38px;gap:4px}.ord .lv button{padding:0;min-width:0;width:100%;min-height:38px;font-weight:700}.ord .lv div{position:relative;height:38px;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--linha);text-align:center;line-height:36px;font-weight:700}.ord .lv i{position:absolute;inset:0;transform-origin:left;background:var(--b)}.ord .lv span{position:relative;text-shadow:0 1px 3px #000}.ord .usa{flex:1 0 100%;min-height:44px;font-size:16px}
+#ini .chip small{margin-left:6px;font-size:13px;color:#ff9aa6}#ini .vez small{color:#b1122c;font-weight:700}#ini .caiu{opacity:.55;text-decoration:line-through}#ini .caiu small{text-decoration:none}
+.ret.bate{animation:bate .6s}.ret.surta{animation:surta .9s}
+@keyframes bate{0%,100%{transform:none}12%{transform:translate(-9px,3px) rotate(-5deg);filter:brightness(1.5) drop-shadow(0 0 16px #ff1f3d)}28%{transform:translate(8px,-3px) rotate(4deg)}45%{transform:translate(-6px,2px) rotate(-3deg);filter:drop-shadow(0 0 14px #ff1f3d)}65%{transform:translate(4px,0) rotate(2deg)}}
+@keyframes surta{0%,100%{transform:none;filter:none}20%{transform:skewX(14deg) scaleX(1.12);filter:hue-rotate(70deg) blur(1.5px) drop-shadow(0 0 14px #7a4bff)}45%{transform:skewX(-16deg) scaleX(.9);filter:hue-rotate(-80deg) contrast(1.6)}70%{transform:skewX(8deg);filter:blur(2px) drop-shadow(0 0 12px #7a4bff)}}
+#abalo{position:fixed;inset:0;z-index:4;pointer-events:none;visibility:hidden}
+#abalo.bate{visibility:visible;animation:golpe .7s ease-out}#abalo.surta{visibility:visible;animation:vertigem .95s ease-in-out}
+@keyframes golpe{0%{box-shadow:inset 0 0 0 0 #ff1f3d;background:#ff1f3d66}100%{box-shadow:inset 0 0 130px 30px #ff1f3d00;background:#ff1f3d00}30%{box-shadow:inset 0 0 130px 30px #ff1f3dbb}}
+@keyframes vertigem{0%,100%{backdrop-filter:none;background:#6a3cff00}18%{backdrop-filter:hue-rotate(90deg) blur(3px) contrast(1.5);background:#6a3cff44;transform:translateX(10px)}40%{backdrop-filter:hue-rotate(-100deg) saturate(2.5);transform:translateX(-12px)}62%{backdrop-filter:blur(5px) invert(.25);background:#2f57e833}82%{backdrop-filter:hue-rotate(60deg) blur(1px);transform:translateX(6px)}}
 #toque{position:fixed;z-index:5;top:66px;left:50%;translate:-50% 0;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:14px;border-color:#b68cff;background:linear-gradient(90deg,#7c0f25,#4b2490 60%,#2443bd);color:#fff;font-size:18px;box-shadow:0 10px 30px #000c;animation:surge .3s ease-out}
 #toque span{text-decoration:underline;text-underline-offset:3px}
 .edB{display:flex;gap:10px;padding:12px 20px;background:var(--painel)}
@@ -526,9 +543,9 @@ button:active:not(:disabled){transform:scale(.96)}
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
   <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><button type="button" id="limpaR" hidden>Limpar tudo</button><ul class="linhas" id="recados"></ul></div>
   <div id="pMestre" class="rola">
-   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Iniciativa</button><button type="button" data-s="sPis">Pistas</button></div>
+   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
-   <div id="sIni" hidden><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
+   <div id="sIni" hidden class="pilha"><div id="mPed" class="cx"></div><h2 style="margin:0">Iniciativa</h2><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
    <div id="sPis" hidden class="pilha"><details class="cx" id="sMos"><summary>Mandar recado ou arquivo</summary><div class="pilha"><form id="mostra" style="display:grid;gap:10px">
     <input type="text" id="mTit" maxlength="80" placeholder="Título (opcional)" aria-label="Título">
     <textarea id="mTxt" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
@@ -543,6 +560,8 @@ button:active:not(:disabled){transform:scale(.96)}
 </div>
 <div id="editor" hidden role="dialog" aria-modal="true" aria-label="Editar perfil"><form id="edForm"></form></div>
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
+<div id="cartoes" aria-live="polite"></div>
+<div id="abalo" aria-hidden="true"></div>
 <button type="button" id="toque" role="status" hidden></button>
 <div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><button type="button" class="leve inst" hidden>Instalar como app</button><p class="comoInst" hidden></p><h2>Na mesa</h2><p id="naMesa"></p></div></div>
 <div id="entrar"><form id="login" autocomplete="off">
@@ -638,7 +657,7 @@ function validar(r) {
   return { id: r.id, nome: String(r.nome || '?').slice(0,24), pele: validarPele(r.pele), rotulo: String(r.rotulo || '').slice(0,60), dados,
     modo: ['maior','menor','soma'].includes(r.modo) ? r.modo : 'soma',
     bonus: Number.isInteger(r.bonus) && Math.abs(r.bonus) < 1000 ? r.bonus : 0,
-    ini: typeof r.ini === 'string' ? r.ini.slice(0,20) : undefined, lance: validarLance(r.lance), semente: r.semente >>> 0, quando: Number.isFinite(r.quando) ? r.quando : Date.now() };
+    ini: typeof r.ini === 'string' ? r.ini.slice(0,20) : undefined, ped: typeof r.ped === 'string' ? r.ped.slice(0,20) : undefined, lance: validarLance(r.lance), semente: r.semente >>> 0, quando: Number.isFinite(r.quando) ? r.quando : Date.now() };
 }
 
 /* ---------- lista de rolagens ---------- */
@@ -657,6 +676,7 @@ function anotar(r) {
   $('lista').insertBefore(li, $('lista').children[i] || null);
   while ($('lista').children.length > 100) $('lista').lastChild.remove();
   if (r.ini) iniRecebe(r);
+  if (r.ped) pedRecebe(r);
   filtrar();
 }
 function faixa(r) {
@@ -678,7 +698,7 @@ async function andar() {
       $('faixa').className = ''; $('faixa').append(el('span', r.nome + ' está rolando…'));
       try { await cena.rolar(r, calcular(r).dados); } catch (e) { console.error(e); }
     }
-    faixa(r); anotar(r); if (!r.ini) iniRecebe(r); if (!document.hidden) somFinal(calcular(r).classe);
+    faixa(r); anotar(r); if (!r.ini) iniRecebe(r); depoisDeRolar(r); if (!document.hidden) somFinal(calcular(r).classe);
     if (fila.length && !pular) await new Promise(k => setTimeout(k, 900));
   }
   ocupado = false;
@@ -713,7 +733,7 @@ async function chegou(buf) {
     if (m.k === 'recebi') { const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
-    const novo = !gente.has(m.de); if (novo) for (const r of recados) r.tem?.delete?.(String(m.nome||'?').slice(0,24));   // quem entra de novo perdeu os recados: pode receber outra vez
+    const novo = !gente.has(m.de);
     if (m.k === 'oi') for (const [id,g] of gente) if (id !== m.de && g.nome === String(m.nome||'?').slice(0,24)) gente.delete(id);
     if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: vitalCerto(validarVitais(m.f)), visto: Date.now() });
     mostrarGente();
@@ -823,14 +843,14 @@ function preparar(f) {
   const m = montar();
   return { tipos: Array(m.q).fill(20), modo: m.modo, bonus: grau+bon, rotulo: per || 'Teste' };
 }
-function lancar(f, lance, ini) { verMesa(); abrirPop(null);
-  if (!dentro || Date.now() - ultima < 500) return false; ultima = Date.now(); fonte = f;
-  const { tipos, ...p } = preparar(f);
+function lancar(f, lance, ini, x = {}) { verMesa(); abrirPop(null);
+  if (!dentro || Date.now() - ultima < 500) return false; ultima = Date.now(); if (!x.pronto) fonte = f;
+  const { tipos, ...p } = x.pronto || preparar(f);
   /* com a iniciativa pedida, o primeiro teste sem perícia escolhida já vale como iniciativa */
-  if (!ini && f !== 'livre' && !mestre && iniVista?.fase && !iniJa.has(iniVista.id) && !iniVista.ordem.some(o => !o.npc && o.nome === eu.nome) && (per === 'Iniciativa' || !per && iniVista.fase === 'rolando')) { ini = iniVista.id; iniJa.add(ini); p.rotulo = p.rotulo.replace(/^Teste/, 'Iniciativa'); pintarIni(iniVista); }
+  if (!ini && !x.pronto && !x.ped && f !== 'livre' && !mestre && iniVista?.fase && !iniJa.has(iniVista.id) && !iniVista.ordem.some(o => !o.npc && o.nome === eu.nome) && (per === 'Iniciativa' || !per && iniVista.fase === 'rolando')) { ini = iniVista.id; iniJa.add(ini); p.rotulo = p.rotulo.replace(/^Teste/, 'Iniciativa'); pintarIni(iniVista); }
   const r = { id: uid(), nome: eu.nome, pele: eu.pele, ...p, lance: validarLance(lance), dados: tipos.map(t => ({ t, v: sortear(t) })), semente: sortear(2**31), quando: Date.now() };
-  if (ini) r.ini = ini;
-  if ($('secreta').checked && !ini) r.secreta = true; else enviar({ k:'rolou', de: eu.id, r });
+  if (ini) r.ini = ini; if (x.ped) r.ped = x.ped; x.depois?.(r);
+  if ($('secreta').checked && !ini && !x.ped) r.secreta = true; else enviar({ k:'rolou', de: eu.id, r });
   receber(r); return true;
 }
 $('normal').onclick = () => lancar('normal');
@@ -1009,7 +1029,7 @@ $('login').onsubmit = async e => {
     if (!virou) { $('senha').select(); return erro('Senha errada. Confira e tente de novo.'); } $('senha').value = '';
   } else if (!mestre && !dentro) { try { const g = sessionStorage.getItem('dados-mestre'); if (g && sessionStorage.getItem('dados-mestre-v') === COFRE.iv) { await abrirCofre(JSON.parse(g)); virou = true; } } catch {} }
   eu.nome = n; eu.pele = { ...pele }; salvar('eu', { nome: n, pele: eu.pele }); abrir(false); pintar(); mostrarGente();
-  if (dentro) { presenca('aqui'); if (virou) mandarSou(); } else { dentro = true; ligarAudio(); conectar(); }
+  if (dentro) { presenca('aqui'); if (virou) mandarSou(); } else { dentro = true; if (!virou && !mestre) trazerRecados(); ligarAudio(); conectar(); }
   if (virou) virarMestre();
   $('normal').focus({ preventScroll: true });
 };
@@ -1051,15 +1071,15 @@ const recalcular = f => { if (!f.auto) return; const c = contas(f), j = f.aj || 
 /* só vale a ficha que o mestre entregou */
 let minha = validarFicha(lerLocal('ficha-dada')), avisaVital, outrasAbertas = false;
 async function mandarCopia() { const g = gente.get(mestreId); if (minha && g?.pk) enviar({ k:'copia', de: eu.id, d: await cifrar(await combinar(g.pk), te.encode(JSON.stringify(minha))) }); }
-const guardarFicha = () => { salvar('ficha-dada', minha); pintarFicha(); pintarElenco(); clearTimeout(avisaVital); avisaVital = setTimeout(() => { if (!dentro) return; presenca('aqui'); mandarCopia(); }, 350); };
+const guardarFicha = () => { salvar('ficha-dada', minha); sentir(); pintarFicha(); pintarElenco(); clearTimeout(avisaVital); avisaVital = setTimeout(() => { if (!dentro) return; presenca('aqui'); mandarCopia(); }, 350); };
 const daFicha = p => minha && p ? { g: minha.per[p]||0, a: minha.atr[ATRIB[p]] } : null;
 const bt = (txt, f, cls) => { const b = el('button', txt, cls); b.type = 'button'; if (f) b.onclick = f; return b; };
 const VITAIS = [['pv','Vida','#b4122a'],['pe','Esforço','#a8701a'],['san','Sanidade','#4a3fd0']];
 const situacao = f => [f.pvA <= 0 ? 'Sem vida' : f.pvA <= f.pv/2 ? 'Ferido' : '', f.sanA <= 0 ? 'Enlouquecendo' : f.sanA <= f.san/2 ? 'Abalado' : ''].filter(Boolean);
-function rolarPericia(p, ini) {
+function rolarPericia(p, ini, x) {
   const antes = [per, grau, atr, bon]; const d = daFicha(p) || { g: ficha[p]?.g || 0, a: ficha[p]?.a ?? 1 };
   per = p; grau = d.g; atr = d.a; bon = 0;
-  const ok = lancar('normal', null, ini); if (!ok) [per, grau, atr, bon] = antes; else $('pericia').value = p; pintar(); return ok;
+  const ok = lancar('normal', null, ini, x); if (!ok) [per, grau, atr, bon] = antes; else $('pericia').value = p; pintar(); return ok;
 }
 
 /* ---------- elenco: um retrato por personagem, sempre na tela ---------- */
@@ -1080,11 +1100,17 @@ const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 
 const cartas = new Map();
 /* apresentação: todos começam ocultos (sombra, ??? e sem números); só o mestre revela, com ordem assinada */
 let vista = (v => v && Number.isFinite(v.seq) && Array.isArray(v.ids) ? v : { seq: 0, ids: [] })(lerLocal('vista'));
-const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); };
+const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); if (pedT) mandarPedido(); if (tirados.size) mandar({ a:'tirados', ids: [...tirados].slice(-60) }); };
 function mudarVista(v) {
   const novos = v.ids.filter(id => !aVista(id)); vista = v; salvar('vista', v); pintarElenco(); if (mestre) { desenhoJ = ''; pintarJogadores(); }
   for (const id of novos) { const d = cartas.get(id)?.d; if (d) { d.classList.add('revela'); setTimeout(() => d.classList.remove('revela'), 1500); } }
   if (novos.length && dentro && som && audio) [196,294,392,587].forEach((f,i) => tom(f, f, .2, .9, i*.1, 'triangle'));
+}
+const sacode = (d, cls) => { d.classList.remove('bate', 'surta'); void d.offsetWidth; d.classList.add(cls); setTimeout(() => d.classList.remove(cls), 1000); };
+let minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA };
+function sentir() {      // a tela de quem levou o golpe também sente
+  const a = minhaAntes; minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA }; if (!a || !minha || a.id !== minha.id || !dentro) return;
+  if (minha.pvA < a.pv) { sacode($('abalo'), 'bate'); navigator.vibrate?.(160); } else if (minha.sanA < a.san) { sacode($('abalo'), 'surta'); navigator.vibrate?.([60,50,60,50,120]); }
 }
 const revelar = ids => { if (!mestre) return; const v = { seq: Math.max(Date.now(), vista.seq+1), ids }; mudarVista(v); mandar({ a:'vista', ...v }); };
 const trocarVista = id => revelar(aVista(id) ? vista.ids.filter(x => x !== id) : [...vista.ids, id]);
@@ -1094,6 +1120,8 @@ function pintarElenco() {
     let c = cartas.get(id);
     if (!c) { const d = el('div'), r = retrato(id), pv = el('span', null, 'n pv'), sa = el('span', null, 'n san'), st = el('span', null, 'st'); pv.append(el('small','Vida'), el('span')); sa.append(el('small','San'), el('span')); r.append(pv, sa); const nm = el('strong', nome), olho = bt(null, ev => { ev.stopPropagation(); trocarVista(id); }, 'olhoM'); olho.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20 20 4"/></svg>'; r.append(olho); d.append(r, nm, st); d.onclick = () => { if (celular.matches && dentro) mestre ? verFicha(id) : minha?.id === id && aba('ficha'); else if (dentro && mestre) verFicha(id); }; $('elenco').append(d); c = { d, r, img: r.querySelector('img'), pv: pv.lastChild, sa: sa.lastChild, st, nm, olho }; cartas.set(id, c); for (const x of ['-f','-s']) new Image().src = imagem(id, x); }
     const o = donoDe(id), ve = aVista(id), e = ve ? estadoDe(o) : 'oculto', cara = ve ? feicao(o?.f) : '', src = imagem(id, cara);
+    const agora = o && ve ? { k: o.k || 'eu', pv: o.f.pvA, san: o.f.sanA } : null, ant = c.ant; c.ant = agora;
+    if (agora && ant && agora.k === ant.k) { if (agora.pv < ant.pv) sacode(c.r, 'bate'); else if (agora.san < ant.san) sacode(c.r, 'surta'); }
     c.d.className = 'per ' + e + (cara === '-s' ? ' abalado' : '') + (o ? ' on' : '') + (o && vez === o.nome ? ' vez' : '') + (c.d.classList.contains('revela') ? ' revela' : '');
     if (c.img.getAttribute('src') !== src) c.img.src = src;
     for (const [k,e1] of [['pv',c.pv],['san',c.sa]]) if (o && ve) vital('e-'+id+k, o.f[k+'A'], o.f[k], { onde: 'elenco', f: v => { const t = String(Math.round(v)); if (e1.textContent !== t) e1.textContent = t; } }); else { vivos.delete('e-'+id+k); e1.textContent = ''; } c.nm.textContent = ve ? nome : '???'; c.olho.hidden = !mestre; c.olho.setAttribute('aria-pressed', ve); c.olho.title = (ve ? 'Ocultar ' : 'Revelar ') + nome; c.olho.setAttribute('aria-label', c.olho.title);
@@ -1151,10 +1179,12 @@ function pintarFicha() {
   const linha = p => { const g = m.per[p]||0, n = m.atr[ATRIB[p]], qn = n > 0 ? n : 2, b = mestre ? el('div', null, 'pl') : bt(null, () => { if (rolarPericia(p)) fecharFolha(); }), w = el('span', p); w.append(el('small', ATRIB[p] + (!g && TREINADA.has(p) ? ', só treinada' : ''))); b.append(w, el('b', qn+'d20' + (n <= 0 ? ' pior' : '') + (g ? ' +'+g : ''))); return b; };
   const tr = PERICIAS.filter(p => m.per[p]).sort((x,y) => m.per[y]-m.per[x] || x.localeCompare(y)), A = el('div', null, 'ps tr'), B = el('div', null, 'ps'), de = el('details', null, 'cx'); A.append(...tr.map(linha)); B.append(...PERICIAS.filter(p => !m.per[p]).map(linha)); de.open = outrasAbertas || !tr.length; de.ontoggle = () => outrasAbertas = de.open; de.append(el('summary','Outras perícias'), B);
   const it = el('div', null, 'cx'), li = el('div', null, 'itens'); it.append(el('h3','Inventário')); li.append(...m.itens.map(x => el('span', x))); it.append(m.itens.length ? li : el('p','Nada por enquanto.','fraco')); it.firstChild.style.cssText = 'margin:0;font:700 16px var(--titulo)';
-  const hb = el('div', null, 'cx'), ul = el('ul', null, 'habs'), ht = el('h3','Ataques e habilidades'); ht.style.cssText = it.firstChild.style.cssText; ul.append(...m.hab.map(x => { const k = x.indexOf(': '), li = el('li'); if (k > 0) li.append(el('b', x.slice(0,k)), el('span', x.slice(k+2))); else li.append(el('b', x)); return li; })); hb.append(ht, ul);
+  const ata = m.hab.map(x => [x, lerAtaque(x, m)]), hb = el('div', null, 'cx'), ul = el('ul', null, 'habs'), ht = el('h3','Habilidades'), sobra = ata.filter(([,a]) => !a), AT = el('div', null, 'ps at'), tA = el('div', null, 'tit'); ht.style.cssText = it.firstChild.style.cssText;
+  ul.append(...sobra.map(([x]) => { const k = x.indexOf(': '), li = el('li'); if (k > 0) li.append(el('b', x.slice(0,k)), el('span', x.slice(k+2))); else li.append(el('b', x)); return li; })); hb.append(ht, ul);
+  for (const [,a] of ata) if (a) { const b = mestre ? el('div', null, 'pl') : bt(null, () => atacar(a)), w = el('span', a.nome); w.append(el('small', a.resto)); b.append(w, el('b', (a.q > 0 ? a.q : 2) + 'd20' + (a.q > 0 ? '' : ' pior') + (a.bonus ? ' ' + sinal(a.bonus) : ''))); AT.append(b); } tA.append(el('h3', mestre ? 'Ataques' : 'Ataques: toque para atacar'));
   const ti = el('div', null, 'tit'); ti.append(el('h3', mestre ? 'Perícias' : 'Toque para rolar'));
   const ed = mestre ? bt('Mudar ficha', () => editarDe(m.id), 'forte') : bt('Mudar NEX', () => abrirEditor(m, f => { if (!minha || f.nex === minha.nex) return; minha.nex = f.nex; recalcular(minha); guardarFicha(); presenca('aqui'); mandarCopia(); avisar('NEX em ' + minha.nex + '%. O mestre foi avisado.'); }, true));
-  por(capa, ...(mestre ? [ed] : []), v, a, ti, ...(tr.length ? [A] : []), de, ...(m.hab.length ? [hb] : []), it, ...(mestre ? [] : [ed]));
+  por(capa, ...(mestre ? [ed] : []), v, a, ...(AT.children.length ? [tA, AT] : []), ti, ...(tr.length ? [A] : []), de, ...(sobra.length ? [hb] : []), it, ...(mestre ? [] : [ed]));
 }
 
 /* ---------- editor: completo para o mestre, só NEX para o jogador ---------- */
@@ -1218,6 +1248,8 @@ async function ordem(m) {
   }
   else if (a.a === 'semficha') { if (a.para === eu.id && minha) { minha = null; guardarFicha(); avisar('O mestre recolheu sua ficha.'); } }
   else if (a.a === 'vista') { if (Number.isFinite(a.seq) && a.seq > vista.seq && Array.isArray(a.ids)) mudarVista({ seq: a.seq, ids: a.ids.filter(x => typeof x === 'string').slice(0,20) }); }
+  else if (a.a === 'pedido') chegaPedido(a);
+  else if (a.a === 'tirados') { if (Array.isArray(a.ids)) { a.ids.forEach(x => tirados.add(x)); if (!mestre && recados.some(r => tirados.has(r.id))) apagar(recados.filter(r => tirados.has(r.id))); } }
   else if (a.a === 'ini') { if (!mestre && a.seq > (iniVista?.seq || 0)) { const antes = iniVista; iniVista = a; pintarIni(antes); } }
   else if (a.a === 'ajuste') { if (a.para === eu.id && minha && ['pv','pe','san'].includes(a.c)) { minha[a.c+'A'] = int(a.v, 0, minha[a.c], minha[a.c+'A']); minha.em = int(a.em,0,9e15,minha.em); guardarFicha(); } }
   else if (a.a === 'pista') chegaPista(a.h, m.de, true);
@@ -1229,6 +1261,26 @@ async function ordem(m) {
 const meusPedacos = new Map();
 async function reenviar(id, quais) { const l = meusPedacos.get(id); if (l) for (const i of quais) if (l[i]) { await enviar({ k:'parte', de: eu.id, id, i, d: l[i] }, 1); await new Promise(r => setTimeout(r, 120)); } }
 function cobrar(id, vez = 0, tinha = 0) { setTimeout(() => { const c = chegando.get(id); if (!c?.h) return; const tem = c.p.filter(Boolean).length, f = []; for (let i = 0; i < c.h.n; i++) if (!c.p[i]) f.push(i); if (tem === tinha || vez > 2) enviar({ k:'falta', de: eu.id, id, f, para: c.de }, 1); if (vez < 12) cobrar(id, vez+1, tem); }, vez ? 1300 : 800); }
+/* pistas e recados do jogador ficam no aparelho dele: recarregar ou fechar não apaga */
+const tirados = new Set(lerLocal('tirados') || []), noBanco = new Map(); let banco = null, donoR = null;
+const tirarDeles = id => { tirados.add(id); salvar('tirados', [...tirados].slice(-60)); mandar({ a:'tirar', id }); };
+const abrirBanco = () => banco ||= new Promise((ok, no) => { const q = indexedDB.open('dados-masmorras', 1); q.onupgradeneeded = () => q.result.createObjectStore('recados', { keyPath: 'chave' }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+async function trazerRecados() {
+  const dono = mesa + '|' + eu.nome;
+  try {
+    const db = await abrirBanco(), todos = await new Promise((ok, no) => { const q = db.transaction('recados').objectStore('recados').getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+    for (const g of todos) if (g.dono === dono) { const { chave, dono: _, ...r } = g; noBanco.set(r.id, ''); if (!tirados.has(r.id) && !recados.some(x => x.id === r.id)) recados.push({ ...r, tem: new Set(r.tem || []) }); }
+    recados.sort((a,b) => b.quando - a.quando); donoR = dono; pintarRecados();
+  } catch (e) { console.error(e); }
+}
+let vaiGuardar;
+function guardarRecados() {
+  if (!donoR || mestre) return; clearTimeout(vaiGuardar); vaiGuardar = setTimeout(async () => { try {
+    const st = (await abrirBanco()).transaction('recados', 'readwrite').objectStore('recados'), vivo = new Set();
+    for (const r of recados.slice(0,60)) { vivo.add(r.id); const tem = [...(r.tem || [])], m = JSON.stringify([!!r.visto, !!r.chegou, tem]); if (noBanco.get(r.id) !== m) { noBanco.set(r.id, m); st.put({ ...r, tem, chave: donoR + '|' + r.id, dono: donoR }); } }
+    for (const id of [...noBanco.keys()]) if (!vivo.has(id)) { noBanco.delete(id); st.delete(donoR + '|' + id); }
+  } catch (e) { console.error(e); } }, 60);
+}
 const naoEMeu = new Set(), recados = [], enviadas = [], chegando = new Map(); let aberta = null, filaPistas = [];
 const PEDACO = 32000, LIMITE = 1500000;
 const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
@@ -1324,12 +1376,75 @@ const apagar = quais => { for (const r of quais) { const i = recados.indexOf(r);
 let voltaLimpa; const soltaLimpa = () => { clearTimeout(voltaLimpa); delete $('limpaR').dataset.certo; $('limpaR').textContent = 'Limpar tudo'; };
 $('limpaR').onclick = () => { const b = $('limpaR'); if (b.dataset.certo) { soltaLimpa(); return apagar([...recados]); } b.dataset.certo = 1; b.textContent = !mestre && recados.some(r => !r.msg) ? 'Confirmar: apaga as pistas também' : 'Confirmar'; voltaLimpa = setTimeout(soltaLimpa, 4000); };
 function pintarRecados() {
+  guardarRecados();
   $('limpaR').hidden = !recados.length;
   pintarMsg(); if ($('pRec').offsetParent && dentro) for (const r of recados) if (r.msg || r.aviso) r.visto = true;
   $('semRec').hidden = recados.length > 0; const novo = recados.some(r => !r.visto);
   document.querySelectorAll('[data-a=rec],#menu').forEach(b => b.classList.toggle('novo', novo));
   $('recados').replaceChildren(...recados.map(r => { if (r.msg) return linhaMsg(r); const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? (r.varios ? 'Só para alguns, ' : 'Só para você, ') : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), (() => { const b = el('div', null, 'chips'); b.append(bt('Ver de novo', () => verPista(r.id))); if (!mestre && !r.aviso) b.append(bt('Mostrar aos outros', () => { verPista(r.id); escolherPerto(r); })); for (const x of b.children) x.style.flex = '1'; return b; })()); return li; }));
   [...$('recados').children].forEach((li,k) => { const r = recados[k], x = bt('✕', () => apagar([r]), 'fora'); x.setAttribute('aria-label', 'Apagar ' + (r.tit || 'mensagem')); li.append(x); });
+}
+
+/* ---------- botões que aparecem sobre a mesa: dano do ataque e teste pedido ---------- */
+function cartao(id, titulo, botoes, cls) {
+  tirarCartao(id); const d = el('div', null, 'cartao ' + (cls || '')), l = el('div', null, 'chips'); d.dataset.id = id; l.append(...botoes); d.append(el('strong', titulo), l); $('cartoes').append(d); return d;
+}
+const tirarCartao = id => { for (const d of [...$('cartoes').children]) if (d.dataset.id === id) d.remove(); };
+
+/* ---------- ataques: lidos da linha escrita na ficha, ex.: "Espada: teste 3d20+12, dano 2d10+5, crítico 19/x2" ---------- */
+function somaDados(t) {
+  const dados = []; let fixo = 0;
+  for (const m of t.replace(/\s+/g, '').matchAll(/([+-]?)(?:(\d+)d(\d+)|(\d+))/gi)) if (m[2]) { if (!TIPOS.includes(+m[3]) || +m[2] < 1 || m[1] === '-') return null; dados.push([+m[2], +m[3]]); } else fixo += (m[1] === '-' ? -1 : 1) * m[4];
+  return dados.length ? { dados, fixo } : null;
+}
+const escreve = (d, f) => d.map(([n,t]) => n+'d'+t).join(' + ') + (f ? ' ' + sinal(f) : '');
+function lerAtaque(linha, m) {
+  const k = linha.indexOf(':'); if (k < 1) return null; const t = linha.slice(k+1).replace(/\(.*?\)/g, ''), d = t.match(/dano\s+([^,;]+)/i); if (!d) return null;
+  const alt = d[1].split('/'), cauda = alt.length > 1 ? alt.at(-1).replace(/^\s*\d+d\d+/i, '') : '', danos = alt.map((x,i) => somaDados(alt.length > 1 ? x.match(/\d+d\d+/i)?.[0] + cauda : x)).filter(Boolean); if (!danos.length) return null;
+  const te = t.match(/teste\s+(\d+)\s*d\s*20\s*([+-]\s*\d+)?/i), c = t.match(/cr[ií]tico\s+(\d+)?\s*\/?\s*(?:x\s*(\d))?/i), q = te ? +te[1] : m.atr.FOR;
+  return { nome: linha.slice(0,k).trim().slice(0,40), q, bonus: te ? +(te[2] || '0').replace(/\s/g, '') : m.per.Luta || 0, danos, min: +(c?.[1] || 20), mult: +(c?.[2] || 2), resto: linha.slice(k+1).replace(/teste\s+[^,;]+[,;]?\s*/i, '').trim() };
+}
+const golpes = new Map();
+function atacar(a) {
+  const n = a.q > 0 ? Math.min(a.q, MAX) : 2;
+  if (lancar('normal', null, null, { pronto: { tipos: Array(n).fill(20), modo: a.q > 0 ? 'maior' : 'menor', bonus: a.bonus, rotulo: a.nome }, depois: r => golpes.set(r.id, a) })) { tirarCartao('dano'); fecharFolha(); }
+}
+let fimDano;
+function pedirDano(a, crit) {
+  const opc = a.danos.map(d => { const dados = d.dados.map(([n,t],i) => [crit && !i ? n*a.mult : n, t]); return bt('Rolar dano ' + escreve(dados, d.fixo), () => {
+    const tipos = dados.flatMap(([n,t]) => Array(n).fill(t)).slice(0, MAX); if (lancar('livre', null, null, { pronto: { tipos, modo: 'soma', bonus: d.fixo, rotulo: (crit ? 'Dano crítico: ' : 'Dano: ') + a.nome } })) tirarCartao('dano'); }, 'forte'); });
+  cartao('dano', crit ? 'Crítico com ' + a.nome + '!' : a.nome + ' acertou?', [...opc, bt('Errei', () => tirarCartao('dano'))], crit ? 'crit' : ''); clearTimeout(fimDano); fimDano = setTimeout(() => tirarCartao('dano'), 120000);
+}
+let ultimoDano = null;
+function depoisDeRolar(r) {
+  const a = golpes.get(r.id); if (a) { golpes.delete(r.id); const c = calcular(r), melhor = (a.q > 0 ? Math.max : Math.min)(...r.dados.map(d => d.v)); pedirDano(a, melhor >= a.min && c.nat !== 1); }
+  if (mestre && /^Dano/.test(r.rotulo)) { ultimoDano = { v: calcular(r).total, quem: r.nome }; if (ini) pintarMestreIni(); }
+}
+
+/* ---------- teste pedido pelo mestre ---------- */
+let pedT = null; const pedJa = new Set();       // mestre: { id, p, dt, quem: null = todos ou nomes, res }
+function chegaPedido(a) {
+  if (mestre) return; if (!a.p) return tirarCartao('pedido'); const p = PERICIAS.includes(a.p) ? a.p : ''; if (!p || pedJa.has(a.id) || Array.isArray(a.quem) && !a.quem.includes(eu.nome)) { if (!pedJa.has(a.id)) tirarCartao('pedido'); return; }
+  if ([...$('cartoes').children].some(d => d.dataset.ped === a.id)) return;
+  cartao('pedido', 'O mestre pediu um teste', [bt('Rolar ' + p, () => { if (rolarPericia(p, null, { ped: a.id })) { pedJa.add(a.id); tirarCartao('pedido'); fecharFolha(); } }, 'chama')]).dataset.ped = a.id;
+  if (som && audio) [523,784].forEach((h,i) => tom(h, h, .24, .4, i*.13, 'triangle')); navigator.vibrate?.(120);
+}
+const mandarPedido = () => mandar(pedT ? { a:'pedido', id: pedT.id, p: pedT.p, quem: pedT.quem } : { a:'pedido', p: '' });
+function pedRecebe(r) { if (!mestre || !pedT || r.ped !== pedT.id || pedT.res.some(x => x.nome === r.nome)) return; pedT.res.push({ nome: r.nome, v: calcular(r).total }); salvar('pedido', pedT); pintarPedido(); }
+let formPed = null;
+function pintarPedido() {
+  if (!mestre) return; const c = $('mPed');
+  if (!formPed) {
+    const s = el('select'), dt = el('input'), l = el('div', null, 'lado'), l2 = el('div', null, 'lado'); s.append(...PERICIAS.map(p => new Option(p, p))); s.value = 'Percepção'; s.setAttribute('aria-label', 'Perícia');
+    dt.type = 'text'; dt.inputMode = 'numeric'; dt.maxLength = 3; dt.placeholder = 'só você vê'; dt.id = 'pedDT'; dt.style.maxWidth = '130px'; l.append('Perícia', s); const lb = el('label', 'DT (opcional)'); lb.htmlFor = 'pedDT'; l2.append(lb, dt);
+    const sel = seletor('Pedir', ids => { pedT = { id: uid().slice(0,12), p: s.value, dt: parseInt(dt.value) || 0, quem: ids ? ids.map(i => gente.get(i)?.nome).filter(Boolean) : null, res: [] }; salvar('pedido', pedT); mandarPedido(); pintarPedido(); });
+    formPed = el('div', null, 'pilha'); formPed.append(l, l2, sel.d);
+  }
+  const t = el('h2', pedT ? 'Teste de ' + pedT.p + (pedT.dt ? ', DT ' + pedT.dt : '') : 'Pedir teste'); t.style.margin = '0';
+  if (!pedT) { c.replaceChildren(t, formPed); return; }
+  const nomes = [...new Set([...(pedT.quem || jogadores().map(([,g]) => g.nome)), ...pedT.res.map(x => x.nome)])], ul = el('ul', null, 'linhas');
+  for (const n of nomes) { const x = pedT.res.find(y => y.nome === n), li = el('li', null, 'pedL'), ok = x && x.v >= pedT.dt; li.append(el('span', n)); if (!x) li.append(el('span', 'ainda não rolou', 'fraco')); else { li.append(el('b', x.v)); if (pedT.dt) li.append(el('span', ok ? 'passou' : 'falhou', ok ? 'passou' : 'falhou')); } ul.append(li); }
+  c.replaceChildren(t, ul, bt('Encerrar teste', () => { pedT = null; salvar('pedido', null); mandarPedido(); pintarPedido(); }));
 }
 
 /* ---------- iniciativa ---------- */
@@ -1343,13 +1458,15 @@ function pintarIni(antes) {
     c.replaceChildren(el('strong', 'Iniciativa!'), ...(mestre ? [el('span', 'Esperando os jogadores')] : ja ? [el('span', 'Você já rolou. Esperando os outros.')] : [bt('Rolar iniciativa', () => { if (rolarPericia('Iniciativa', v.id)) { iniJa.add(v.id); pintarIni(); } }, 'chama')]), ...v.ordem.map(o => el('span', o.nome + (o.v == null ? '' : ': ' + o.v), 'chip')));
     return;
   }
-  c.replaceChildren(el('strong', 'Rodada ' + v.rodada), ...v.ordem.map(o => { const s = el('span', o.nome, 'chip' + (o.vez ? ' vez' : '') + (o.npc ? ' npc' : '')); if (o.v != null) s.append(el('b', o.v)); return s; }));
+  c.replaceChildren(el('strong', 'Rodada ' + v.rodada), ...v.ordem.map(o => { const s = el('span', o.nome, 'chip' + (o.vez ? ' vez' : '') + (o.npc ? ' npc' : '')); if (o.v != null) s.append(el('b', o.v)); if (o.est) { s.append(el('small', o.est)); s.classList.add(o.est === 'caiu' ? 'caiu' : 'mal'); } return s; }));
   const s = c.querySelector('.vez'); if (s) c.scrollLeft = s.offsetLeft - c.offsetLeft - c.clientWidth/2 + s.clientWidth/2;
   const da = x => x?.ordem?.find(o => o.vez)?.nome;
   if (antes?.fase !== 'ordem' || da(antes) !== da(v) || antes.rodada !== v.rodada) if (!ehMinhaVez(v)) avisar('Vez de ' + (da(v) || '???'));
   if (ehMinhaVez(v) && !(ehMinhaVez(antes) && antes.rodada === v.rodada)) { avisar('É a sua vez!'); $('faixa').className = 'crit'; if (som && audio) [392,587].forEach((f,i) => tom(f, f, .2, .4, i*.14, 'triangle')); }
 }
-const publica = () => ini ? { a:'ini', seq: Date.now(), id: ini.id, fase: ini.fase, rodada: ini.rodada, ordem: ini.ordem.map(o => ({ nome: o.npc && o.oculto ? '???' : o.nome, v: o.npc ? null : o.v, npc: !!o.npc, vez: ini.fase === 'ordem' && o.u === ini.vez })) } : { a:'ini', seq: Date.now(), fase: '' };
+const estadoNpc = o => !o.npc || !o.pv ? '' : o.pvA <= 0 ? 'caiu' : o.pvA <= o.pv/4 ? 'quase caindo' : o.pvA <= o.pv/2 ? 'machucado' : '';
+const danoNpc = (o, d) => { o.pvA = Math.max(0, Math.min(o.pv, o.pvA + d)); if (d < 0 && o.pvA <= 0) avisar((o.oculto ? 'O inimigo' : o.nome) + ' caiu'); iniMudou(); };
+const publica = () => ini ? { a:'ini', seq: Date.now(), id: ini.id, fase: ini.fase, rodada: ini.rodada, ordem: ini.ordem.map(o => ({ nome: o.npc && o.oculto ? '???' : o.nome, v: o.npc ? null : o.v, npc: !!o.npc, est: estadoNpc(o), vez: ini.fase === 'ordem' && o.u === ini.vez })) } : { a:'ini', seq: Date.now(), fase: '' };
 const chaveIni = o => o.k ?? o.v + (o.d||0)/1000;
 function iniMudou() { if (ini) ini.ordem.sort((a,b) => chaveIni(b)-chaveIni(a)); salvar('ini', ini); const antes = iniVista; iniVista = publica(); mandar(iniVista); pintarIni(antes); pintarMestreIni(); }
 function iniRecebe(r) { if (!mestre || !ini || r.ini !== ini.id && !(ini.fase === 'rolando' && !r.ini && /^(Teste|Iniciativa)( com|$)/.test(r.rotulo) && jogadores().some(([,g]) => g.nome === r.nome))) return; const v = calcular(r).total, o = ini.ordem.find(x => !x.npc && x.nome === r.nome); if (o) return; ini.ordem.push({ u: uid(), nome: r.nome, v, d: r.bonus });
@@ -1357,7 +1474,7 @@ function iniRecebe(r) { if (!mestre || !ini || r.ini !== ini.id && !(ini.fase ==
 function fecharIni() {
   if (ini?.fase === 'rolando' && ini.ordem.some(x => !x.npc) && jogadores().every(([,g]) => ini.ordem.some(x => !x.npc && x.nome === g.nome))) { ini.fase = 'ordem'; ini.rodada = 1; ini.vez = [...ini.ordem].sort((a,b) => chaveIni(b)-chaveIni(a))[0].u; }   // todos rolaram: a ordem começa sozinha
 }
-function andarVez(d) { const o = ini.ordem, i = o.findIndex(x => x.u === ini.vez); let j = i+d; if (j >= o.length) { j = 0; ini.rodada++; } if (j < 0) { if (ini.rodada < 2) return; j = o.length-1; ini.rodada--; } ini.vez = o[j].u; iniMudou(); }
+function andarVez(d) { const o = ini.ordem, i = o.findIndex(x => x.u === ini.vez); let j = i+d; while (o[j]?.npc && o[j].pv && o[j].pvA <= 0) j += d; if (j >= o.length) { j = 0; ini.rodada++; while (o[j+1] && o[j].npc && o[j].pv && o[j].pvA <= 0) j++; } if (j < 0) { if (ini.rodada < 2) return; j = o.length-1; ini.rodada--; } ini.vez = o[j].u; iniMudou(); }
 function pintarMestreIni() {
   const c = $('mIni');
   if (!ini) { c.replaceChildren(el('p','Quando você pedir, aparece um botão de rolar na tela de cada jogador e a ordem se monta sozinha.','fraco'), bt('Pedir iniciativa', () => { ini = { id: uid().slice(0,12), fase:'rolando', rodada:1, ordem:[], vez:null }; iniMudou(); }, 'forte')); return; }
@@ -1365,18 +1482,22 @@ function pintarMestreIni() {
   const l = el('ul', null, 'linhas');
   ini.ordem.forEach((o,i) => { const li = el('li', null, 'ord' + (ini.fase === 'ordem' && o.u === ini.vez ? ' vez' : '')), subir = () => { o.k = chaveIni(ini.ordem[i-1]) + .00001; iniMudou(); };
     const s = bt('↑', subir), x = bt('✕', () => { if (ini.vez === o.u) ini.vez = (ini.ordem[i+1] || ini.ordem[0])?.u; ini.ordem.splice(i,1); if (!ini.ordem.some(y => y.u === ini.vez)) ini.vez = ini.ordem[0]?.u || null; iniMudou(); }); s.setAttribute('aria-label','Subir '+o.nome); x.setAttribute('aria-label','Tirar '+o.nome); s.disabled = !i;
-    li.append(el('span', o.v + '  ' + o.nome)); if (o.npc) li.append(bt(o.oculto ? 'Revelar' : 'Esconder', () => { o.oculto = !o.oculto; iniMudou(); })); li.append(s, x); l.append(li); });
+    li.append(el('span', o.v + '  ' + o.nome)); if (o.npc) li.append(bt(o.oculto ? 'Revelar' : 'Esconder', () => { o.oculto = !o.oculto; iniMudou(); })); li.append(s, x);
+    if (o.npc && o.pv) { const f = el('div', null, 'lv'), cx = el('div'), ba = el('i'), tx = el('span'), mu = q => { const z = bt((q > 0 ? '+' : '−')+Math.abs(q), () => danoNpc(o, q)); z.setAttribute('aria-label', (q > 0 ? 'Curar ' : 'Tirar ') + Math.abs(q) + ' de ' + o.nome); return z; };
+      ba.style.setProperty('--b', '#b4122a'); vital('n-'+o.u, o.pvA, o.pv, { onde: 'npc', f: barraDe(ba, tx, (a,z) => 'Vida '+a+'/'+z) }); cx.append(ba, tx); f.append(mu(-5), mu(-1), cx, mu(1), mu(5)); li.append(f);
+      if (ultimoDano && o.pvA > 0) li.append(bt('Tirar ' + ultimoDano.v + ' (dano de ' + ultimoDano.quem + ')', () => { const q = ultimoDano.v; ultimoDano = null; danoNpc(o, -q); }, 'forte usa')); }
+    l.append(li); });
   const f = el('form', null, 'cx'), n = el('input'), q = el('input'), b = el('input'), oc = el('input'), lc = el('label', null, 'ck'), li = el('div', null, 'lado');
   n.type = q.type = b.type = 'text'; n.id = 'npcN'; q.id = 'npcQ'; b.id = 'npcB'; oc.id = 'npcO'; n.maxLength = 24; n.placeholder = 'Nome do inimigo'; n.setAttribute('aria-label','Nome do inimigo'); q.value = '1'; b.value = '0'; q.inputMode = 'numeric'; q.setAttribute('aria-label','Quantos d20'); b.setAttribute('aria-label','Bônus'); oc.type = 'checkbox'; lc.append(oc, 'Aparecer como ???');
-  li.append('d20', q, 'Bônus', b);
-  const ad = el('button','Adicionar inimigo'); f.append(n, li, lc, ad);
-  f.onsubmit = e => { e.preventDefault(); if (!n.value.trim()) return n.focus(); const k = int(parseInt(q.value),0,10,1), z = int(parseInt(b.value.replace('−','-')),-50,50,0), r = Array.from({ length: k || 2 }, () => sortear(20)); ini.ordem.push({ u: uid(), nome: n.value.trim(), v: (k ? Math.max(...r) : Math.min(...r)) + z, d: z, npc: true, oculto: oc.checked }); iniMudou(); };
+  li.append('d20', q, 'Bônus', b); const vd = el('input'), lv = el('label', null, 'lado'); vd.type = 'text'; vd.id = 'npcV'; vd.inputMode = 'numeric'; vd.maxLength = 3; vd.placeholder = 'só você vê'; vd.style.maxWidth = '150px'; lv.append('Vida', vd);
+  const ad = el('button','Adicionar inimigo'); f.append(n, li, lv, lc, ad);
+  f.onsubmit = e => { e.preventDefault(); if (!n.value.trim()) return n.focus(); const k = int(parseInt(q.value),0,10,1), z = int(parseInt(b.value.replace('−','-')),-50,50,0), r = Array.from({ length: k || 2 }, () => sortear(20)); ini.ordem.push({ u: uid(), nome: n.value.trim(), v: (k ? Math.max(...r) : Math.min(...r)) + z, d: z, npc: true, oculto: oc.checked, ...(int(parseInt(vd.value),1,999,0) ? { pv: int(parseInt(vd.value),1,999,0), pvA: int(parseInt(vd.value),1,999,0) } : {}) }); iniMudou(); };
   const ac = el('div', null, 'chips');
   if (ini.fase === 'rolando') { const ir = bt('Começar a ordem', () => { ini.fase = 'ordem'; ini.vez = ini.ordem[0].u; ini.rodada = 1; iniMudou(); }, 'forte'); ir.disabled = !ini.ordem.length; ir.style.flex = '1'; ac.append(ir); }
   else { const px = bt('Próximo', () => andarVez(1), 'forte'); px.style.flex = '1'; px.disabled = !ini.ordem.length; const vt = bt('Voltar', () => andarVez(-1)); vt.disabled = !ini.ordem.length; ac.append(vt, px); }
-  const tenho = ['npcN','npcQ','npcB'].map(i => $(i)?.value), foco = document.activeElement?.id;
+  const tenho = ['npcN','npcQ','npcB','npcV'].map(i => $(i)?.value), foco = document.activeElement?.id;
   c.replaceChildren(el('p', ini.fase === 'ordem' ? 'Rodada ' + ini.rodada : falta.length ? 'Falta rolar: ' + falta.join(', ') : jog.length ? 'Todo mundo rolou.' : 'Esperando os jogadores entrarem.', 'fraco'), ac, l, f, bt('Encerrar iniciativa', () => { ini = null; iniMudou(); }));
-  if (tenho[0] && ini.ordem.at(-1)?.nome !== tenho[0] && !ini.ordem.some(o => o.nome === tenho[0])) { n.value = tenho[0]; q.value = tenho[1]; b.value = tenho[2]; } if (foco?.startsWith('npc')) $(foco)?.focus();
+  if (tenho[0] && ini.ordem.at(-1)?.nome !== tenho[0] && !ini.ordem.some(o => o.nome === tenho[0])) { n.value = tenho[0]; q.value = tenho[1]; b.value = tenho[2]; vd.value = tenho[3]; } if (foco?.startsWith('npc')) $(foco)?.focus();
 }
 
 /* ---------- painel do mestre ---------- */
@@ -1402,7 +1523,7 @@ function seletor(verbo, enviarA, temDe = () => []) {
   }
   const o = { d, ab, atual, fechar: () => d.classList.contains('aberta') && abrir(false) }; seletores.add(o); atual(); return o;
 }
-function pintarPara() { for (const o of seletores) o.atual(); pintarPistas(); }
+function pintarPara() { for (const o of seletores) o.atual(); pintarPistas(); pintarPedido(); }
 async function prepararArquivo(f) {
   if (/^image\/(png|jpeg|webp|bmp|avif|heic)$/.test(f.type) || (f.type.startsWith('image/') && f.size > LIMITE)) {
     const b = await createImageBitmap(f); let e = Math.min(1, 1600/Math.max(b.width, b.height)), q = .84;
@@ -1429,7 +1550,7 @@ function pintarEnviadas() {
   $('enviados').replaceChildren(...soltas.slice(0,20).map(v => { const li = el('li'), b = el('div', null, 'chips'), ok = v.alvo.filter(a => v.ok.has(a.nome)), nao = v.alvo.filter(a => !v.ok.has(a.nome));
     li.append(el('strong', v.tit || v.txt?.slice(0,50) || v.arq), el('span', v.vai != null ? 'Enviando… ' + (v.bytes ? v.vai + '%' : '') : (v.ids ? 'Só para alguns. ' : 'Para todos. ') + (ok.length ? 'Chegou para ' + ok.map(a => a.nome).join(', ') + '.' : '') + (nao.length ? ' Ainda não chegou para ' + nao.map(a => a.nome).join(', ') + '.' : ''), 'fraco'));
     const re = bt('Enviar de novo', () => { if (v.ids) { v.ids = [...gente].filter(([,g]) => v.alvo.some(a => a.nome === g.nome)).map(([i]) => i); } else v.alvo = jogadores().map(([i,g]) => ({ i, nome: g.nome })); despachar(v); }); re.disabled = v.vai != null;
-    b.append(re, bt('Tirar da tela deles', () => { mandar({ a:'tirar', id: v.id }); enviadas.splice(enviadas.indexOf(v),1); pintarEnviadas(); })); li.append(b); return li; }));
+    b.append(re, bt('Tirar da tela deles', () => { tirarDeles(v.id); enviadas.splice(enviadas.indexOf(v),1); pintarEnviadas(); })); li.append(b); return li; }));
 }
 /* ---------- fichas: só o mestre entrega, troca e tira ---------- */
 const copias = {}; for (const [k,v] of Object.entries(lerLocal('copias') || {})) { const f = validarFicha(v); if (f) copias[k] = f; }
@@ -1524,7 +1645,7 @@ async function liberar(p, ids) {
   const antes = enviadas.findIndex(x => x.pista === p.id); if (antes >= 0) enviadas.splice(antes, 1);
   const v = { id: s.u, pista: p.id, tit: p.tit, txt: '', bytes, mime: 'image/webp', arq: p.tit, perto: !!ids, ids, alvo, ok: new Set() }; enviadas.unshift(v); await despachar(v);
 }
-function recolher(p) { const s = saiu[p.id]; if (!s) return; mandar({ a:'tirar', id: s.u }); delete saiu[p.id]; salvar('pistas', saiu); const i = enviadas.findIndex(x => x.pista === p.id); if (i >= 0) enviadas.splice(i, 1); pintarPistas(); }
+function recolher(p) { const s = saiu[p.id]; if (!s) return; tirarDeles(s.u); delete saiu[p.id]; salvar('pistas', saiu); const i = enviadas.findIndex(x => x.pista === p.id); if (i >= 0) enviadas.splice(i, 1); pintarPistas(); }
 async function espiar(p) {
   let b; try { b = await bytesDe(p.id); } catch { avisar('Não consegui abrir a pista. Veja a internet e tente de novo.'); return; }
   if (endereco) URL.revokeObjectURL(endereco); const c = $('piC'), t = el('h2', p.tit), fe = bt('Fechar', () => fecharPista(), 'forte'); t.id = 'piTit'; aberta = 'espiar';
@@ -1535,7 +1656,7 @@ const sub = a => { if (a === 'sPis') carregarPistas(); for (const b of $('subs')
 for (const b of $('subs').children) b.onclick = () => sub(b.dataset.s);
 sub('sJog');
 function pintarMestre() { if (!mestre) return; pintarPara(); pintarJogadores(); pintarMestreIni(); }
-function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
+function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); pedT = lerLocal('pedido'); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
 
 /* ---------- sons: feitos na hora, sem arquivo ---------- */
 let audio, ruido, saida;
