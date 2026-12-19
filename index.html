@@ -76,8 +76,8 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 #vazio{color:var(--fraco);padding:8px 16px}
 #abas{display:none}
 #entrar{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#050208b8;overflow:auto;z-index:2}
-#entrar form{width:min(560px,100%);background:#07040a;border:1px solid #6a3fb5;border-radius:14px;padding:18px 24px 24px;display:grid;gap:14px;box-shadow:-30px 0 90px #a3122a66,30px 0 90px #2f57e866}
-#entrar img{width:min(330px,82%);margin:0 auto;display:block;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 78%,#0000);mask:radial-gradient(closest-side,#000 78%,#0000)}
+#entrar form{width:min(560px,100%);background:#07040a;border:1px solid #6a3fb5;border-radius:14px;padding:18px 24px 24px;display:grid;gap:14px;box-shadow:-14px 0 40px #a3122a66,14px 0 40px #2f57e866}
+#entrar img{width:min(330px,82%);margin:0 auto;display:block;-webkit-mask:radial-gradient(closest-side,#000 78%,#0000);mask:radial-gradient(closest-side,#000 78%,#0000)}
 #entrar p{margin:0;color:var(--fraco);text-align:center}
 #nome{height:52px;font-size:20px}
 #peles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -407,11 +407,12 @@ $('limpar').onclick = () => { historico.length = 0; $('lista').replaceChildren()
 /* ---------- personalizar ---------- */
 $('peles').append(...PELES.map(p => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', p.c); b.style.setProperty('--n', p.n); b.append(svg(FORMA[20], '20'), p.nome); b.onclick = () => { pele = { c:p.c, n:p.n, f:p.f }; marcar(); }; return b; }));
 $('grande').append(svg(FORMA[20], '20'));
+let pedido = 0;
 const marcar = () => {
   [...$('peles').children].forEach((b,i) => b.setAttribute('aria-pressed', ['c','n','f'].every(k => PELES[i][k] === pele[k])));
   $('grande').style.setProperty('--c', pele.c); $('grande').style.setProperty('--n', pele.n);
   $('corC').value = pele.c; $('corN').value = pele.n; $('acab').value = pele.f;
-  if (cena && !ocupado) cena.vestir(pele);
+  if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; if (cena && !ocupado) cena.vestir(pele); });
 };
 $('corC').oninput = e => { pele.c = e.target.value; marcar(); }; $('corN').oninput = e => { pele.n = e.target.value; marcar(); }; $('acab').onchange = e => { pele.f = e.target.value; marcar(); };
 const abrir = v => { $('entrar').hidden = !v; $('app').inert = v; };
@@ -468,7 +469,7 @@ async function criarCena() {
   const R = R0.default?.init ? R0.default : R0; await R.init();
   const V = (x,y,z) => new T.Vector3(x,y,z), caixa = $('tela');
   const rd = new T.WebGLRenderer({ antialias: true });
-  rd.setPixelRatio(Math.min(devicePixelRatio, 2)); rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap;
+  rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap;
   rd.toneMapping = T.ACESFilmicToneMapping; rd.toneMappingExposure = 1.15;
   caixa.prepend(rd.domElement); rd.domElement.setAttribute('aria-hidden','true');
   const cn = new T.Scene(); cn.background = new T.Color('#07040a');
@@ -476,7 +477,7 @@ async function criarCena() {
   const cam = new T.PerspectiveCamera(32, 1, .1, 200);
   cn.add(new T.HemisphereLight('#e6dcff', '#1a0a26', .7));
   const luz = new T.SpotLight('#fff0e6', 1080, 0, .6, .7, 2); luz.position.set(-9, 22, -7); luz.castShadow = true;
-  luz.shadow.mapSize.set(2048,2048); luz.shadow.radius = 5; luz.shadow.bias = -.0004; luz.shadow.normalBias = .03; luz.shadow.camera.near = 8; luz.shadow.camera.far = 45; cn.add(luz);
+  luz.shadow.radius = 5; luz.shadow.bias = -.0004; luz.shadow.normalBias = .03; luz.shadow.camera.near = 8; luz.shadow.camera.far = 45; cn.add(luz);
   const verm = new T.PointLight('#ff1c38', 130); verm.position.set(-11, 5, 2); const azul = new T.PointLight('#4a5cff', 200); azul.position.set(11, 5, 2); cn.add(verm, azul);
 
   /* pano escuro com a arte da campanha brilhando no centro */
@@ -495,7 +496,7 @@ async function criarCena() {
   const tArte = new T.CanvasTexture(ca); tArte.colorSpace = T.SRGBColorSpace; tArte.anisotropy = 8;
   const marca = new T.Mesh(new T.PlaneGeometry(1,1), new T.MeshBasicMaterial({ map: tArte, transparent: true, opacity: .62, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
   marca.rotation.x = -Math.PI/2; marca.position.y = .012; cn.add(marca);
-  const madeira = new T.MeshPhysicalMaterial({ color: '#0e0716', roughness: .55 });
+  const madeira = new T.MeshStandardMaterial({ color: '#0e0716', roughness: .55 });
   const bordas = [0,1,2,3].map(() => { const m = new T.Mesh(new T.BoxGeometry(1,1,1), madeira); m.castShadow = m.receiveShadow = true; cn.add(m); return m; });
 
   let hw = 6, hh = 5;
@@ -566,13 +567,13 @@ async function criarCena() {
   }
 
   /* --- tinta dos números --- */
-  const mats = new Map();
-  function material(t, pele, estilo, apagado) {
-    const id = [t,pele.c,pele.n,pele.f,estilo,apagado].join(); if (mats.has(id)) return mats.get(id);
-    const s = solidos[t], C = 1280, L = C/5, aceso = pele.f === 'aceso';
-    const base = new T.Color(pele.c), aresta = base.clone().lerp(new T.Color(pele.n), .22);
-    const pintarFaces = (fundo, tinta) => { const c = document.createElement('canvas'); c.width = c.height = C; const g = c.getContext('2d');
-    g.fillStyle = fundo; g.fillRect(0,0,C,C); g.fillStyle = tinta; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  /* Cada tipo de dado tem UMA imagem só com os números (branco no preto), feita uma vez.
+     A cor entra na placa de vídeo, então trocar de visual não redesenha nada. */
+  const mascaras = new Map();
+  function mascara(t, estilo) {
+    const id = t+estilo; if (mascaras.has(id)) return mascaras.get(id);
+    const s = solidos[t], C = 1024, L = C/5, c = document.createElement('canvas'); c.width = c.height = C; const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0,0,C,C); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     const escreve = (txt, x, y, ang, px) => {
       g.save(); g.translate(x,y); g.rotate(ang); g.font = '700 '+px+'px Cinzel, Georgia, serif';
       const m = g.measureText(txt), b = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)/2; g.fillText(txt, 0, b);
@@ -587,14 +588,39 @@ async function criarCena() {
         escreve(txt, cx, cy + (t === 10 ? L*.05 : 0), 0, L*({6:.72,8:.44,10:.42,12:.6,20:.4})[t]*(txt.length > 1 && t !== 6 ? .88 : 1));
       }
     });
-    const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; return tx; };
-    const op = { polido: { roughness: .42, clearcoat: .3, clearcoatRoughness: .4, envMapIntensity: .9 }, fosco: { roughness: .85, envMapIntensity: .5 },
-      metal: { roughness: .38, metalness: .75, envMapIntensity: 2.4 }, aceso: { roughness: .5, clearcoat: .2, clearcoatRoughness: .4, envMapIntensity: .7 } }[pele.f];
-    const m = [new T.MeshPhysicalMaterial({ ...op, map: pintarFaces(pele.c, pele.n) }), new T.MeshPhysicalMaterial({ ...op, color: aresta })];
-    if (aceso) { m[0].emissiveMap = pintarFaces('#000', pele.n); m[0].emissive.set('#fff'); m[0].emissiveIntensity = apagado ? .12 : 1.1; m[1].emissive.set(pele.n); m[1].emissiveIntensity = apagado ? .02 : .12; }
-    if (apagado) { m[0].color.setScalar(.22); m[1].color.multiplyScalar(.22); }
-    if (mats.size > 40) { const [k,v] = mats.entries().next().value; mats.delete(k); v.forEach(x => { x.map?.dispose(); x.emissiveMap?.dispose(); x.dispose(); }); }
-    mats.set(id, m); return m;
+    const tx = new T.CanvasTexture(c); tx.anisotropy = 4; mascaras.set(id, tx); return tx;
+  }
+  const ACAB = { polido: [.36,0,1], fosco: [.85,0,.5], metal: [.38,.75,2.4], aceso: [.45,0,.7] };
+  const vestirMaterial = (m, pele, apagado) => {
+    const [ro, me, env] = ACAB[pele.f], u = m.userData.u, aceso = pele.f === 'aceso' ? (apagado ? .12 : 1) : 0;
+    m.roughness = ro; m.metalness = me; m.envMapIntensity = env;
+    u.uFundo.value.set(pele.c); u.uTinta.value.set(pele.n);
+    if (!m.userData.face) u.uFundo.value.lerp(u.uTinta.value, .22);
+    u.uLuz.value = aceso * (m.userData.face ? 1.1 : .12); u.uForca.value = apagado ? .22 : 1;
+  };
+  const semMapa = new T.DataTexture(new Uint8Array([0,0,0,255]), 1, 1); semMapa.needsUpdate = true;
+  function novoMaterial(mapa) {
+    const m = new T.MeshStandardMaterial({ map: mapa || semMapa });
+    const u = m.userData.u = { uFundo: { value: new T.Color() }, uTinta: { value: new T.Color() }, uLuz: { value: 0 }, uForca: { value: 1 } };
+    m.userData.face = !!mapa;
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, u);
+      sh.fragmentShader = 'uniform vec3 uFundo, uTinta; uniform float uLuz, uForca;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', 'float tk = texture2D(map, vMapUv).r; diffuseColor.rgb = mix(uFundo, uTinta, tk) * uForca;')
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uTinta * uLuz * ' + (mapa ? 'tk' : '1.0') + ';');
+    };
+    m.customProgramCacheKey = () => mapa ? 'face' : 'corpo';
+    return m;
+  }
+  /* dados reaproveitados entre as rolagens */
+  const estoque = new Map();
+  function pegarDado(t, estilo, usados) {
+    const id = t+estilo, lista = estoque.get(id) || []; estoque.set(id, lista);
+    let d = lista.find(x => !usados.has(x)); if (!d) {
+      const s = solidos[t], g = new T.Group(), dentro = new T.Group(), a = new T.Mesh(s.g, novoMaterial(mascara(t, estilo))), b = new T.Mesh(s.corpo, novoMaterial(null));
+      b.castShadow = a.receiveShadow = b.receiveShadow = true; dentro.add(a,b); g.add(dentro); d = { g, dentro, mats: [a.material, b.material] }; lista.push(d);
+    }
+    usados.add(d); return d;
   }
 
   /* --- física: simula antes, depois gira o desenho para o número sorteado ficar em cima --- */
@@ -632,35 +658,56 @@ async function criarCena() {
     w.free(); return { quadros, batidas, topo, torto };
   }
 
-  let malhas = [], ultimos = [];
+  let malhas = [], dadosMesa = [];
   const poses = f => malhas.forEach((m,i) => { m.position.set(f[i][0],f[i][1],f[i][2]); m.quaternion.set(f[i][3],f[i][4],f[i][5],f[i][6]); });
   function desenhar() { rd.render(cn, cam); }
-  function rolar(r, dados) {
+  const respirar = () => new Promise(k => { const c = new MessageChannel(); c.port1.onmessage = k; c.port2.postMessage(0); });
+
+  /* aparelho fraco: baixa a qualidade sozinho até a animação ficar lisa */
+  const NIVEIS = [[1.5,1024],[1,1024],[.8,512],[.6,0]];
+  let nivel = Math.min(NIVEIS.length-1, Math.max(0, lerLocal('nivel')|0));
+  function qualidade() {
+    const [pr, sombra] = NIVEIS[nivel]; rd.setPixelRatio(Math.min(devicePixelRatio, pr));
+    luz.castShadow = sombra > 0; if (sombra) { luz.shadow.mapSize.set(sombra,sombra); luz.shadow.map?.dispose(); luz.shadow.map = null; }
+  }
+  function avaliar(tempos) {
+    if (tempos.length < 12) return;
+    const meio = [...tempos].sort((a,b) => a-b)[Math.floor(tempos.length/2)];
+    if (meio > 24 && nivel < NIVEIS.length-1) { nivel++; salvar('nivel', nivel); qualidade(); ajustar(); }
+  }
+
+  async function rolar(r, dados) {
     const lista = dados.flatMap(d => d.t === 100
       ? [{ s:10, e:'dez', f: Math.floor(d.v%100/10), vale:d.vale }, { s:10, e:'un', f: d.v%10, vale:d.vale }]
       : [{ s:d.t, e:'', f:d.v-1, vale:d.vale }]);
-    let sim; for (let k = 0; k < 24 && !(sim && !sim.torto); k++) { const n = simular(lista, r.semente + k*7919); if (!sim || n.torto < sim.torto) sim = n; }
-    malhas.forEach(m => cn.remove(m)); ultimos = lista;
-    malhas = lista.map((d,i) => {
-      const s = solidos[d.s], mt = material(d.s, r.pele, d.e, false), g = new T.Group(), dentro = new T.Group();
-      const a = new T.Mesh(s.g, mt[0]), b = new T.Mesh(s.corpo, mt[1]); b.castShadow = a.receiveShadow = b.receiveShadow = true;
-      dentro.add(a,b); dentro.quaternion.copy(s.ordem[sim.topo[i]].q).multiply(s.ordem[d.f].q.clone().invert());
-      g.add(dentro); cn.add(g); return g;
+    if (!parado.matches) chacoalhar();
+    let sim; for (let k = 0; k < 24 && !(sim && !sim.torto); k++) { if (k) await respirar(); const n = simular(lista, r.semente + k*7919); if (!sim || n.torto < sim.torto) sim = n; }
+    malhas.forEach(m => cn.remove(m)); const usados = new Set();
+    dadosMesa = lista.map((d,i) => {
+      const x = pegarDado(d.s, d.e, usados), s = solidos[d.s];
+      x.dentro.quaternion.copy(s.ordem[sim.topo[i]].q).multiply(s.ordem[d.f].q.clone().invert());
+      x.mats.forEach(m => vestirMaterial(m, r.pele, false)); cn.add(x.g); return x;
     });
-    return new Promise(ok => {
-      const fim = () => { poses(sim.quadros.at(-1)); lista.forEach((d,i) => { if (!d.vale) { const m = material(d.s, r.pele, d.e, true), c = malhas[i].children[0].children; c[0].material = m[0]; c[1].material = m[1]; } }); desenhar(); ok(); };
+    malhas = dadosMesa.map(x => x.g);
+    await new Promise(ok => {
+      const fim = () => { poses(sim.quadros.at(-1)); lista.forEach((d,i) => { if (!d.vale) dadosMesa[i].mats.forEach(m => vestirMaterial(m, r.pele, true)); }); desenhar(); ok(); };
       if (parado.matches) return fim();
-      chacoalhar(); const t0 = performance.now(); let ult = -1;
-      (function passo() {
-        const k = Math.floor((performance.now()-t0)*.06);
-        if (k >= sim.quadros.length) return fim();
-        if (k >= 0 && k !== ult) { const p = Math.max(0, ...sim.batidas.slice(Math.max(0,ult+1), k+1)); if (p > 2.5) bater(p); ult = k; poses(sim.quadros[k]); desenhar(); }
-        requestAnimationFrame(passo);
-      })();
+      poses(sim.quadros[0]); desenhar();
+      let t0 = 0, ult = 0, antes = 0; const tempos = [];
+      const passo = agora => {
+        if (!t0) t0 = agora; else if (agora-antes < 250) tempos.push(agora-antes);
+        antes = agora;
+        const x = (agora-t0)*.06, k = Math.floor(x);
+        if (k >= sim.quadros.length-1) { fim(); avaliar(tempos.slice(2)); return; }
+        if (k > ult) { const p = Math.max(...sim.batidas.slice(ult+1, k+1)); if (p > 2.5) bater(p); ult = k; }
+        poses(sim.quadros[k]); desenhar(); requestAnimationFrame(passo);
+      };
+      requestAnimationFrame(passo);
     });
   }
+  qualidade();
   const ro = new ResizeObserver(ajustar); ro.observe(caixa); ajustar();
-  const vestir = p => { malhas.forEach((g,i) => { const m = material(ultimos[i].s, p, ultimos[i].e, false), c = g.children[0].children; c[0].material = m[0]; c[1].material = m[1]; }); desenhar(); };
+  const vestir = p => { dadosMesa.forEach(x => x.mats.forEach(m => vestirMaterial(m, p, false))); desenhar(); };
   return { rolar, vestir };
 }
 criarCena().then(async c => {
