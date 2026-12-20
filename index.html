@@ -250,7 +250,6 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 #truco details{font-size:16px}#truco details p{margin:6px 0}.trG{display:grid;gap:6px}.trG>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .trG .mi{display:inline-flex;gap:5px}.trG .carta{width:34px;height:46px;font-size:16px;border-radius:5px}.trG .carta i{font-size:14px;margin:0}
 #sCar .so2 button{min-height:44px}.volta{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1;min-height:48px;padding:0 20px;border-radius:24px}
-@media(prefers-reduced-motion:reduce){.carta.cai{animation:none}}
 #sinuca{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#0b0611;height:100dvh}
 #snT{display:grid;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#3a0712,#1b0b2a 50%,#0b1238)}#snT .trT h2{font-size:21px}#snT .trT>div{display:flex;gap:6px}#snT .trT button{min-height:40px;font-size:16px}
 #snT .trP{grid-template-columns:1fr 1fr}#snT .trP div{border-width:2px;padding:5px 8px;display:grid;gap:3px;justify-items:center}#snT .trP .na{border-color:#ffb347}#snT .trP strong{overflow-wrap:anywhere;line-height:1.15}#snT .trP small{color:var(--fraco);font-size:14px}
@@ -261,7 +260,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .d10{width:54px;height:54px;display:grid;place-items:center;font:700 25px/1 var(--titulo);clip-path:polygon(50% 0,100% 42%,100% 60%,50% 100%,0 60%,0 42%);background:linear-gradient(135deg,#c9142b,#6d0b18);flex:none}.d10.az{background:linear-gradient(135deg,#8a3ff0,#2446c4)}.d10.gira{animation:gira .16s linear infinite}@keyframes gira{50%{transform:rotate(9deg) scale(1.08)}}
 #snS{margin:0;font-weight:700;font-size:18px;text-align:center;text-wrap:balance;min-height:24px}#snC .trB{width:min(560px,100%)}
 @media(min-width:1101px){#snC{grid-template-columns:auto minmax(0,1fr) minmax(0,auto);align-items:center;gap:20px}#snC .trB{width:auto}}
-@media(prefers-reduced-motion:reduce){.d10.gira{animation:none}}
+
 #pista{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:14px;background:#030106e8;overflow:auto}
 #pista>div{width:min(760px,100%);grid-template-columns:minmax(0,1fr);background:#0b0611;border:1px solid #6a3fb5;border-radius:14px;padding:18px;display:grid;gap:12px}
 #pista h2{font-size:26px}
@@ -548,7 +547,7 @@ button:active:not(:disabled){transform:scale(.96)}
  .larga .per strong{font-size:clamp(15px,1.2vw,21px)}.larga .per .st{font-size:clamp(14px,1vw,17px)}.larga .ret .n{font-size:clamp(22px,2vw,36px)}.larga .ret .n small{font-size:13px}
 }
 @media(min-width:1101px){.fd,.larga #ctl,.larga #log{display:none!important}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -1216,11 +1215,10 @@ function pintarElenco() {
 /* ---------- ficha do jogador ---------- */
 /* vida, esforço e sanidade: o número corre e a barra desliza até o valor novo, sem recomeçar a cada desenho */
 const vivos = new Map(); let andando = 0;
-const semAnima = matchMedia('(prefers-reduced-motion:reduce)');
 function vital(chave, valor, max, pinta) {
   let o = vivos.get(chave); if (!o) vivos.set(chave, o = { v: valor, telas: new Map() }); o.alvo = valor; o.max = max;
   if (pinta) { o.telas.set(pinta.onde, pinta.f); pinta.f(o.v, max); }
-  if (semAnima.matches) { o.v = valor; o.telas.forEach(f => f(valor, max)); } else if (o.v !== valor && !andando) { let antes = performance.now(); const passo = t => { const dt = Math.min(60, t-antes); antes = t; let falta = false;
+  if (o.v !== valor && !andando) { let antes = performance.now(); const passo = t => { const dt = Math.min(60, t-antes); antes = t; let falta = false;
     for (const x of vivos.values()) if (x.v !== x.alvo) { x.v += (x.alvo-x.v)*(1-Math.exp(-dt/110)); if (Math.abs(x.alvo-x.v) < .04) x.v = x.alvo; else falta = true; x.telas.forEach(f => f(x.v, x.max)); }
     andando = falta ? requestAnimationFrame(passo) : 0; }; andando = requestAnimationFrame(passo); }
 }
@@ -1240,7 +1238,7 @@ function golpeNaFicha(m) {      // só quando a ficha já estava aberta neste pe
   const c = $('fichaP'), ret = c.querySelector('.capa .ret'); if (!ret) return;
   const perdas = [['pv','bate',a.pv-m.pvA],['san','surta',a.san-m.sanA]].filter(x => x[2] > 0); if (!perdas.length) return; sacode(ret, perdas[0][1]);
   perdas.forEach(([k,cls,n], i) => { const b = c.querySelectorAll('.vt .vb')[VITAIS.findIndex(x => x[0] === k)]; if (b) sacode(b, cls);
-    if (semAnima.matches) return; const cl = k === 'san' ? 'roxo' : 'verm', velho = ret.querySelector('.perdeu.' + cl), soma = n + (+velho?.dataset.n || 0), t = el('span', '−' + soma, 'perdeu ' + cl); velho?.remove(); t.dataset.n = soma; t.setAttribute('aria-hidden', 'true'); if (i) t.style.top = '52%'; ret.append(t); setTimeout(() => t.remove(), 1050); });
+    const cl = k === 'san' ? 'roxo' : 'verm', velho = ret.querySelector('.perdeu.' + cl), soma = n + (+velho?.dataset.n || 0), t = el('span', '−' + soma, 'perdeu ' + cl); velho?.remove(); t.dataset.n = soma; t.setAttribute('aria-hidden', 'true'); if (i) t.style.top = '52%'; ret.append(t); setTimeout(() => t.remove(), 1050); });
 }
 function pintarFicha() {
   const c = $('fichaP'), t = $('tela').classList; t.toggle('ferido', !!minha && minha.pvA <= minha.pv/2);
