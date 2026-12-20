@@ -274,7 +274,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 #elenco{grid-row:4;display:flex;justify-content:safe center;gap:10px;padding:10px 10px 8px;background:linear-gradient(#0c0712,#170a20);overflow-x:auto;scrollbar-width:none}
 #elenco::-webkit-scrollbar{display:none}
 .per{flex:1 1 0;min-width:76px;max-width:186px;text-align:center;display:grid;justify-items:center;align-content:start;line-height:1.15}
-.ret{position:relative;width:min(100%,146px);aspect-ratio:1}
+.ret{position:relative;isolation:isolate;width:min(100%,146px);aspect-ratio:1}
 .ret svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ret .placa{fill:var(--a);opacity:.5}
 .ret .raio{fill:none;stroke:var(--a);stroke-width:3.2;stroke-linejoin:miter}
