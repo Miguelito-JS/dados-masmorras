@@ -401,7 +401,22 @@ details.cx[open]>summary{margin-bottom:10px}
 @keyframes perdeu{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}18%{opacity:1;transform:translate(-50%,0) scale(1.25)}35%{transform:translate(-50%,-4px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 #abalo{position:fixed;inset:0;z-index:4;pointer-events:none;visibility:hidden}
 #abalo.bate{visibility:visible;animation:golpe .7s ease-out}#abalo.surta{visibility:visible;animation:vertigem .95s ease-in-out}
+#morte{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;color:var(--texto);background:radial-gradient(ellipse at 50% 42%,#4a0410 0,#1a0208 48%,#050103 82%);text-align:center;overflow:auto}
+#morte[open]{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;animation:moFundo 1.3s ease-out}
+#morte::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 50px #000;animation:moPulso 1.6s ease-in-out 3}
+#morte>*{position:relative;z-index:1}
+#moR .ret{position:relative;width:min(230px,34vh);aspect-ratio:1;filter:grayscale(1) contrast(1.15) brightness(.72);animation:moRosto 2.2s ease-out}
+#moT{font-size:clamp(44px,12vw,104px);line-height:1;color:#ff2c46;text-transform:uppercase;text-shadow:0 0 26px #e0182f,0 4px 0 #2c0209;animation:moNome 2s cubic-bezier(.2,.7,.2,1)}
+#moN{margin:0;font-size:20px;color:#e9dff5}
+#moB{margin-top:14px;padding:8px 26px;background:#1b0209;border-color:#e0182f;animation:moBotao 2.6s}
+@keyframes moFundo{0%{opacity:0;background-color:#e0182f}12%{opacity:1}}
+@keyframes moPulso{0%,100%{box-shadow:inset 0 0 160px 50px #000}30%{box-shadow:inset 0 0 200px 70px #a00d22}}
+@keyframes moRosto{from{filter:grayscale(0) contrast(1.3) brightness(1.6);transform:scale(1.18)}}
+@keyframes moNome{0%,25%{opacity:0;letter-spacing:.35em;filter:blur(10px)}100%{letter-spacing:0;filter:none}}
+@keyframes moBotao{0%,75%{opacity:0}}
 @keyframes golpe{0%{box-shadow:inset 0 0 0 0 #ff1f3d;background:#ff1f3d66}100%{box-shadow:inset 0 0 130px 30px #ff1f3d00;background:#ff1f3d00}30%{box-shadow:inset 0 0 130px 30px #ff1f3dbb}}
+/* aparelho fraco: a mesma vertigem, sem os filtros pesados na tela inteira */
+.leve #abalo.surta{animation-name:vertigemL}@keyframes vertigemL{0%,100%{background:#6a3cff00}18%{background:#6a3cff77;transform:translateX(10px)}40%{background:#c02fe855;transform:translateX(-12px)}62%{background:#2f57e877}82%{background:#6a3cff44;transform:translateX(6px)}}
 @keyframes vertigem{0%,100%{backdrop-filter:none;background:#6a3cff00}18%{backdrop-filter:hue-rotate(90deg) blur(3px) contrast(1.5);background:#6a3cff44;transform:translateX(10px)}40%{backdrop-filter:hue-rotate(-100deg) saturate(2.5);transform:translateX(-12px)}62%{backdrop-filter:blur(5px) invert(.25);background:#2f57e833}82%{backdrop-filter:hue-rotate(60deg) blur(1px);transform:translateX(6px)}}
 #toque{position:fixed;z-index:5;top:66px;left:50%;translate:-50% 0;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:14px;border-color:#b68cff;background:linear-gradient(90deg,#7c0f25,#4b2490 60%,#2443bd);color:#fff;font-size:18px;box-shadow:0 10px 30px #000c;animation:surge .3s ease-out}
 #toque span{text-decoration:underline;text-underline-offset:3px}
@@ -612,6 +627,7 @@ button:active:not(:disabled){transform:scale(.96)}
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
 <div id="cartoes" aria-live="polite"></div>
 <div id="abalo" aria-hidden="true"></div>
+<dialog id="morte" aria-labelledby="moT"><div id="moR"></div><h2 id="moT">Você morreu</h2><p id="moN"></p><button type="button" id="moB">Continuar na mesa</button></dialog>
 <button type="button" id="toque" role="status" hidden></button>
 <div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><button type="button" class="leve inst" hidden>Instalar como app</button><p class="comoInst" hidden></p><h2>Na mesa</h2><p id="naMesa"></p></div></div>
 <div id="entrar"><form id="login" autocomplete="off">
@@ -757,7 +773,7 @@ async function andar() {
       try { if (cena) { $('d2').replaceChildren(); await cena.rolar(r, calcular(r).dados); } else await rolar2d(r, calcular(r).dados); } catch (e) { console.error(e); }
     }
     faixa(r); anotar(r); if (!r.ini) iniRecebe(r); depoisDeRolar(r); if (!document.hidden) somFinal(calcular(r).classe);
-    if (fila.length && !pular) await new Promise(k => setTimeout(k, 900));
+    if (fila.length && !pular) await new Promise(k => setTimeout(k, 450));
   }
   ocupado = false;
 }
@@ -813,7 +829,7 @@ async function chegou(buf) {
 const vitaisDe = f => ({ id: f.id, p: f.nome, pv: f.pv, pvA: f.pvA, pe: f.pe, peA: f.peA, san: f.san, sanA: f.sanA, em: f.em });
 const vitais = () => minha && !mestre ? vitaisDe(minha) : null;
 function validarVitais(f) { if (!f) return null; const o = { id: String(f.id || '').slice(0,20), p: String(f.p || '').slice(0,40), em: int(f.em,0,9e15,0) }; for (const k of ['pv','pe','san']) { o[k] = int(f[k],0,999,1); o[k+'A'] = int(f[k+'A'],0,999,0); } return o; }
-const presenca = k => enviar({ k, de: eu.id, nome: eu.nome, pele: eu.pele, pk: minhaPub, f: vitais() });
+const presenca = (k, qos = 0) => enviar({ k, de: eu.id, nome: eu.nome, pele: eu.pele, pk: minhaPub, f: vitais() }, qos);
 function mostrarGente() {
   if (mestre && !$('sCar').hidden) pintarMestreTr();
   for (const [id,p] of gente) if (Date.now() - p.visto > 95000) gente.delete(id);
@@ -834,12 +850,14 @@ async function conectar() {
   topico = 'dadosmasmorras/' + [...h.slice(0,12)].map(b => b.toString(16).padStart(2,'0')).join('');
   chave = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chave|' + mesa)), 'AES-GCM', false, ['encrypt','decrypt']);
   for (const url of SERVIDORES) {
-    const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 4000, connectTimeout: 9000, keepalive: 40 });
+    const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 1500, connectTimeout: 9000, keepalive: 40 });
     clientes.push(c);
     c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandarSou(); if (ini) mandar(publica()); } }); });
     c.on('close', estado); c.on('error', () => {}); c.on('message', (_,b) => chegou(b));
   }
   setInterval(() => { presenca('aqui'); mostrarGente(); }, 20000);
+  const voltar = () => { if (!document.hidden) clientes.forEach(c => { if (!c.connected && !c.disconnecting) c.reconnect(); }); };
+  document.addEventListener('visibilitychange', voltar); addEventListener('online', voltar);
   /* a despedida já fica pronta, porque ao fechar a página não dá tempo de cifrar */
   const ivT = crypto.getRandomValues(new Uint8Array(12)), adeus = b64(ivT) + '.' + b64(new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv: ivT }, chave, new TextEncoder().encode(JSON.stringify({ k:'tchau', de: eu.id })))));
   const tb = new TextEncoder().encode(topico), ab = new TextEncoder().encode(adeus), tam = []; let resto = 2+tb.length+ab.length;
@@ -1154,7 +1172,13 @@ const BASICAS = { kauan:['Para Bellum: +2 no dano com armas de fogo.'], brian:['
 const atualizar = f => { if (f && f.hv < 2 && BASICAS[f.id]) { const tem = new Set(f.hab.map(x => x.split(':')[0])); for (const x of ['Empenho: 1 PE para somar +2 em um teste de perícia.', ...BASICAS[f.id]]) if (!tem.has(x.split(':')[0])) f.hab.push(x); if (!f.nex) f.classe = 'Mundano'; if (f.id === 'brian' && !f.itens.includes('Martelo')) f.itens.push('Martelo'); } return f; };
 let minha = atualizar(validarFicha(lerLocal('ficha-dada'))), avisaVital, outrasAbertas = false;
 async function mandarCopia() { const g = gente.get(mestreId); if (minha && g?.pk) enviar({ k:'copia', de: eu.id, d: await cifrar(await combinar(g.pk), te.encode(JSON.stringify(minha))) }); }
-const guardarFicha = () => { salvar('ficha-dada', minha); sentir(); pintarFicha(); pintarElenco(); clearTimeout(avisaVital); avisaVital = setTimeout(() => { if (!dentro) return; presenca('aqui'); mandarCopia(); }, 350); };
+const guardarFicha = () => { salvar('ficha-dada', minha); sentir(); pintarFicha(); pintarElenco(); avisarVital(); };
+/* avisa a mesa na hora; toques seguidos se juntam e o último valor sempre sai */
+let avisouEm = 0, avisado = '';
+function avisarVital() {
+  const ja = () => { const v = JSON.stringify(vitais()); if (!dentro || v === avisado) return; avisado = v; avisouEm = Date.now(); presenca('aqui', 1); };
+  if (Date.now()-avisouEm > 250) ja(); clearTimeout(avisaVital); avisaVital = setTimeout(() => { if (!dentro) return; ja(); mandarCopia(); }, 300);
+}
 const daFicha = p => minha && p ? { g: minha.per[p]||0, a: minha.atr[ATRIB[p]] } : null;
 const bt = (txt, f, cls) => { const b = el('button', txt, cls); b.type = 'button'; if (f) b.onclick = f; return b; };
 const VITAIS = [['pv','Vida','#b4122a'],['pe','Esforço','#a8701a'],['san','Sanidade','#4a3fd0']];
@@ -1192,9 +1216,18 @@ function mudarVista(v) {
 const sacode = (d, cls) => { d.classList.remove('bate', 'surta'); void d.offsetWidth; d.classList.add(cls); setTimeout(() => d.classList.remove(cls), 1000); };
 let minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA };
 function sentir() {      // a tela de quem levou o golpe também sente
-  const a = minhaAntes; minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA }; if (!a || !minha || a.id !== minha.id || !dentro) return;
+  const a = minhaAntes; minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA }; if (!a || !minha || a.id !== minha.id || !dentro) { if (!minha || minha.pvA > 0) morrer(false); return; }
+  if (minha.pvA > 0) morrer(false); else if (a.pv > 0) morrer(true);
   if (minha.pvA < a.pv) { sacode($('abalo'), 'bate'); navigator.vibrate?.(160); } else if (minha.sanA < a.san) { sacode($('abalo'), 'surta'); navigator.vibrate?.([60,50,60,50,120]); }
 }
+/* vida em zero: a tela do próprio jogador é tomada; se ele for curado, ela some sozinha */
+function morrer(vai) {
+  const d = $('morte'); if (!vai) { if (d.open) d.close(); return; } if (d.open) return;
+  $('moR').replaceChildren(retrato(minha.id, '-f')); $('moN').textContent = minha.nome + ' ficou sem vida'; d.showModal(); $('moB').focus();
+  navigator.vibrate?.([220,120,220,320,900]);
+  if (som && audio) { [0,.16,.85,1.01,1.9,2.06].forEach((t,i) => tom(i%2 ? 62 : 78, 34, .55-t*.12, .22, t)); tom(220, 55, .2, 2.6, 2.5, 'triangle'); tom(110, 41, .25, 2.8, 2.5); }
+}
+$('moB').onclick = () => morrer(false);
 const revelar = ids => { if (!mestre) return; const v = { seq: Math.max(Date.now(), vista.seq+1), ids }; mudarVista(v); mandar({ a:'vista', ...v }); };
 const trocarVista = id => revelar(aVista(id) ? vista.ids.filter(x => x !== id) : [...vista.ids, id]);
 function pintarElenco() {
@@ -1355,7 +1388,9 @@ async function ordem(m) {
   else if (a.a === 'mao') { if (!mestre) await chegaMao(a); }
   else if (a.a === 'tirados') { if (Array.isArray(a.ids)) { a.ids.forEach(x => tirados.add(x)); if (!mestre && recados.some(r => tirados.has(r.id))) apagar(recados.filter(r => tirados.has(r.id))); } }
   else if (a.a === 'ini') { if (!mestre && a.seq > (iniVista?.seq || 0)) { const antes = iniVista; iniVista = a; pintarIni(antes); } }
-  else if (a.a === 'ajuste') { if (a.para === eu.id && minha && ['pv','pe','san'].includes(a.c)) { minha[a.c+'A'] = int(a.v, 0, minha[a.c], minha[a.c+'A']); minha.em = int(a.em,0,9e15,minha.em); guardarFicha(); } }
+  else if (a.a === 'ajuste') { if (a.para === eu.id && minha && ['pv','pe','san'].includes(a.c)) { minha[a.c+'A'] = int(a.v, 0, minha[a.c], minha[a.c+'A']); minha.em = int(a.em,0,9e15,minha.em); guardarFicha(); }
+    /* os outros já mostram o golpe, sem esperar a confirmação de quem levou */
+    else if (!mestre && ['pv','pe','san'].includes(a.c)) { const f = gente.get(a.para)?.f; if (f) { f[a.c+'A'] = int(a.v, 0, f[a.c], f[a.c+'A']); pintarElenco(); } } }
   else if (a.a === 'pista') chegaPista(a.h, m.de, true);
   else if (a.a === 'tirar') { const i = recados.findIndex(x => x.id === a.id); if (i >= 0) { recados.splice(i,1); pintarRecados(); } if (aberta === a.id) fecharPista(); }
 }
@@ -2190,15 +2225,15 @@ async function criarCena() {
   try { const gl = rd.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); if (/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) { nivel = NIVEIS.length-1; travado = true; } } catch {}
   const nitidez = (w, h) => Math.min(devicePixelRatio, Math.max(.75, Math.sqrt(NIVEIS[nivel][0]/(w*h))));
   function qualidade() {
-    const sombra = NIVEIS[nivel][1];
+    const sombra = NIVEIS[nivel][1]; document.documentElement.classList.toggle('leve', nivel === NIVEIS.length-1);
     luz.castShadow = sombra > 0; if (sombra) { luz.shadow.mapSize.set(sombra,sombra); luz.shadow.map?.dispose(); luz.shadow.map = null; }
   }
   function avaliar(tempos) {
     if (tempos.length < 12 || !document.hasFocus() || travado) return;
     const meio = [...tempos].sort((a,b) => a-b)[Math.floor(tempos.length/2)];
     /* baixou e não ficou mais rápido? então é economia de bateria limitando a tela, não lentidão: volta a qualidade */
-    if (antesDe && meio > antesDe*.85) { nivel--; travado = true; qualidade(); ajustar(); return; }
-    antesDe = 0; if (meio > 24 && nivel < NIVEIS.length-1) { antesDe = meio; nivel++; qualidade(); ajustar(); }
+    if (antesDe && meio > antesDe*.85) { nivel = Math.max(0, nivel-1); travado = true; qualidade(); ajustar(); return; }
+    antesDe = 0; if (meio > 24 && nivel < NIVEIS.length-1) { antesDe = meio; nivel = meio > 45 ? NIVEIS.length-1 : nivel+1; qualidade(); ajustar(); }
   }
 
   async function rolar(r, dados) {
@@ -2218,11 +2253,12 @@ async function criarCena() {
       const fim = () => { poses(sim.quadros.at(-1)); lista.forEach((d,i) => { if (!d.vale) dadosMesa[i].mats.forEach(m => vestirMaterial(m, r.pele, true)); }); desenhar(); ok(); };
       poses(sim.quadros[0]); desenhar();
       /* o relógio da rolagem não salta: quadro atrasado anda pouco, para o movimento aparecer mesmo em aparelho lento */
+      const ritmo = Math.max(1.3, sim.quadros.length/96);   // nenhuma rolagem passa de uns 1,6 s
       let t0 = 0, ult = 0, antes = 0, anda = 0, lerdos = 0; const tempos = [];
       const passo = agora => {
         if (!t0) t0 = agora; else { const d = agora-antes; anda += Math.min(d, 110); if (d < 250) tempos.push(d); if (d > 90 && ++lerdos === 2 && nivel < NIVEIS.length-1) { nivel = NIVEIS.length-1; antesDe = 0; travado = true; qualidade(); ajustar(); } }
         antes = agora;
-        const x = agora-t0 > 5000 ? 1e9 : anda*.06, k = Math.floor(x);
+        const x = agora-t0 > 2600 ? 1e9 : anda*.06*ritmo, k = Math.floor(x);
         if (k >= sim.quadros.length-1) { fim(); avaliar(tempos.slice(2)); return; }
         if (k > ult) { const p = Math.max(...sim.batidas.slice(ult+1, k+1)); if (p > 2.5) bater(p); ult = k; poses(sim.quadros[k]); desenhar(); }
         requestAnimationFrame(passo);
