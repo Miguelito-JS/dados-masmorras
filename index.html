@@ -69,6 +69,8 @@ header img{height:56px;width:150px;object-fit:cover;object-position:50% 52%;mix-
 #tela{position:relative;overflow:hidden}
 #tela canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #tela.pega canvas{cursor:grabbing}
+#d2{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-content:center;justify-content:center;padding:10px;pointer-events:none}
+#d2 b{width:76px;height:76px;display:grid;place-items:center;font:700 28px/1 var(--titulo);box-sizing:border-box}
 #faixa{text-align:center;display:flex;justify-content:center;align-items:center;gap:14px;height:62px;padding:0 16px;font-size:20px;background:#0c0712}
 #faixa b{font:700 46px/1 var(--titulo)}
 .crit #faixa,#faixa.crit{background:linear-gradient(90deg,#101a6b,#4a1aa0)}
@@ -561,7 +563,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <button type="button" id="estender" aria-pressed="false" aria-label="Estender a tela"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M9 9 2 2M2 7.5V2h5.5"/></g><g><path d="M15 9l7-7M16.5 2H22v5.5"/></g><g><path d="M9 15l-7 7M2 16.5V22h5.5"/></g><g><path d="M15 15l7 7M22 16.5V22h-5.5"/></g></svg></button>
   <button id="menu" type="button" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
  </header>
- <main id="mesa"><div id="ini" hidden aria-live="polite"></div><div id="tela"></div><div id="doca" hidden><div class="pop" id="popTeste"></div><div class="pop" id="popLivre"></div><button type="button" data-p="popTeste" aria-expanded="false">Teste de perícia</button><button type="button" data-p="popLivre" aria-expanded="false">Dados livres</button></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div><div id="elenco" aria-label="Personagens"></div></main>
+ <main id="mesa"><div id="ini" hidden aria-live="polite"></div><div id="tela"><div id="d2" aria-hidden="true"></div></div><div id="doca" hidden><div class="pop" id="popTeste"></div><div class="pop" id="popLivre"></div><button type="button" data-p="popTeste" aria-expanded="false">Teste de perícia</button><button type="button" data-p="popLivre" aria-expanded="false">Dados livres</button></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div><div id="elenco" aria-label="Personagens"></div></main>
  <nav id="abas"><button type="button" data-a="teste">Teste de perícia</button><button type="button" data-a="livre">Dados livres</button></nav>
  <div id="topoF" hidden><strong></strong><button type="button" id="fechaF">Fechar</button></div>
  <div id="ctl">
@@ -661,7 +663,6 @@ const uid = () => [...crypto.getRandomValues(new Uint8Array(9))].map(b => b.toSt
 const lerLocal = k => { try { return JSON.parse(localStorage.getItem('dados-'+k)); } catch { return null; } };
 const salvar = (k,v) => { try { localStorage.setItem('dados-'+k, JSON.stringify(v)); } catch {} };
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
-const parado = matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- sorteio justo, sem viés ---------- */
 function sortear(n) {
@@ -737,15 +738,24 @@ function faixa(r) {
 /* ---------- fila: uma rolagem por vez na mesa ---------- */
 const fila = []; let ocupado = false, cena = null;
 function receber(r) { if (vistos.has(r.id)) return; vistos.add(r.id); fila.push(r); andar(); }
+/* sem o 3D (placa bloqueada ou ainda carregando), os dados rolam em desenho simples */
+const FORMA2D = { 4:'50% 4%,98% 92%,2% 92%', 6:'8% 8%,92% 8%,92% 92%,8% 92%', 8:'50% 0,96% 50%,50% 100%,4% 50%', 10:'50% 0,98% 56%,50% 100%,2% 56%', 12:'50% 2%,98% 38%,80% 96%,20% 96%,2% 38%', 20:'50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%', 100:'50% 0,98% 56%,50% 100%,2% 56%' };
+async function rolar2d(r, dados) {
+  const c = $('d2'); chacoalhar(); const L = dados.map(d => { const e = el('b', '?'); e.style.clipPath = 'polygon(' + FORMA2D[d.t] + ')'; e.style.background = r.pele.c; e.style.color = r.pele.n; if (d.t === 4) e.style.paddingTop = '22px'; return e; }); c.replaceChildren(...L);
+  const dur = 1150, t0 = performance.now(); L.forEach((e,i) => { const x = (Math.random() < .5 ? -1 : 1)*(140+Math.random()*120), g = (Math.random() < .5 ? -1 : 1)*(540+Math.random()*360);
+    e.animate([{ transform:`translate(${x}px,-150px) rotate(${g}deg)`, opacity:0 }, { transform:`translate(${x*.35}px,26px) rotate(${g*.45}deg)`, opacity:1, offset:.4 }, { transform:`translate(${x*.12}px,-30px) rotate(${g*.15}deg)`, offset:.65 }, { transform:'none' }], { duration: dur-120+i*20, easing:'ease-out', fill:'backwards' }); });
+  await new Promise(ok => { const troca = setInterval(() => { if (performance.now()-t0 > dur) { clearInterval(troca); ok(); return; } L.forEach((e,i) => e.textContent = 1+Math.floor(Math.random()*dados[i].t)); if (Math.random() < .4) bater(5+Math.random()*6); }, 80); });
+  L.forEach((e,i) => { e.textContent = dados[i].v; if (!dados[i].vale) e.style.opacity = .3; });
+}
 async function andar() {
   if (ocupado) return; ocupado = true;
   while (fila.length) {
     const r = fila.shift();
     const pular = document.hidden || fila.length > 2;
     $('faixa').replaceChildren();
-    if (cena && !pular) {
+    if (!pular) {
       $('faixa').className = ''; $('faixa').append(el('span', r.nome + ' está rolando…'));
-      try { await cena.rolar(r, calcular(r).dados); } catch (e) { console.error(e); }
+      try { if (cena) { $('d2').replaceChildren(); await cena.rolar(r, calcular(r).dados); } else await rolar2d(r, calcular(r).dados); } catch (e) { console.error(e); }
     }
     faixa(r); anotar(r); if (!r.ini) iniRecebe(r); depoisDeRolar(r); if (!document.hidden) somFinal(calcular(r).classe);
     if (fila.length && !pular) await new Promise(k => setTimeout(k, 900));
@@ -2178,6 +2188,8 @@ async function criarCena() {
   const NIVEIS = [[1.6e6,1024],[9e5,1024],[4.5e5,512],[2.5e5,0]];   // pontos desenhados, tamanho da sombra
   /* celular e aparelho modesto já começam no modo leve */
   let nivel = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 ? 1 : 0, antesDe = 0, travado = false;
+  /* sem placa de vídeo, quem desenha é o processador: começa no modo mais leve */
+  try { const gl = rd.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); if (/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) { nivel = NIVEIS.length-1; travado = true; } } catch {}
   const nitidez = (w, h) => Math.min(devicePixelRatio, Math.max(.75, Math.sqrt(NIVEIS[nivel][0]/(w*h))));
   function qualidade() {
     const sombra = NIVEIS[nivel][1];
@@ -2195,7 +2207,7 @@ async function criarCena() {
     const lista = dados.flatMap(d => d.t === 100
       ? [{ s:10, e:'dez', f: Math.floor(d.v%100/10), vale:d.vale }, { s:10, e:'un', f: d.v%10, vale:d.vale }]
       : [{ s:d.t, e:'', f:d.v-1, vale:d.vale }]);
-    if (!parado.matches && !r.lance) chacoalhar();
+    if (!r.lance) chacoalhar();
     let sim; for (let k = 0; k < 24 && !(sim && !sim.torto); k++) { if (k) await respirar(); const n = simular(lista, r.semente + k*7919, r.lance); if (!sim || n.torto < sim.torto) sim = n; }
     malhas.forEach(m => cn.remove(m)); const usados = new Set();
     dadosMesa = lista.map((d,i) => {
@@ -2206,13 +2218,13 @@ async function criarCena() {
     malhas = dadosMesa.map(x => x.g);
     await new Promise(ok => {
       const fim = () => { poses(sim.quadros.at(-1)); lista.forEach((d,i) => { if (!d.vale) dadosMesa[i].mats.forEach(m => vestirMaterial(m, r.pele, true)); }); desenhar(); ok(); };
-      if (parado.matches) return fim();
       poses(sim.quadros[0]); desenhar();
-      let t0 = 0, ult = 0, antes = 0; const tempos = [];
+      /* o relógio da rolagem não salta: quadro atrasado anda pouco, para o movimento aparecer mesmo em aparelho lento */
+      let t0 = 0, ult = 0, antes = 0, anda = 0, lerdos = 0; const tempos = [];
       const passo = agora => {
-        if (!t0) t0 = agora; else if (agora-antes < 250) tempos.push(agora-antes);
+        if (!t0) t0 = agora; else { const d = agora-antes; anda += Math.min(d, 110); if (d < 250) tempos.push(d); if (d > 90 && ++lerdos === 2 && nivel < NIVEIS.length-1) { nivel = NIVEIS.length-1; antesDe = 0; travado = true; qualidade(); ajustar(); } }
         antes = agora;
-        const x = (agora-t0)*.06, k = Math.floor(x);
+        const x = agora-t0 > 5000 ? 1e9 : anda*.06, k = Math.floor(x);
         if (k >= sim.quadros.length-1) { fim(); avaliar(tempos.slice(2)); return; }
         if (k > ult) { const p = Math.max(...sim.batidas.slice(ult+1, k+1)); if (p > 2.5) bater(p); ult = k; poses(sim.quadros[k]); desenhar(); }
         requestAnimationFrame(passo);
@@ -2252,10 +2264,13 @@ async function criarCena() {
   }
   const ro = new ResizeObserver(ajustar); ro.observe(caixa); ajustar();
   const vestir = p => { dadosMesa.forEach(x => x.mats.forEach(m => vestirMaterial(m, p, false))); desenhar(); };
-  return { rolar, vestir, segurar, mover, soltar };
+  const eu3d = { rolar, vestir, segurar, mover, soltar };
+  rd.domElement.addEventListener('webglcontextlost', () => { if (cena === eu3d) cena = null; rd.domElement.style.visibility = 'hidden'; });
+  rd.domElement.addEventListener('webglcontextrestored', () => { cena = eu3d; rd.domElement.style.visibility = ''; $('d2').replaceChildren(); desenhar(); });
+  return eu3d;
 }
 criarCena().then(async c => {
-  cena = c;
+  cena = c; if (!ocupado) $('d2').replaceChildren();
   if (!dentro && !ocupado) { ocupado = true; const s = som; som = false; await c.rolar({ pele, semente: 11 }, [20,12,10,8,6,4].map(t => ({ t, v:t, vale:true }))); som = s; ocupado = false; if (!dentro) c.vestir(pele); andar(); }
 }).catch(e => { console.error(e); $('faixa').textContent = 'O 3D não abriu neste aparelho, mas a rolagem funciona normalmente.'; });
 </script>
