@@ -225,6 +225,30 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .arq input{position:absolute;opacity:0;width:1px;height:1px}
 .arq span.bt{border:1px solid var(--linha);background:var(--campo);border-radius:8px;padding:10px 14px;cursor:pointer;flex:none}
 .arq input:focus-visible+span.bt{outline:3px solid #fff}
+#subs{grid-template-columns:1.25fr 1fr 1fr 1fr}#subs button{font-size:16px;padding-inline:4px}#truco{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:10px;background:#030106e8;overflow:hidden auto}
+#trC{width:min(720px,100%);display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:14px;border:1px solid #6a3fb5;border-radius:16px;background:linear-gradient(160deg,#25070f,#12081d 45%,#0a1130)}
+.trT{display:flex;align-items:center;gap:10px;justify-content:space-between}.trT h2{margin:0;font-size:24px}
+.trP{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.trP div{border:1px solid var(--linha);border-radius:12px;padding:7px 6px;background:#0b0611}.trP b{display:block;font:700 28px/1 var(--titulo)}.trP span{font-size:15px;overflow-wrap:anywhere}.trP .meu{border-color:#a673ff}
+.trP .vale{border-color:#e0182f;background:#3a0712}
+.trM{display:grid;gap:10px;justify-items:center;padding:12px 6px;border-radius:14px;border:1px solid #3a2a55;background:radial-gradient(circle at 50% 40%,#341038,#0c0714 75%)}
+.trV{display:flex;gap:16px;align-items:center;justify-content:center;text-align:left;font-size:16px}
+.trJ{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.trL{display:grid;justify-items:center;gap:5px;padding:7px 5px;border-radius:12px;border:2px solid transparent;width:104px;font-size:15px;text-align:center;transition:border-color .3s,background-color .3s}.trL.vez{border-color:#ffb347;background:#ffb34718}
+.trL strong{overflow-wrap:anywhere;line-height:1.1}.trL small{color:var(--fraco);font-size:14px}
+.carta{width:62px;height:88px;border-radius:8px;background:linear-gradient(160deg,#fffaf0,#e9dcc3);color:#17121c;border:1px solid #0008;display:grid;place-content:center;justify-items:center;font:700 27px/1 var(--titulo);box-shadow:0 5px 12px #0009;padding:0;flex:none;min-height:0}
+.carta i{font:400 27px/1 "Segoe UI Symbol","Noto Sans Symbols2",serif;margin-top:3px}.carta.v{color:#b00d22}
+.carta.man{box-shadow:0 0 0 3px #ffb347,0 5px 14px #000a}.carta.ven{box-shadow:0 0 0 3px #5fe08a,0 5px 14px #000a}
+.carta.ver{background:repeating-linear-gradient(45deg,#7a1020 0 6px,#3a1a7a 6px 12px);border:3px solid #efe4cd}.carta.vaz{background:none;border:2px dashed #4b3a6a;box-shadow:none}
+@media(max-width:560px){.trJ{gap:3px;flex-wrap:nowrap}.trL{flex:1 1 0;width:auto;max-width:110px;padding:6px 1px}.trJ .carta{width:56px;height:80px;font-size:24px}.trJ .carta i{font-size:24px}}
+.carta.cai{animation:cai .34s cubic-bezier(.2,.8,.3,1.1)}@keyframes cai{from{transform:translateY(46px) rotate(-9deg) scale(1.15);opacity:0}}
+.trH{display:flex;gap:12px;justify-content:center}.trH .carta{width:82px;height:116px;font-size:36px;transition:transform .2s,opacity .25s}.trH .carta i{font-size:36px}.trH button.carta:not(:disabled){cursor:pointer}.trH button.carta:not(:disabled):hover,.trH button.carta:focus-visible{transform:translateY(-8px)}.trH .carta:disabled{opacity:.62}
+#trS{margin:0;text-align:center;font-size:19px;font-weight:700;min-height:26px;text-wrap:balance}
+.trB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.trB button{flex:1 1 130px;min-height:50px}
+#truco details{font-size:16px}#truco details p{margin:6px 0}.trG{display:grid;gap:6px}.trG>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.trG .mi{display:inline-flex;gap:5px}.trG .carta{width:34px;height:46px;font-size:16px;border-radius:5px}.trG .carta i{font-size:14px;margin:0}
+#volta{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1;min-height:48px;padding:0 20px;border-radius:24px}
+@media(prefers-reduced-motion:reduce){.carta.cai{animation:none}}
 #pista{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:14px;background:#030106e8;overflow:auto}
 #pista>div{width:min(760px,100%);grid-template-columns:minmax(0,1fr);background:#0b0611;border:1px solid #6a3fb5;border-radius:14px;padding:18px;display:grid;gap:12px}
 #pista h2{font-size:26px}
@@ -390,7 +414,7 @@ details.cx[open]>summary{margin-bottom:10px}
 #pistas .fim{align-items:flex-start}
 #pSit:empty{display:none}
 .dupla{display:grid;gap:12px}
-.so2{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
+.so2{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linha);border-radius:10px;overflow:hidden;flex:none}
 .so2 button{border:0;border-radius:0;font-weight:700;padding:4px}
 .jc{border:1px solid var(--linha);border-radius:14px;padding:10px;display:grid;gap:8px;background:#0c0712}
 .jc .cabj{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -543,9 +567,10 @@ button:active:not(:disabled){transform:scale(.96)}
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
   <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><button type="button" id="limpaR" hidden>Limpar tudo</button><ul class="linhas" id="recados"></ul></div>
   <div id="pMestre" class="rola">
-   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button></div>
+   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sCar">Cartas</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
    <div id="sIni" hidden class="pilha"><div id="mPed" class="cx"></div><h2 style="margin:0">Iniciativa</h2><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
+   <div id="sCar" hidden class="pilha"></div>
    <div id="sPis" hidden class="pilha"><details class="cx" id="sMos"><summary>Mandar recado ou arquivo</summary><div class="pilha"><form id="mostra" style="display:grid;gap:10px">
     <input type="text" id="mTit" maxlength="80" placeholder="Título (opcional)" aria-label="Título">
     <textarea id="mTxt" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
@@ -559,6 +584,8 @@ button:active:not(:disabled){transform:scale(.96)}
  </section>
 </div>
 <div id="editor" hidden role="dialog" aria-modal="true" aria-label="Editar perfil"><form id="edForm"></form></div>
+<div id="truco" hidden role="dialog" aria-label="Truco"><div id="trC"></div></div>
+<button type="button" id="volta" class="forte" hidden>Voltar ao truco</button>
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
 <div id="cartoes" aria-live="polite"></div>
 <div id="abalo" aria-hidden="true"></div>
@@ -726,6 +753,7 @@ async function chegou(buf) {
   if (m.de === eu.id || typeof m.de !== 'string' || expulsos.has(m.de)) return;
   try {
     if (m.k === 'm') return await ordem(m);
+    if (m.k === 'jt') return await chegaJogada(m);
     if (m.k === 'p') return await chegaPista(m.h, m.de, false);
     if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { const c = guardaPedaco(m.id); if (!c.h || c.de === m.de) { c.p[m.i] = m.d; await montarPista(m.id); } } return; }
     if (m.k === 'falta') { if (Array.isArray(m.f) && (!m.para || m.para === eu.id) && meusPedacos.has(m.id)) await reenviar(m.id, m.f.filter(i => Number.isInteger(i)).slice(0,60)); return; }
@@ -738,7 +766,7 @@ async function chegou(buf) {
     if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: vitalCerto(validarVitais(m.f)), visto: Date.now() });
     mostrarGente();
     if (m.k === 'oi' && dentro) {
-      if (mestre) { mandarSou(); if (ini) mandar(publica()); }
+      if (mestre) { trSentar(m.de); mandarSou(); if (ini) mandar(publica()); }
       if (novo) presenca('aqui');
       clearTimeout(timerHist);
       timerHist = setTimeout(() => { const h = historico.filter(r => !r.secreta).slice(0,25); if (h.length) enviar({ k:'hist', de: eu.id, h }); }, 200 + Math.random()*1200);
@@ -755,6 +783,7 @@ const vitais = () => minha && !mestre ? vitaisDe(minha) : null;
 function validarVitais(f) { if (!f) return null; const o = { id: String(f.id || '').slice(0,20), p: String(f.p || '').slice(0,40), em: int(f.em,0,9e15,0) }; for (const k of ['pv','pe','san']) { o[k] = int(f[k],0,999,1); o[k+'A'] = int(f[k+'A'],0,999,0); } return o; }
 const presenca = k => enviar({ k, de: eu.id, nome: eu.nome, pele: eu.pele, pk: minhaPub, f: vitais() });
 function mostrarGente() {
+  if (mestre && !$('sCar').hidden) pintarMestreTr();
   for (const [id,p] of gente) if (Date.now() - p.visto > 95000) gente.delete(id);
   const chips = () => [{ nome: eu.nome + (mestre ? ' (você, mestre)' : ' (você)'), pele: eu.pele }, ...[...gente].map(([id,p]) => id === mestreId ? { ...p, nome: p.nome + ' (mestre)' } : p)].map(p => { const s = el('span', p.nome); s.style.setProperty('--c', p.pele.c); s.style.setProperty('--n', p.pele.n); return s; });
   $('gente').replaceChildren(...chips()); $('naMesa').replaceChildren(...chips());
@@ -1103,7 +1132,7 @@ function rolarPericia(p, ini, x) {
 
 /* ---------- elenco: um retrato por personagem, sempre na tela ---------- */
 const ELENCO = [['kauan','Kauan','#ff2442'],['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['swavy','Swavy','#8a4bff'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff'],['angela','Ângela','#2f9bff']];
-const imagem = (id, feicao = '') => 'p/' + id + feicao + '.webp' + (id === 'angela' ? '?2' : '');
+const imagem = (id, feicao = '') => 'p/' + id + feicao + '.webp' + (id === 'angela' || id + feicao === 'brian-f' ? '?2' : '');
 /* rosto: '' normal, '-f' ferido, '-s' sanidade baixa; com os dois, vale o que estiver pior */
 const feicao = f => { if (!f) return ''; const v = f.pvA/f.pv, s = f.sanA/f.san; return v <= 0 ? '-f' : v > .5 && s > .5 ? '' : s <= .5 && (v > .5 || s < v) ? '-s' : '-f'; };
 function retrato(id, cara = '') {
@@ -1119,7 +1148,7 @@ const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 
 const cartas = new Map();
 /* apresentação: todos começam ocultos (sombra, ??? e sem números); só o mestre revela, com ordem assinada */
 let vista = (v => v && Number.isFinite(v.seq) && Array.isArray(v.ids) ? v : { seq: 0, ids: [] })(lerLocal('vista'));
-const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); if (pedT) mandarPedido(); if (tirados.size) mandar({ a:'tirados', ids: [...tirados].slice(-60) }); };
+const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); if (pedT) mandarPedido(); if (tr) trReenviar(); if (tirados.size) mandar({ a:'tirados', ids: [...tirados].slice(-60) }); };
 function mudarVista(v) {
   const novos = v.ids.filter(id => !aVista(id)); vista = v; salvar('vista', v); pintarElenco(); if (mestre) { desenhoJ = ''; pintarJogadores(); }
   for (const id of novos) { const d = cartas.get(id)?.d; if (d) { d.classList.add('revela'); setTimeout(() => d.classList.remove('revela'), 1500); } }
@@ -1278,6 +1307,8 @@ async function ordem(m) {
   else if (a.a === 'semficha') { if (a.para === eu.id && minha) { minha = null; guardarFicha(); avisar('O mestre recolheu sua ficha.'); } }
   else if (a.a === 'vista') { if (Number.isFinite(a.seq) && a.seq > vista.seq && Array.isArray(a.ids)) mudarVista({ seq: a.seq, ids: a.ids.filter(x => typeof x === 'string').slice(0,20) }); }
   else if (a.a === 'pedido') chegaPedido(a);
+  else if (a.a === 'truco') { if (!mestre) chegaTruco(a.t); }
+  else if (a.a === 'mao') { if (!mestre) await chegaMao(a); }
   else if (a.a === 'tirados') { if (Array.isArray(a.ids)) { a.ids.forEach(x => tirados.add(x)); if (!mestre && recados.some(r => tirados.has(r.id))) apagar(recados.filter(r => tirados.has(r.id))); } }
   else if (a.a === 'ini') { if (!mestre && a.seq > (iniVista?.seq || 0)) { const antes = iniVista; iniVista = a; pintarIni(antes); } }
   else if (a.a === 'ajuste') { if (a.para === eu.id && minha && ['pv','pe','san'].includes(a.c)) { minha[a.c+'A'] = int(a.v, 0, minha[a.c], minha[a.c+'A']); minha.em = int(a.em,0,9e15,minha.em); guardarFicha(); } }
@@ -1683,11 +1714,103 @@ async function espiar(p) {
   c.replaceChildren(t, el('p', 'Só você está vendo. ' + p.quando, 'fraco'), corpoArquivo({ bytes: b, mime: 'image/webp', tit: p.tit }), fe); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
 }
 
-const sub = a => { if (a === 'sPis') carregarPistas(); for (const b of $('subs').children) { b.setAttribute('aria-pressed', b.dataset.s === a); $(b.dataset.s).hidden = b.dataset.s !== a; } };
+const sub = a => { if (a === 'sPis') carregarPistas(); if (a === 'sCar') pintarMestreTr(); for (const b of $('subs').children) { b.setAttribute('aria-pressed', b.dataset.s === a); $(b.dataset.s).hidden = b.dataset.s !== a; } };
 for (const b of $('subs').children) b.onclick = () => sub(b.dataset.s);
 sub('sJog');
 function pintarMestre() { if (!mestre) return; pintarPara(); pintarJogadores(); pintarMestreIni(); }
-function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); pedT = lerLocal('pedido'); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
+/* ================= TRUCO =================
+   O aparelho do mestre dá as cartas e decide tudo. A mão de cada um vai cifrada só para ele.
+   Carta é um número de 0 a 39: valor = resto por 10, naipe = divisão por 10. */
+const VAL = ['4','5','6','7','Q','J','K','A','2','3'], NAI = ['♦\uFE0E','♠\uFE0E','♥\uFE0E','♣\uFE0E'], NOMEN = ['ouros','espadas','copas','paus'], SOBE = { 1:3, 3:6, 6:9, 9:12 }, GRITO = { 3:'Truco!', 6:'Seis!', 9:'Nove!', 12:'Doze!' };
+const nomeCarta = c => VAL[c%10] + ' de ' + NOMEN[Math.floor(c/10)], forca = (c, vira) => c%10 === (vira%10+1)%10 ? 20 + Math.floor(c/10) : c%10;
+let tr = null, trV = null, trMao = [], trAberto = false, trRelogio = 0, trSeqMao = '', trMandei = '', trEscolha = new Set(), trNpcs = 1, trAlvo = 3, trMostra = false;
+const time = i => i % 2, lugarDe = k => trV ? trV.lug.findIndex(l => l.k === k) : -1, timeNome = (v, t) => v.lug.filter((_,i) => time(i) === t).map(l => l.nome).join(' e ');
+const trPub = () => { const { maos, baralho, ...p } = tr; return { ...p, qtd: maos.map(m => m.length) }; };
+/* quem recarrega a página volta para o mesmo lugar */
+function trSentar(k) { const g = gente.get(k), l = tr?.lug.find(l => !l.npc && !gente.has(l.k) && l.de === g?.nome); if (l) { l.k = k; tr.seq = Math.max(Date.now(), tr.seq + 1); salvar('truco', tr); chegaTruco(trPub()); } }
+async function trMandarMao(i) { const l = tr.lug[i], g = gente.get(l.k); if (!l.npc && g?.pk) mandar({ a:'mao', para: l.k, j: tr.id, m: tr.mao, d: await cifrar(await combinar(g.pk), te.encode(JSON.stringify(tr.maos[i]))) }); }
+function trMudou() { tr.seq = Math.max(Date.now(), tr.seq + 1); salvar('truco', tr); const p = trPub(); mandar({ a:'truco', t: p }); chegaTruco(p); pintarMestreTr(); }
+const trReenviar = () => { if (!tr) return; mandar({ a:'truco', t: trPub() }); if (tr.fase !== 'fim') tr.lug.forEach((_,i) => trMandarMao(i)); };
+function trDar() {
+  const b = Array.from({ length: 40 }, (_,i) => i); for (let i = 39; i; i--) { const j = sortear(i+1) - 1; [b[i],b[j]] = [b[j],b[i]]; }
+  tr.vira = b.pop(); tr.maos = tr.lug.map(() => [b.pop(), b.pop(), b.pop()]); tr.baralho = b; tr.mao++; tr.mesa = tr.lug.map(() => null); tr.rods = []; tr.vale = 1; tr.ult = -1; tr.pedido = null; tr.fase = 'mao'; tr.venc = -1;
+  tr.vez = tr.abre = (tr.mao - 1) % tr.lug.length; tr.msg = ''; tr.maos.forEach((_,i) => trMandarMao(i)); trMudou();
+}
+function trFimMao(t, porque) {
+  if (t >= 0) tr.pts[t] += tr.vale; tr.fase = t >= 0 && tr.pts[t] >= tr.alvo ? 'fim' : 'fimMao'; tr.pedido = null;
+  tr.msg = porque + (t < 0 ? ' Ninguém pontua.' : ' ' + timeNome(tr, t) + (tr.fase === 'fim' ? ': partida ganha!' : ': +' + tr.vale + (tr.vale > 1 ? ' pontos.' : ' ponto.'))); tr.ganhou = t; trMudou();
+  if (tr.fase === 'fimMao') trDepois(trDar, 4200);
+}
+const trDepois = (f, ms) => { clearTimeout(trRelogio); const id = tr.id; trRelogio = setTimeout(() => { if (tr?.id === id) f(); }, ms); };
+function quemLeva(r) { const [a,b,c] = r; if (r.length < 2) return null; if (a >= 0 && (b === a || b < 0)) return a; if (a < 0 && b >= 0) return b; if (r.length < 3) return null; return c >= 0 ? c : a >= 0 ? a : -1; }
+function trResolver() {
+  const f = tr.mesa.map(c => forca(c, tr.vira)), m = Math.max(...f), q = f.flatMap((x,i) => x === m ? [i] : []), empate = q.some(i => time(i) !== time(q[0]));
+  tr.rods.push(empate ? -1 : time(q[0])); tr.venc = empate ? -1 : q[0]; tr.msg = empate ? 'Rodada empatada.' : tr.lug[q[0]].nome + ' leva a rodada com ' + nomeCarta(tr.mesa[q[0]]) + '.'; tr.fase = 'mostra'; trMudou();
+  trDepois(trSeguir, 2300);
+}
+function trSeguir() { const g = quemLeva(tr.rods); if (g !== null) return trFimMao(g, g < 0 ? 'Tudo empatado.' : 'Fim da mão.'); if (tr.venc >= 0) tr.abre = tr.venc; tr.vez = tr.abre; tr.mesa = tr.lug.map(() => null); tr.venc = -1; tr.msg = ''; tr.fase = 'mao'; trMudou(); }
+const trPode = (v, i) => v.fase === 'mao' && v.vez === i && SOBE[v.vale] && v.ult !== time(i) && !v.pts.some(p => p >= v.alvo - 1 && v.alvo > 3);
+function trAcao(i, a) {                       // só roda no aparelho do mestre
+  if (!tr || i < 0 || !a || a.j !== tr.id || a.m !== tr.mao) return;
+  if (a.q === 'jogar') { if (tr.fase !== 'mao' || tr.vez !== i) return; const n = tr.maos[i].indexOf(a.c); if (n < 0) return; tr.maos[i].splice(n, 1); trMandarMao(i); tr.mesa[i] = a.c; tr.msg = ''; if (tr.mesa.every(c => c !== null)) trResolver(); else { tr.vez = (tr.vez + 1) % tr.lug.length; trMudou(); } }
+  else if (a.q === 'truco') { if (!trPode(tr, i)) return; tr.pedido = { i, t: time(i), val: SOBE[tr.vale] }; tr.fase = 'pedido'; tr.msg = tr.lug[i].nome + ': “' + GRITO[tr.pedido.val] + '”'; trMudou(); }
+  else if (tr.fase === 'pedido' && time(i) !== tr.pedido.t) {
+    const p = tr.pedido; if (a.q === 'corre') return trFimMao(p.t, tr.lug[i].nome + ' correu.');
+    if (a.q === 'aceita') { tr.vale = p.val; tr.ult = p.t; tr.pedido = null; tr.fase = 'mao'; tr.msg = tr.lug[i].nome + ' aceitou. A mão vale ' + tr.vale + '.'; trMudou(); }
+    else if (a.q === 'aumenta' && SOBE[p.val]) { tr.vale = p.val; tr.ult = p.t; tr.pedido = { i, t: time(i), val: SOBE[p.val] }; tr.msg = tr.lug[i].nome + ': “' + GRITO[tr.pedido.val] + '”'; trMudou(); }
+  }
+}
+async function trJogar(i, q, c) { const a = { j: trV.id, m: trV.mao, q, c }; if (mestre) return trAcao(i, a); const g = gente.get(mestreId); if (!g?.pk) return avisar('O mestre está sem conexão. Tente de novo.'); trMandei = trV.seq + ''; pintarTruco(); const seq = trV.seq, d = await cifrar(await combinar(g.pk), te.encode(JSON.stringify(a))); await enviar({ k:'jt', de: eu.id, d }, 1); setTimeout(() => { if (trV?.seq === seq) { trMandei = ''; pintarTruco(); } }, 3500); }
+async function chegaJogada(m) { const g = gente.get(m.de); if (!mestre || !tr || !g?.pk) return; trAcao(tr.lug.findIndex(l => l.k === m.de), JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); }
+function chegaTruco(t) {
+  if (!t) { if (trV) { trV = null; trMao = []; trAberto = false; pintarTruco(); } return; }
+  if (!Array.isArray(t.lug) || t.seq <= (trV?.seq || 0)) return; const nova = trV?.id !== t.id, antes = trV; trV = t; trMandei = ''; { const k = t.mesa[lugarDe(eu.id)]; if (k != null) trMao = trMao.filter(x => x !== k); }
+  if (nova) { trAberto = !!mestre || lugarDe(eu.id) >= 0; if (!trAberto && dentro) toque('Tem truco na mesa', () => { trAberto = true; pintarTruco(); }); }
+  if (som && audio && antes) { if (t.fase === 'pedido') [330,440,660].forEach((h,i) => tom(h, h*1.02, .3, .22, i*.09, 'square')); else if (t.mesa.filter(c => c !== null).length > antes.mesa.filter(c => c !== null).length) tom(190, 90, .3, .09, 0, 'triangle'); }
+  pintarTruco(antes);
+}
+async function chegaMao(a) { if (a.para !== eu.id) return; const g = gente.get(mestreId); if (!g?.pk) return; const l = JSON.parse(td.decode(await decifrar(await combinar(g.pk), a.d))); if (Array.isArray(l)) { trMao = l.filter(c => Number.isInteger(c) && c >= 0 && c < 40); trSeqMao = a.j + a.m; pintarTruco(); } }
+function carta(c, tag = 'span', cls = '') { const b = el(tag, null, 'carta ' + cls + (c == null ? '' : Math.floor(c/10) % 2 ? '' : ' v')); if (tag === 'button') b.type = 'button'; if (c != null) { b.append(VAL[c%10], el('i', NAI[Math.floor(c/10)])); b.setAttribute('aria-label', nomeCarta(c)); if (tag === 'span') b.setAttribute('role', 'img'); } return b; }
+const comoJoga = () => { const d = el('details'); d.append(el('summary', 'Como joga')); for (const x of ['Cada um recebe 3 cartas. Quem ganhar 2 rodadas leva a mão.', 'Ordem, da mais fraca para a mais forte: 4, 5, 6, 7, Q, J, K, A, 2, 3.', 'Uma carta fica virada na mesa. A seguinte a ela na ordem é a manilha, que ganha de todas. Virou 7, a manilha é Q. As suas aparecem com borda dourada.', 'Entre manilhas: ouros perde para espadas, que perde para copas, que perde para paus, o zap.', 'Na sua vez dá para gritar truco: a mão passa a valer 3. O outro lado aceita, corre e perde, ou pede 6. Vale blefar.', 'Se a primeira rodada empatar, quem ganhar a segunda leva a mão.']) d.append(el('p', x, 'fraco')); return d; };
+function pintarTruco(antes) {
+  const c = $('truco'), v = trV; $('volta').hidden = !v || trAberto; c.hidden = !v || !trAberto; if (!v) { $('trC').replaceChildren(); return; } if (!trAberto) return;
+  const aj = $('trC').querySelector('details')?.open, foco = document.activeElement?.dataset?.tr;
+  let eu1 = lugarDe(eu.id); if (mestre) { const meus = v.lug.flatMap((l,i) => l.npc ? [i] : []); eu1 = !meus.length ? -1 : meus.includes(v.vez) ? v.vez : v.pedido ? meus.find(i => time(i) !== v.pedido.t) ?? meus[0] : meus.includes(trPub.ult) ? trPub.ult : meus[0]; trPub.ult = eu1; }
+  const mao = mestre ? tr?.maos[eu1] || [] : trSeqMao === v.id + v.mao ? trMao : [], t = eu1 >= 0 ? time(eu1) : 0, espera = trMandei === v.seq + '';
+  const topo = el('div', null, 'trT'); topo.append(el('h2', 'Truco'), bt('Esconder', () => { trAberto = false; pintarTruco(); }));
+  const pl = el('div', null, 'trP'), lado = k => { const d = el('div', null, eu1 >= 0 && k === t ? 'meu' : ''); d.append(el('b', v.pts[k]), el('span', timeNome(v, k))); return d; }, va = el('div', null, v.vale > 1 ? 'vale' : ''); va.append(el('b', v.vale), el('span', 'vale a mão')); pl.append(lado(t), va, lado(1-t));
+  const m = el('div', null, 'trM'), vi = el('div', null, 'trV'), tx = el('span'); tx.append('Virou ' + nomeCarta(v.vira), el('br'), 'Manilha: ' + VAL[(v.vira%10+1)%10], el('br'), 'Vai até ' + v.alvo + (v.alvo > 1 ? ' pontos' : ' ponto')); vi.append(carta(v.vira), tx);
+  const js = el('div', null, 'trJ'); v.lug.forEach((l,i) => { const d = el('div', null, 'trL' + (v.fase === 'mao' && v.vez === i || v.pedido && time(i) !== v.pedido.t ? ' vez' : '')), k = v.mesa[i]; d.append(k === null ? carta(null, 'span', 'vaz') : carta(k, 'span', (i === v.venc ? 'ven ' : forca(k, v.vira) >= 20 ? 'man ' : '') + (antes && antes.id === v.id && antes.mesa[i] === null ? 'cai' : '')), el('strong', l.nome), el('small', v.qtd[i] + (v.qtd[i] === 1 ? ' carta' : ' cartas'))); js.append(d); });
+  const rd = el('small', v.rods.length ? 'Rodadas: ' + v.rods.map(r => r < 0 ? 'empate' : timeNome(v, r)).join(', ') : 'Primeira rodada', 'fraco'); m.append(vi, js, rd);
+  const s = el('p'); s.id = 'trS'; s.setAttribute('role', 'status'); const vezMinha = v.fase === 'mao' && v.vez === eu1 && !espera, respondo = v.fase === 'pedido' && eu1 >= 0 && t !== v.pedido.t && !espera;
+  s.textContent = v.fase === 'pedido' ? v.msg + (respondo ? ' E aí, aceita?' : ' Esperando a resposta.') : v.fase !== 'mao' ? v.msg : (v.msg ? v.msg + ' ' : '') + (vezMinha ? (mestre ? 'Vez de ' + v.lug[eu1].nome + ': escolha uma carta.' : 'Sua vez: toque em uma carta.') : 'Vez de ' + v.lug[v.vez].nome + '.');
+  const h = el('div', null, 'trH'); if (eu1 >= 0) for (const k of mao) { const b = carta(k, 'button', forca(k, v.vira) >= 20 ? 'man' : ''); b.disabled = !vezMinha; b.dataset.tr = k; b.onclick = () => trJogar(eu1, 'jogar', k); h.append(b); }
+  const bs = el('div', null, 'trB'); if (respondo) { bs.append(bt('Aceitar', () => trJogar(eu1, 'aceita'), 'forte'), bt('Correr', () => trJogar(eu1, 'corre'))); if (SOBE[v.pedido.val]) bs.append(bt('Pedir ' + SOBE[v.pedido.val], () => trJogar(eu1, 'aumenta'))); } else if (eu1 >= 0 && trPode(v, eu1) && !espera) bs.append(bt(GRITO[SOBE[v.vale]], () => trJogar(eu1, 'truco'), 'forte'));
+  const dt = comoJoga(); dt.open = !!aj; $('trC').replaceChildren(topo, pl, m, s, ...(h.children.length ? [h] : []), ...(bs.children.length ? [bs] : []), ...(mestre ? [trMestre()] : []), dt);
+  if (foco) $('trC').querySelector('[data-tr="' + foco + '"]')?.focus({ preventScroll: true });
+}
+/* só na tela do mestre: ver as mãos, trocar uma carta de quem trapaceou, encerrar */
+function trMestre() {
+  const g = el('div', null, 'trG cx'), b = el('div', null, 'chips'); b.append(bt(trMostra ? 'Esconder as mãos' : 'Ver as mãos', () => { trMostra = !trMostra; pintarTruco(); }), ...(tr?.fase === 'fim' ? [bt('Jogar de novo', () => trComecar(tr.lug, tr.alvo), 'forte')] : []), bt('Encerrar jogo', trEncerrar));
+  g.append(el('small', 'Só você vê esta parte', 'fraco')); if (trMostra && tr) tr.lug.forEach((l,i) => { const d = el('div'), c = el('span', null, 'mi'); c.append(...tr.maos[i].map(k => carta(k, 'span', forca(k, tr.vira) >= 20 ? 'man' : ''))); const x = bt('Trocar a pior carta', () => { const p = tr.maos[i].reduce((a,k) => forca(k, tr.vira) < forca(a, tr.vira) ? k : a); tr.maos[i][tr.maos[i].indexOf(p)] = tr.baralho.pop(); trMandarMao(i); trMudou(); }); x.disabled = !tr.maos[i].length || !tr.baralho.length || !['mao','pedido'].includes(tr.fase); d.append(el('strong', l.nome), c, x); g.append(d); });
+  g.append(b); return g;
+}
+function trComecar(lug, alvo) { clearTimeout(trRelogio); tr = { id: uid().slice(0,12), seq: 0, lug, alvo, pts: [0,0], mao: 0 }; trAberto = true; trDar(); }
+function trEncerrar() { clearTimeout(trRelogio); tr = null; salvar('truco', null); mandar({ a:'truco', t: null }); chegaTruco(null); pintarMestreTr(); }
+function trVoltar() { const g = lerLocal('truco'); if (!g?.lug || !g.maos) return; tr = g; trV = null; chegaTruco(trPub()); trAberto = false; pintarTruco(); if (tr.fase === 'mostra') trDepois(trSeguir, 1500); else if (tr.fase === 'fimMao') trDepois(trDar, 2500); }
+let desenhoTr = '';
+function pintarMestreTr() {
+  if (!mestre) return; const c = $('sCar'), js = jogadores(), nome = g => (g.f?.p || g.nome).split(' ')[0]; for (const k of trEscolha) if (!gente.has(k)) trEscolha.delete(k);
+  const des = JSON.stringify([!!tr, tr?.pts, js.map(([k,g]) => [k, nome(g), g.nome]), [...trEscolha], trNpcs, trAlvo]); if (des === desenhoTr) return; desenhoTr = des;
+  if (tr) { c.replaceChildren(el('p', timeNome(tr, 0) + ' ' + tr.pts[0] + ' x ' + tr.pts[1] + ' ' + timeNome(tr, 1)), bt('Abrir a mesa', () => { trAberto = true; pintarTruco(); }, 'forte'), bt('Encerrar jogo', trEncerrar)); return; }
+  const marca = (txt, on, f) => { const b = bt(txt, () => { f(); pintarMestreTr(); }); b.setAttribute('aria-pressed', on); return b; }, grupo = (t, ...x) => { const d = el('div', null, 'cx'), l = el('div', null, 'chips'); l.append(...x); d.append(el('strong', t), l); return d; };
+  const n = trEscolha.size + trNpcs, ok = trEscolha.size && (n === 2 || n === 4), ir = bt('Dar as cartas', () => { const p = [...trEscolha].map(k => ({ k, nome: nome(gente.get(k)), de: gente.get(k).nome })), q = ['Seu Jair','Freguês'].slice(0, trNpcs).map((x,i) => ({ k: 'npc' + i, nome: x, npc: true })); trComecar(n === 4 && trNpcs === 2 && p.length === 2 ? [p[0], q[0], p[1], q[1]] : [...p, ...q], trAlvo); }, 'forte'); ir.disabled = !ok;
+  c.replaceChildren(el('p', 'Escolha 2 pessoas para um contra um, ou 4 para duplas. Você joga pelo Seu Jair.', 'fraco'), grupo('Quem joga', ...(js.length ? js.map(([k,g]) => marca(nome(g), trEscolha.has(k), () => trEscolha.has(k) ? trEscolha.delete(k) : trEscolha.add(k))) : [el('span', 'Ninguém entrou ainda.', 'fraco')])),
+    grupo('Da casa', marca('Ninguém', trNpcs === 0, () => trNpcs = 0), marca('Seu Jair', trNpcs === 1, () => trNpcs = 1), marca('Seu Jair e um freguês', trNpcs === 2, () => trNpcs = 2)), grupo('Vai até', ...[[3,'3 pontos, rápido'],[6,'6 pontos'],[12,'12, inteira']].map(([x,t]) => marca(t, trAlvo === x, () => trAlvo = x))),
+    el('p', ok ? (n === 4 ? 'Em duplas: o 1º joga com o 3º e o 2º com o 4º, na ordem em que você marcou.' : 'Um contra um.') : n > 4 ? 'Passou de 4. Tire alguém.' : n === 3 ? 'Com 3 não dá: ponha ou tire alguém.' : 'Falta gente na mesa.', 'fraco'), ir);
+}
+$('volta').onclick = () => { trAberto = true; pintarTruco(); };
+function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); pedT = lerLocal('pedido'); trVoltar(); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
 
 /* ---------- sons: feitos na hora, sem arquivo ---------- */
 let audio, ruido, saida;
