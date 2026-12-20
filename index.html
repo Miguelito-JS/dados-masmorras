@@ -770,7 +770,7 @@ function anotar(r) {
   const v = el('span');
   c.dados.forEach((d,k) => { if (k) v.append(', '); v.append(el(d.vale ? 'span' : 's', d.v)); });
   const h = new Date(r.quando).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
-  li.append(v, el('small', c.formula + ', às ' + h + (r.secreta ? (r.nome === eu.nome ? ', só você viu' : ', em segredo, só você viu') : '') + (c.nat === 20 ? ', 20 natural' : c.nat === 1 ? ', 1 natural' : '')));
+  li.append(v, el('small', c.formula + ', às ' + h + (r.secreta ? (mestre ? (r.nome === eu.nome ? ', só você viu' : ', em segredo, só você viu') : ', só você e o mestre viram') : '') + (c.nat === 20 ? ', 20 natural' : c.nat === 1 ? ', 1 natural' : '')));
   $('lista').insertBefore(li, $('lista').children[i] || null);
   while ($('lista').children.length > 100) $('lista').lastChild.remove();
   if (r.ini) iniRecebe(r);
@@ -780,7 +780,7 @@ function anotar(r) {
 function faixa(r) {
   const c = calcular(r), f = $('faixa');
   f.className = c.classe;
-  f.replaceChildren(el('b', c.total), el('span', r.nome + (r.rotulo ? ', ' + r.rotulo : '') + (r.secreta ? ', em segredo' : '') + (c.nat === 20 ? ': 20 natural!' : c.nat === 1 ? ': 1 natural' : '')));
+  f.replaceChildren(el('b', c.total), el('span', r.nome + (r.rotulo ? ', ' + r.rotulo : '') + (r.secreta ? (mestre || r.nome !== eu.nome ? ', em segredo' : ', em segredo, só você e o mestre veem') : '') + (c.nat === 20 ? ': 20 natural!' : c.nat === 1 ? ': 1 natural' : '')));
 }
 
 /* ---------- fila: uma rolagem por vez na mesa ---------- */
@@ -965,11 +965,9 @@ function lancar(f, lance, ini, x = {}) { verMesa(); abrirPop(null);
   const r = { id: uid(), nome: eu.nome, pele: eu.pele, ...p, lance: validarLance(lance), dados: tipos.map(t => ({ t, v: sortear(t) })), semente: sortear(2**31), quando: Date.now() };
   if (ini) r.ini = ini; if (x.ped) r.ped = x.ped; x.depois?.(r);
   if ($('secreta').checked && !ini && !x.ped) {
-    if (!mestre) {      // do jogador: só o mestre vê o resultado; ele mesmo fica só com o aviso
+    if (!mestre) {      // do jogador: só ele e o mestre veem; vai cifrada só para o mestre
       const g = gente.get(mestreId); if (!g?.pk) { ultima = 0; avisar('O mestre não está na mesa agora. A rolagem secreta não foi feita.'); return false; }
       (async () => enviar({ k:'oculta', de: eu.id, d: await cifrar(await combinar(g.pk), te.encode(JSON.stringify(r))) }, 1))();
-      const c = { id: r.id, nome: r.nome, pele: r.pele, rotulo: r.rotulo, quando: r.quando, secreta: true, cega: true, n: tipos.length }; vistos.add(c.id); anotar(c);
-      $('faixa').className = ''; $('faixa').replaceChildren(el('b', '?'), el('span', 'Rolagem secreta: só o mestre vê o resultado')); return true;
     }
     r.secreta = true;
   } else enviar({ k:'rolou', de: eu.id, r });
@@ -1555,7 +1553,7 @@ const proxima = () => { const p = filaPistas.shift(); p ? verPista(p) : (aberta 
 function fecharPista() { $('piC').replaceChildren(); if (endereco) { URL.revokeObjectURL(endereco); endereco = null; } proxima(); }
 let respondo = null;      // mestre: { nome } de quem está recebendo a resposta
 function pintarMsg() {
-  $('secreta').closest('label').lastChild.textContent = mestre ? ' Rolagem secreta (só eu vejo)' : ' Rolagem secreta (só o mestre vê)';
+  $('secreta').closest('label').lastChild.textContent = mestre ? ' Rolagem secreta (só eu vejo)' : ' Rolagem secreta (só eu e o mestre vemos)';
   const pode = mestre ? !!respondo : gente.has(mestreId); $('msgF').hidden = !!mestre && !respondo; $('msgX').hidden = !respondo;
   $('msgL').textContent = respondo ? 'Responder para ' + respondo.nome : 'Mensagem para o mestre'; $('msgE').textContent = respondo ? 'Enviar resposta' : 'Enviar para o mestre'; $('msgT').placeholder = respondo ? 'Só ' + respondo.nome + ' vai ler' : 'Só o mestre vai ler';
   $('msgE').disabled = !pode; if (!mestre) $('msgS').textContent = pode ? '' : 'O mestre não está na mesa agora.';
