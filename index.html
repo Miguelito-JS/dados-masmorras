@@ -144,7 +144,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
  #app{grid-template:auto minmax(0,1fr) auto 40dvh/minmax(0,1fr);grid-template-areas:"topo" "mesa" "abas" "ctl"}
  #log{grid-area:ctl}
  header{padding:6px 12px;gap:12px}header img{width:124px;height:44px}
- header>#gente,#perso,#som,#copiar{display:none}#estado{margin-left:auto}
+ header>#gente,#perso,#som,#efe,#copiar{display:none}#estado{margin-left:auto}
  #abas{grid-area:abas;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 12px 2px;padding:4px;background:var(--campo);border-radius:14px}
  #abas button{min-height:46px;border:0;border-radius:11px;background:none;font-weight:700;font-size:17px}
  #abas [aria-pressed=true]{background:linear-gradient(90deg,#b4122a,#7a2bd0)}
@@ -400,23 +400,52 @@ details.cx[open]>summary{margin-bottom:10px}
 .perdeu.roxo{text-shadow:0 0 6px #7a4bff,0 0 16px #7a4bff,0 2px 3px #000}
 @keyframes perdeu{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}18%{opacity:1;transform:translate(-50%,0) scale(1.25)}35%{transform:translate(-50%,-4px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 #abalo{position:fixed;inset:0;z-index:4;pointer-events:none;visibility:hidden}
-#abalo.bate{visibility:visible;animation:golpe .7s ease-out}#abalo.surta{visibility:visible;animation:vertigem .95s ease-in-out}
-#morte{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;color:var(--texto);background:radial-gradient(ellipse at 50% 42%,#4a0410 0,#1a0208 48%,#050103 82%);text-align:center;overflow:auto}
-#morte[open]{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;animation:moFundo 1.3s ease-out}
-#morte::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 50px #000;animation:moPulso 1.6s ease-in-out 3}
-#morte>*{position:relative;z-index:1}
-#moR .ret{position:relative;width:min(230px,34vh);aspect-ratio:1;filter:grayscale(1) contrast(1.15) brightness(.72);animation:moRosto 2.2s ease-out}
-#moT{font-size:clamp(44px,12vw,104px);line-height:1;color:#ff2c46;text-transform:uppercase;text-shadow:0 0 26px #e0182f,0 4px 0 #2c0209;animation:moNome 2s cubic-bezier(.2,.7,.2,1)}
+#abalo.bate{visibility:visible;background:radial-gradient(ellipse at center,#ff1f3d33 20%,#ff1f3dcc 100%);will-change:opacity;animation:golpe .7s ease-out}#abalo.surta{visibility:visible;animation:vertigem .95s ease-in-out}
+@keyframes golpe{0%{opacity:.5}25%{opacity:1}100%{opacity:0}}
+/* morte e insanidade: só se mexe o que a placa de vídeo move de graça (posição e transparência), para não travar em PC fraco */
+#fimT{--f1:#4a0410;--f2:#1a0208;--f3:#050103;--c1:#ff2c46;--c2:#e0182f;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;color:var(--texto);background:radial-gradient(ellipse at 50% 42%,var(--f1) 0,var(--f2) 48%,var(--f3) 82%);text-align:center;overflow:hidden auto}
+#fimT.louca{--f1:#35106e;--f2:#12042c;--f3:#04010a;--c1:#b78bff;--c2:#7a35ff}
+#fimT::backdrop{background:#050103}
+#fimT[open]{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px}
+#fimT::before,#fimT::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:0;will-change:opacity}
+#fimT::before{background:radial-gradient(ellipse at center,#0000 35%,var(--c2) 130%);animation:ftPulso 1.6s ease-in-out 3}
+#fimT.louca::before{animation:ftPulso 2.7s ease-in-out infinite}
+#fimT::after{background:var(--c2);z-index:3;animation:ftClarao .9s ease-out}
+#fimT>*{position:relative;z-index:1}
+#moO{position:fixed!important;inset:0;z-index:0!important;overflow:hidden;pointer-events:none}
+#moR{position:relative;width:min(230px,34vh);aspect-ratio:1;will-change:transform;animation:ftRosto 2s cubic-bezier(.2,.7,.2,1)}
+#moR .ret{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#moR .ret:first-child{filter:grayscale(1) contrast(1.15) brightness(.72)}
+#moR .ret+.ret{opacity:0;will-change:opacity;animation:ftCor 2.2s ease-out}
+.louca #moR .ret:first-child{filter:none}
+.louca #moR .ret+.ret{opacity:.4;filter:hue-rotate(150deg);will-change:transform;animation:ftVulto 1.9s steps(1) infinite}
+.louca #moR .ret+.ret+.ret{filter:hue-rotate(-70deg);animation-duration:2.6s;animation-direction:reverse}
+#moT{position:relative;font-size:clamp(38px,10.5vw,100px);line-height:1;color:var(--c1);text-transform:uppercase;text-shadow:0 0 22px var(--c2),0 4px 0 #0008;will-change:transform,opacity;animation:ftNome 1.8s cubic-bezier(.2,.7,.2,1)}
+.louca #moT{font-size:clamp(34px,8.6vw,92px)}
+.louca #moT::before,.louca #moT::after{content:attr(data-t);position:absolute;inset:0;color:#ff2c6a;text-shadow:none;opacity:.55;z-index:-1;will-change:transform;animation:ftVulto 1.3s steps(1) infinite}
+.louca #moT::after{color:#3d8bff;animation-duration:1.7s;animation-direction:reverse}
 #moN{margin:0;font-size:20px;color:#e9dff5}
-#moB{margin-top:14px;padding:8px 26px;background:#1b0209;border-color:#e0182f;animation:moBotao 2.6s}
-@keyframes moFundo{0%{opacity:0;background-color:#e0182f}12%{opacity:1}}
-@keyframes moPulso{0%,100%{box-shadow:inset 0 0 160px 50px #000}30%{box-shadow:inset 0 0 200px 70px #a00d22}}
-@keyframes moRosto{from{filter:grayscale(0) contrast(1.3) brightness(1.6);transform:scale(1.18)}}
-@keyframes moNome{0%,25%{opacity:0;letter-spacing:.35em;filter:blur(10px)}100%{letter-spacing:0;filter:none}}
-@keyframes moBotao{0%,75%{opacity:0}}
-@keyframes golpe{0%{box-shadow:inset 0 0 0 0 #ff1f3d;background:#ff1f3d66}100%{box-shadow:inset 0 0 130px 30px #ff1f3d00;background:#ff1f3d00}30%{box-shadow:inset 0 0 130px 30px #ff1f3dbb}}
-/* aparelho fraco: a mesma vertigem, sem os filtros pesados na tela inteira */
-.leve #abalo.surta{animation-name:vertigemL}@keyframes vertigemL{0%,100%{background:#6a3cff00}18%{background:#6a3cff77;transform:translateX(10px)}40%{background:#c02fe855;transform:translateX(-12px)}62%{background:#2f57e877}82%{background:#6a3cff44;transform:translateX(6px)}}
+#moB{margin-top:14px;padding:8px 26px;background:#12020a;border-color:var(--c2);animation:ftBotao 2.4s}
+.vulto{position:absolute;width:var(--w);aspect-ratio:2;will-change:transform,opacity;animation:ftOlho var(--d) ease-in-out var(--a) infinite both}
+.vulto svg{width:100%;height:100%;display:block}
+.sussurro{position:absolute;font:700 var(--w)/1.1 var(--titulo);color:#cdb6ff;white-space:nowrap;will-change:transform,opacity;animation:ftSussurro var(--d) ease-in-out var(--a) infinite both}
+@keyframes ftPulso{0%,100%{opacity:0}30%{opacity:.75}}
+@keyframes ftClarao{from{opacity:.9}to{opacity:0}}
+@keyframes ftCor{0%,20%{opacity:1}100%{opacity:0}}
+@keyframes ftRosto{from{transform:scale(1.25)}}
+@keyframes ftNome{0%,20%{opacity:0;transform:scale(1.5)}100%{opacity:1;transform:none}}
+@keyframes ftBotao{0%,70%{opacity:0}}
+@keyframes ftVulto{0%,100%{transform:translate(0,0)}12%{transform:translate(-9px,3px)}20%{transform:translate(7px,-4px)}28%{transform:translate(0,0)}55%{transform:translate(12px,2px) skewX(-6deg)}62%{transform:translate(-5px,-3px)}70%{transform:translate(0,0)}}
+@keyframes ftOlho{0%,100%{opacity:0;transform:scaleY(0)}14%{opacity:1;transform:scaleY(1)}44%{transform:scaleY(1) translateX(4%)}48%{transform:scaleY(.08)}52%{transform:scaleY(1) translateX(-4%)}82%{opacity:1;transform:scaleY(1)}92%{opacity:0;transform:scaleY(0)}}
+@keyframes ftSussurro{0%,100%{opacity:0;transform:translateX(-12px)}35%,60%{opacity:.5;transform:translateX(0)}}
+/* aparelho fraco: os mesmos golpes, sem filtros e sombras redesenhados a cada quadro */
+.fraco #abalo.surta{animation-name:vertigemL;will-change:transform,opacity;background:linear-gradient(115deg,#6a3cffaa,#c02fe877,#2f57e8aa)}
+@keyframes vertigemL{0%,100%{opacity:0}18%{opacity:.9;transform:translateX(10px)}40%{opacity:.45;transform:translateX(-12px)}62%{opacity:1;transform:none}82%{opacity:.35;transform:translateX(6px)}}
+.fraco .ret.bate{animation-name:bateL}.fraco .ret.surta{animation-name:surtaL}.fraco .vb.bate{animation-name:barraL}.fraco .vb.surta{animation-name:barraSL}
+@keyframes bateL{0%,100%{transform:none}12%{transform:translate(-10px,3px) rotate(-6deg) scale(1.06)}28%{transform:translate(9px,-3px) rotate(5deg)}45%{transform:translate(-6px,2px) rotate(-3deg)}65%{transform:translate(4px,0) rotate(2deg)}}
+@keyframes surtaL{0%,100%{transform:none}20%{transform:skewX(14deg) scaleX(1.12)}45%{transform:skewX(-16deg) scaleX(.9)}70%{transform:skewX(8deg)}}
+@keyframes barraL{0%,100%{transform:none}15%{transform:translateX(-7px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(2px)}}
+@keyframes barraSL{0%,100%{transform:none}20%{transform:skewX(8deg)}45%{transform:skewX(-9deg)}70%{transform:skewX(4deg)}}
 @keyframes vertigem{0%,100%{backdrop-filter:none;background:#6a3cff00}18%{backdrop-filter:hue-rotate(90deg) blur(3px) contrast(1.5);background:#6a3cff44;transform:translateX(10px)}40%{backdrop-filter:hue-rotate(-100deg) saturate(2.5);transform:translateX(-12px)}62%{backdrop-filter:blur(5px) invert(.25);background:#2f57e833}82%{backdrop-filter:hue-rotate(60deg) blur(1px);transform:translateX(6px)}}
 #toque{position:fixed;z-index:5;top:66px;left:50%;translate:-50% 0;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:14px;border-color:#b68cff;background:linear-gradient(90deg,#7c0f25,#4b2490 60%,#2443bd);color:#fff;font-size:18px;box-shadow:0 10px 30px #000c;animation:surge .3s ease-out}
 #toque span{text-decoration:underline;text-underline-offset:3px}
@@ -556,7 +585,7 @@ button:active:not(:disabled){transform:scale(.96)}
 /* PC e tablet, tela estendida: só a mesa e os personagens */
 @media(min-width:601px){
  #app.larga{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"topo" "mesa"}
- .larga #ctl:not(.folha),.larga #log:not(.folha),.larga #abas,.larga #perso,.larga #som,.larga #copiar{display:none}
+ .larga #ctl:not(.folha),.larga #log:not(.folha),.larga #abas,.larga #perso,.larga #som,.larga #efe,.larga #copiar{display:none}
  .larga #elenco{justify-content:center;gap:clamp(4px,1.5vw,30px);padding:8px 24px 14px}
  .larga .per{max-width:230px}.larga .ret{width:min(100%,21dvh,210px)}
  .larga .per strong{font-size:clamp(15px,1.2vw,21px)}.larga .per .st{font-size:clamp(14px,1vw,17px)}.larga .ret .n{font-size:clamp(22px,2vw,36px)}.larga .ret .n small{font-size:13px}
@@ -573,6 +602,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <span id="estado" role="status">Conectando…</span>
   <button id="perso" type="button">Meus dados</button>
   <button id="som" type="button" aria-pressed="true">Som</button>
+  <button id="efe" type="button">Efeitos</button>
   <button id="copiar" type="button">Copiar link</button>
   <button type="button" id="estender" aria-pressed="false" aria-label="Estender a tela"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M9 9 2 2M2 7.5V2h5.5"/></g><g><path d="M15 9l7-7M16.5 2H22v5.5"/></g><g><path d="M9 15l-7 7M2 16.5V22h5.5"/></g><g><path d="M15 15l7 7M22 16.5V22h-5.5"/></g></svg></button>
   <button id="menu" type="button" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
@@ -627,9 +657,9 @@ button:active:not(:disabled){transform:scale(.96)}
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
 <div id="cartoes" aria-live="polite"></div>
 <div id="abalo" aria-hidden="true"></div>
-<dialog id="morte" aria-labelledby="moT"><div id="moR"></div><h2 id="moT">Você morreu</h2><p id="moN"></p><button type="button" id="moB">Continuar na mesa</button></dialog>
+<dialog id="fimT" aria-labelledby="moT"><div id="moO" aria-hidden="true"></div><div id="moR"></div><h2 id="moT">Você morreu</h2><p id="moN"></p><button type="button" id="moB">Continuar na mesa</button></dialog>
 <button type="button" id="toque" role="status" hidden></button>
-<div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><button type="button" class="leve inst" hidden>Instalar como app</button><p class="comoInst" hidden></p><h2>Na mesa</h2><p id="naMesa"></p></div></div>
+<div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gEfe"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><button type="button" class="leve inst" hidden>Instalar como app</button><p class="comoInst" hidden></p><h2>Na mesa</h2><p id="naMesa"></p></div></div>
 <div id="entrar"><form id="login" autocomplete="off">
  <img class="logo" alt="Masmorras Paranormais">
  <div class="modo" id="modo2"><button type="button" id="mdJog">Jogador</button><button type="button" id="mdMes">Mestre</button></div>
@@ -1007,7 +1037,7 @@ $('fechaF').onclick = fecharFolha;
 function gaveta(v) { if ($('gaveta').hidden === !v) return; $('gaveta').hidden = !v; $('menu').setAttribute('aria-expanded', v); if (v) { $('gSom').textContent = som ? 'Desligar som' : 'Ligar som'; $('fechaG').focus(); } }
 $('menu').onclick = () => gaveta(true); $('fechaG').onclick = () => { gaveta(false); $('menu').focus(); };
 $('gaveta').onclick = e => { if (e.target === $('gaveta')) gaveta(false); };
-$('gPerso').onclick = () => { gaveta(false); $('perso').click(); }; $('gSom').onclick = () => { $('som').click(); gaveta(false); };
+$('gPerso').onclick = () => { gaveta(false); $('perso').click(); }; $('gEfe').onclick = () => $('efe').click(); $('gSom').onclick = () => { $('som').click(); gaveta(false); };
 $('gCopiar').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('gCopiar').textContent = 'Link copiado'; } catch { $('gCopiar').textContent = 'Copie da barra de endereço'; } setTimeout(() => $('gCopiar').textContent = 'Copiar link da mesa', 2000); };
 for (const b of document.querySelectorAll('[data-a]')) b.onclick = () => aba(b.dataset.a);
 
@@ -1034,6 +1064,12 @@ aba('teste');
 
 const pintarSom = () => { $('som').textContent = som ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', som); };
 $('som').onclick = () => { som = !som; salvar('som', som); pintarSom(); };
+/* efeitos: no automático o site mede a velocidade do aparelho; quem quiser escolhe na mão */
+const EFEITOS = { auto: 'Efeitos: automático', leve: 'Efeitos: leves', cheio: 'Efeitos: completos' };
+let efeitos = EFEITOS[lerLocal('efeitos')] ? lerLocal('efeitos') : 'auto';
+const pintarEfeitos = () => { $('efe').textContent = $('gEfe').textContent = EFEITOS[efeitos]; $('efe').title = 'Se a mesa travar, escolha leves'; if (!cena) document.documentElement.classList.toggle('fraco', efeitos === 'leve'); };
+$('efe').onclick = () => { const k = Object.keys(EFEITOS); efeitos = k[(k.indexOf(efeitos)+1)%k.length]; salvar('efeitos', efeitos); pintarEfeitos(); cena?.modo(); };
+pintarEfeitos();
 $('copiar').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); $('copiar').textContent = 'Copiado'; }
   catch { $('copiar').textContent = 'Copie da barra de endereço'; }
@@ -1216,18 +1252,30 @@ function mudarVista(v) {
 const sacode = (d, cls) => { d.classList.remove('bate', 'surta'); void d.offsetWidth; d.classList.add(cls); setTimeout(() => d.classList.remove(cls), 1000); };
 let minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA };
 function sentir() {      // a tela de quem levou o golpe também sente
-  const a = minhaAntes; minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA }; if (!a || !minha || a.id !== minha.id || !dentro) { if (!minha || minha.pvA > 0) morrer(false); return; }
-  if (minha.pvA > 0) morrer(false); else if (a.pv > 0) morrer(true);
+  const a = minhaAntes; minhaAntes = minha && { id: minha.id, pv: minha.pvA, san: minha.sanA }; if (!a || !minha || a.id !== minha.id || !dentro) { if (!minha || minha.id !== a?.id) tomada(''); return; }
+  if (fimDe === 'morte' && minha.pvA > 0 || fimDe === 'louca' && minha.sanA > 0) tomada('');
+  if (minha.pvA <= 0) { if (a.pv > 0) tomada('morte'); } else if (minha.sanA <= 0 && a.san > 0) tomada('louca');
   if (minha.pvA < a.pv) { sacode($('abalo'), 'bate'); navigator.vibrate?.(160); } else if (minha.sanA < a.san) { sacode($('abalo'), 'surta'); navigator.vibrate?.([60,50,60,50,120]); }
 }
-/* vida em zero: a tela do próprio jogador é tomada; se ele for curado, ela some sozinha */
-function morrer(vai) {
-  const d = $('morte'); if (!vai) { if (d.open) d.close(); return; } if (d.open) return;
-  $('moR').replaceChildren(retrato(minha.id, '-f')); $('moN').textContent = minha.nome + ' ficou sem vida'; d.showModal(); $('moB').focus();
-  navigator.vibrate?.([220,120,220,320,900]);
-  if (som && audio) { [0,.16,.85,1.01,1.9,2.06].forEach((t,i) => tom(i%2 ? 62 : 78, 34, .55-t*.12, .22, t)); tom(220, 55, .2, 2.6, 2.5, 'triangle'); tom(110, 41, .25, 2.8, 2.5); }
+/* vida ou sanidade em zero: a tela do próprio jogador é tomada; se ele se recuperar, ela some sozinha */
+const SUSSURROS = ['ele está atrás de você','não feche os olhos','você já esteve aqui','a porta nunca abriu','eles sabem o seu nome','isso não é a sua mão','volte para baixo','quem está rindo?'];
+let fimDe = '';
+function tomada(qual) {
+  const d = $('fimT'); if (!qual) { if (d.open) d.close(); fimDe = ''; $('moO').replaceChildren(); return; } if (fimDe === qual && d.open) return;
+  fimDe = qual; const louca = qual === 'louca', t = louca ? 'Você enlouqueceu' : 'Você morreu'; d.className = louca ? 'louca' : '';
+  $('moR').replaceChildren(...(louca ? ['-s','-s','-s'] : ['-f','-f']).map(c => retrato(minha.id, c)));
+  $('moT').textContent = $('moT').dataset.t = t; $('moN').textContent = minha.nome + (louca ? ' perdeu toda a sanidade' : ' ficou sem vida');
+  const sorte = (a, b) => a + Math.random()*(b-a), o = []; if (louca) {
+    /* olhos e sussurros ficam nas bordas, longe do texto */
+    for (const [x,y] of [[2,6],[20,3],[66,4],[84,12],[4,74],[24,87],[62,86],[82,72]]) { const e = el('div', null, 'vulto'); e.innerHTML = '<svg viewBox="0 0 100 50"><path d="M2 25Q50-16 98 25Q50 66 2 25z" fill="#e9defc"/><circle cx="50" cy="25" r="16" fill="#7a1dd6"/><ellipse cx="50" cy="25" rx="4" ry="14" fill="#08010f"/></svg>'; e.style.cssText = `left:${x+sorte(0,3)}%;top:${y+sorte(0,4)}%;--w:${sorte(46,92)|0}px;--d:${sorte(4,7).toFixed(1)}s;--a:${sorte(.3,3).toFixed(1)}s`; o.push(e); }
+    [...SUSSURROS].sort(() => Math.random()-.5).slice(0,6).forEach((x,i) => { const e = el('span', x, 'sussurro'); e.style.cssText = `${i%2 ? 'right' : 'left'}:${sorte(2,9)}%;top:${[13,19,25,78,85,92][i]}%;--w:${sorte(14,20)|0}px;--d:${sorte(4,7).toFixed(1)}s;--a:${sorte(.8,4).toFixed(1)}s`; o.push(e); });
+  } $('moO').replaceChildren(...o);
+  if (!d.open) d.showModal(); $('moB').focus(); navigator.vibrate?.(louca ? [60,40,60,40,60,200,400,80,60,40,700] : [220,120,220,320,900]);
+  if (!som || !audio) return;
+  if (louca) { [233,247,311,330].forEach((f,i) => tom(f, f*(i%2 ? 1.5 : .5), .1, 3.4, i*.18, 'sawtooth')); tom(58, 41, .4, 3.8); [1400,1750,1180,2100,1560].forEach((f,i) => tom(f, f*.6, .05, .35, .9+i*.47, 'triangle')); }
+  else { [0,.16,.85,1.01,1.9,2.06].forEach((t,i) => tom(i%2 ? 62 : 78, 34, .55-t*.12, .22, t)); tom(220, 55, .2, 2.6, 2.5, 'triangle'); tom(110, 41, .25, 2.8, 2.5); }
 }
-$('moB').onclick = () => morrer(false);
+$('moB').onclick = () => tomada(''); $('fimT').addEventListener('close', () => { if (!$('fimT').open) { fimDe = ''; $('moO').replaceChildren(); } });
 const revelar = ids => { if (!mestre) return; const v = { seq: Math.max(Date.now(), vista.seq+1), ids }; mudarVista(v); mandar({ a:'vista', ...v }); };
 const trocarVista = id => revelar(aVista(id) ? vista.ids.filter(x => x !== id) : [...vista.ids, id]);
 function pintarElenco() {
@@ -2063,7 +2111,7 @@ async function criarCena() {
       cam.position.set(0, d*.985, d*.174); cam.lookAt(0,0,0); cam.updateMatrixWorld();
       if ([[-1,-1],[1,-1],[-1,1],[1,1]].every(([x,z]) => { const p = V(x*(hw+e), alt, z*(hh+e)).project(cam); return Math.abs(p.x) < 1 && Math.abs(p.y) < 1; })) break;
     }
-    desenhar();
+    fotografar(); desenhar();
   }
 
   /* --- sólidos --- */
@@ -2214,18 +2262,30 @@ async function criarCena() {
 
   let malhas = [], dadosMesa = [];
   const poses = f => malhas.forEach((m,i) => { m.position.set(f[i][0],f[i][1],f[i][2]); m.quaternion.set(f[i][3],f[i][4],f[i][5],f[i][6]); });
-  function desenhar() { rd.render(cn, cam); }
+  /* modo leve: a mesa é desenhada uma vez e vira uma foto de fundo; a cada quadro só os dados são refeitos */
+  const parados = [chao, marca, ...bordas], fundo = cn.background; let foto = null; const manchas = [];
+  const mBr = document.createElement('canvas'); mBr.width = mBr.height = 64; { const g = mBr.getContext('2d'), d = g.createRadialGradient(32,32,4,32,32,32); d.addColorStop(0,'#000d'); d.addColorStop(.5,'#0008'); d.addColorStop(1,'#0000'); g.fillStyle = d; g.fillRect(0,0,64,64); }
+  const matM = new T.MeshBasicMaterial({ map: new T.CanvasTexture(mBr), transparent: true, depthWrite: false, toneMapped: false }), geoM = new T.PlaneGeometry(1,1);
+  function fotografar() {
+    foto?.dispose(); foto = null; cn.background = fundo; parados.forEach(m => m.visible = true); manchas.forEach(m => m.visible = false); if (nivel < NIVEIS.length-1) return;
+    malhas.forEach(m => m.visible = false); rd.render(cn, cam); const c = document.createElement('canvas'); c.width = rd.domElement.width; c.height = rd.domElement.height; c.getContext('2d').drawImage(rd.domElement, 0, 0);
+    foto = new T.CanvasTexture(c); foto.colorSpace = T.SRGBColorSpace; foto.minFilter = T.LinearFilter; foto.generateMipmaps = false; cn.background = foto; parados.forEach(m => m.visible = false); malhas.forEach(m => m.visible = true);
+  }
+  function desenhar() {
+    if (foto) { malhas.forEach((m,i) => { let s = manchas[i]; if (!s) { s = manchas[i] = new T.Mesh(geoM, matM); s.rotation.x = -Math.PI/2; s.renderOrder = -1; cn.add(s); } const y = Math.max(0, m.position.y-1), t = 2.7+y*.35; s.visible = true; s.position.set(m.position.x+.25+y*.4, .02, m.position.z+.2+y*.3); s.scale.set(t, t, 1); }); for (let i = malhas.length; i < manchas.length; i++) manchas[i].visible = false; }
+    rd.render(cn, cam);
+  }
   const respirar = () => new Promise(k => { const c = new MessageChannel(); c.port1.onmessage = k; c.port2.postMessage(0); });
 
   /* aparelho fraco: baixa a qualidade sozinho até a animação ficar lisa */
-  const NIVEIS = [[1.6e6,1024],[9e5,1024],[4.5e5,512],[2.5e5,0]];   // pontos desenhados, tamanho da sombra
+  const NIVEIS = [[1.6e6,1024],[9e5,1024],[4.5e5,512],[2.2e5,0]];   // pontos desenhados, tamanho da sombra
   /* celular e aparelho modesto já começam no modo leve */
   let nivel = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 ? 1 : 0, antesDe = 0, travado = false;
   /* sem placa de vídeo, quem desenha é o processador: começa no modo mais leve */
   try { const gl = rd.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); if (/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) { nivel = NIVEIS.length-1; travado = true; } } catch {}
-  const nitidez = (w, h) => Math.min(devicePixelRatio, Math.max(.75, Math.sqrt(NIVEIS[nivel][0]/(w*h))));
+  const nitidez = (w, h) => Math.min(devicePixelRatio, Math.max(nivel === NIVEIS.length-1 ? .5 : .75, Math.sqrt(NIVEIS[nivel][0]/(w*h))));
   function qualidade() {
-    const sombra = NIVEIS[nivel][1]; document.documentElement.classList.toggle('leve', nivel === NIVEIS.length-1);
+    const sombra = NIVEIS[nivel][1]; document.documentElement.classList.toggle('fraco', nivel === NIVEIS.length-1);
     luz.castShadow = sombra > 0; if (sombra) { luz.shadow.mapSize.set(sombra,sombra); luz.shadow.map?.dispose(); luz.shadow.map = null; }
   }
   function avaliar(tempos) {
@@ -2256,7 +2316,7 @@ async function criarCena() {
       const ritmo = Math.max(1.3, sim.quadros.length/96);   // nenhuma rolagem passa de uns 1,6 s
       let t0 = 0, ult = 0, antes = 0, anda = 0, lerdos = 0; const tempos = [];
       const passo = agora => {
-        if (!t0) t0 = agora; else { const d = agora-antes; anda += Math.min(d, 110); if (d < 250) tempos.push(d); if (d > 90 && ++lerdos === 2 && nivel < NIVEIS.length-1) { nivel = NIVEIS.length-1; antesDe = 0; travado = true; qualidade(); ajustar(); } }
+        if (!t0) t0 = agora; else { const d = agora-antes; anda += Math.min(d, 110); if (d < 250) tempos.push(d); if (d > 60 && efeitos !== 'cheio' && ++lerdos === 3 && nivel < NIVEIS.length-1) { nivel = NIVEIS.length-1; antesDe = 0; travado = true; qualidade(); ajustar(); } }
         antes = agora;
         const x = agora-t0 > 2600 ? 1e9 : anda*.06*ritmo, k = Math.floor(x);
         if (k >= sim.quadros.length-1) { fim(); avaliar(tempos.slice(2)); return; }
@@ -2266,7 +2326,20 @@ async function criarCena() {
       requestAnimationFrame(passo);
     });
   }
-  qualidade();
+  /* sensor: o navegador não mostra memória livre nem disco, então o site cronometra o próprio desenho da mesa */
+  const inicial = nivel, semPlaca = travado;
+  function sensor() {
+    const gl = rd.getContext(), px = new Uint8Array(4), t = []; for (let i = 0; i < 7; i++) { const a = performance.now(); rd.render(cn, cam); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); t.push(performance.now()-a); }
+    return t.slice(2).sort((a,b) => a-b)[2];      // os dois primeiros só preparam a placa
+  }
+  function modo() {
+    antesDe = 0; nivel = efeitos === 'leve' ? NIVEIS.length-1 : efeitos === 'cheio' ? 0 : semPlaca ? NIVEIS.length-1 : inicial; travado = efeitos !== 'auto' || semPlaca;
+    qualidade(); ajustar(); if (travado) return; const ms = sensor(), pouco = (navigator.deviceMemory||8) <= 2 || (navigator.hardwareConcurrency||8) <= 2;
+    if (pouco || ms > 11) { nivel = NIVEIS.length-1; travado = true; } else if (ms > 5) nivel = Math.max(nivel, 2); if (nivel !== inicial) { qualidade(); ajustar(); }
+  }
+  const rebaixar = () => { if (efeitos !== 'auto' || nivel === NIVEIS.length-1) return; nivel = NIVEIS.length-1; travado = true; qualidade(); ajustar(); };
+  /* processador no limite por um tempo (jogo, chamada, muitas abas): passa para o leve antes de travar */
+  try { let cheio = 0; new PressureObserver(l => { cheio = l.at(-1).state === 'critical' ? cheio+1 : 0; if (cheio >= 3) rebaixar(); }).observe('cpu', { sampleInterval: 2000 })?.catch(() => {}); } catch {}
 
   /* --- segurar, balançar e arremessar --- */
   const raioP = new T.Raycaster(), altura = new T.Plane(V(0,1,0), -3.6), alvo = V(0,0,0);
@@ -2296,9 +2369,9 @@ async function criarCena() {
     const f = Math.hypot(dx,dz);
     return { x: x/hw, z: z/hh, a: f > 2 ? Math.atan2(dz,dx) : Math.random()*6.28, f: Math.max(10, Math.min(26, f*.8)) };
   }
-  const ro = new ResizeObserver(ajustar); ro.observe(caixa); ajustar();
+  const ro = new ResizeObserver(ajustar); ro.observe(caixa); modo();
   const vestir = p => { dadosMesa.forEach(x => x.mats.forEach(m => vestirMaterial(m, p, false))); desenhar(); };
-  const eu3d = { rolar, vestir, segurar, mover, soltar };
+  const eu3d = { modo, rolar, vestir, segurar, mover, soltar };
   rd.domElement.addEventListener('webglcontextlost', () => { if (cena === eu3d) cena = null; rd.domElement.style.visibility = 'hidden'; });
   rd.domElement.addEventListener('webglcontextrestored', () => { cena = eu3d; rd.domElement.style.visibility = ''; $('d2').replaceChildren(); desenhar(); });
   return eu3d;
@@ -2306,7 +2379,7 @@ async function criarCena() {
 criarCena().then(async c => {
   cena = c; if (!ocupado) $('d2').replaceChildren();
   if (!dentro && !ocupado) { ocupado = true; const s = som; som = false; await c.rolar({ pele, semente: 11 }, [20,12,10,8,6,4].map(t => ({ t, v:t, vale:true }))); som = s; ocupado = false; if (!dentro) c.vestir(pele); andar(); }
-}).catch(e => { console.error(e); $('faixa').textContent = 'O 3D não abriu neste aparelho, mas a rolagem funciona normalmente.'; });
+}).catch(e => { console.error(e); if (efeitos === 'auto') document.documentElement.classList.add('fraco'); $('faixa').textContent = 'O 3D não abriu neste aparelho, mas a rolagem funciona normalmente.'; });
 </script>
 </body>
 </html>
