@@ -247,8 +247,19 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .trB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.trB button{flex:1 1 130px;min-height:50px}
 #truco details{font-size:16px}#truco details p{margin:6px 0}.trG{display:grid;gap:6px}.trG>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .trG .mi{display:inline-flex;gap:5px}.trG .carta{width:34px;height:46px;font-size:16px;border-radius:5px}.trG .carta i{font-size:14px;margin:0}
-#volta{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1;min-height:48px;padding:0 20px;border-radius:24px}
+#sCar .so2 button{min-height:44px}.volta{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1;min-height:48px;padding:0 20px;border-radius:24px}
 @media(prefers-reduced-motion:reduce){.carta.cai{animation:none}}
+#sinuca{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#0b0611;height:100dvh}
+#snT{display:grid;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#3a0712,#1b0b2a 50%,#0b1238)}#snT .trT h2{font-size:21px}#snT .trT>div{display:flex;gap:6px}#snT .trT button{min-height:40px;font-size:16px}
+#snT .trP{grid-template-columns:1fr 1fr}#snT .trP div{border-width:2px;padding:5px 8px;display:grid;gap:3px;justify-items:center}#snT .trP .na{border-color:#ffb347}#snT .trP strong{overflow-wrap:anywhere;line-height:1.15}#snT .trP small{color:var(--fraco);font-size:14px}
+#snT .trP .snB{display:flex;gap:3px;border:0;padding:0;background:none}.snB i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff3d}.snB i.f{box-shadow:inset 2px 2px 3px #fff7,0 0 0 1px #0008}.snB .oito{margin-left:4px;background:#17151a}.snB .oito.f{box-shadow:0 0 0 2px #ffb347}
+#snM{flex:1;min-height:0;position:relative}#snM iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#snM p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--fraco);text-align:center;padding:20px}
+#snC{display:grid;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(90deg,#2a0710,#150a20 50%,#0a1030);justify-items:center}
+.snD{display:flex;gap:26px;align-items:center;justify-content:center}.snD>div{display:flex;align-items:center;gap:9px;text-align:left;font-size:15px;line-height:1.15}
+.d10{width:54px;height:54px;display:grid;place-items:center;font:700 25px/1 var(--titulo);clip-path:polygon(50% 0,100% 42%,100% 60%,50% 100%,0 60%,0 42%);background:linear-gradient(135deg,#c9142b,#6d0b18);flex:none}.d10.az{background:linear-gradient(135deg,#8a3ff0,#2446c4)}.d10.gira{animation:gira .16s linear infinite}@keyframes gira{50%{transform:rotate(9deg) scale(1.08)}}
+#snS{margin:0;font-weight:700;font-size:18px;text-align:center;text-wrap:balance;min-height:24px}#snC .trB{width:min(560px,100%)}
+@media(min-width:1101px){#snC{grid-template-columns:auto minmax(0,1fr) minmax(0,auto);align-items:center;gap:20px}#snC .trB{width:auto}}
+@media(prefers-reduced-motion:reduce){.d10.gira{animation:none}}
 #pista{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:14px;background:#030106e8;overflow:auto}
 #pista>div{width:min(760px,100%);grid-template-columns:minmax(0,1fr);background:#0b0611;border:1px solid #6a3fb5;border-radius:14px;padding:18px;display:grid;gap:12px}
 #pista h2{font-size:26px}
@@ -567,7 +578,7 @@ button:active:not(:disabled){transform:scale(.96)}
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
   <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><button type="button" id="limpaR" hidden>Limpar tudo</button><ul class="linhas" id="recados"></ul></div>
   <div id="pMestre" class="rola">
-   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sCar">Cartas</button></div>
+   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sCar">Jogos</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
    <div id="sIni" hidden class="pilha"><div id="mPed" class="cx"></div><h2 style="margin:0">Iniciativa</h2><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
    <div id="sCar" hidden class="pilha"></div>
@@ -584,8 +595,10 @@ button:active:not(:disabled){transform:scale(.96)}
  </section>
 </div>
 <div id="editor" hidden role="dialog" aria-modal="true" aria-label="Editar perfil"><form id="edForm"></form></div>
+<div id="sinuca" hidden role="dialog" aria-label="Sinuca"><div id="snT"></div><div id="snM"></div><div id="snC"></div></div>
+<button type="button" id="voltaS" class="forte volta" hidden>Voltar à sinuca</button>
 <div id="truco" hidden role="dialog" aria-label="Truco"><div id="trC"></div></div>
-<button type="button" id="volta" class="forte" hidden>Voltar ao truco</button>
+<button type="button" id="volta" class="forte volta" hidden>Voltar ao truco</button>
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
 <div id="cartoes" aria-live="polite"></div>
 <div id="abalo" aria-hidden="true"></div>
@@ -754,6 +767,7 @@ async function chegou(buf) {
   try {
     if (m.k === 'm') return await ordem(m);
     if (m.k === 'jt') return await chegaJogada(m);
+    if (m.k === 'sn') return await chegaTacada(m);
     if (m.k === 'p') return await chegaPista(m.h, m.de, false);
     if (m.k === 'parte') { if (typeof m.id === 'string' && Number.isInteger(m.i) && m.i >= 0 && m.i < 60 && typeof m.d === 'string' && !naoEMeu.has(m.id) && !recados.some(x => x.id === m.id)) { const c = guardaPedaco(m.id); if (!c.h || c.de === m.de) { c.p[m.i] = m.d; await montarPista(m.id); } } return; }
     if (m.k === 'falta') { if (Array.isArray(m.f) && (!m.para || m.para === eu.id) && meusPedacos.has(m.id)) await reenviar(m.id, m.f.filter(i => Number.isInteger(i)).slice(0,60)); return; }
@@ -766,7 +780,7 @@ async function chegou(buf) {
     if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: vitalCerto(validarVitais(m.f)), visto: Date.now() });
     mostrarGente();
     if (m.k === 'oi' && dentro) {
-      if (mestre) { trSentar(m.de); mandarSou(); if (ini) mandar(publica()); }
+      if (mestre) { trSentar(m.de); snSentar(m.de); mandarSou(); if (ini) mandar(publica()); }
       if (novo) presenca('aqui');
       clearTimeout(timerHist);
       timerHist = setTimeout(() => { const h = historico.filter(r => !r.secreta).slice(0,25); if (h.length) enviar({ k:'hist', de: eu.id, h }); }, 200 + Math.random()*1200);
@@ -1117,7 +1131,10 @@ function contas(f) {
 const recalcular = f => { if (!f.auto) return; const c = contas(f), j = f.aj || {}; for (const k of ['pv','pe','san']) { const n = Math.max(1, c[k] + (j[k]||0)); f[k+'A'] = Math.max(0, Math.min(n, f[k+'A'] + n - f[k])); f[k] = n; } f.def = Math.max(1, c.def + (j.def||0)); };   // aj: o que equipamento ou o mestre somam por cima da regra
 
 /* só vale a ficha que o mestre entregou */
-let minha = validarFicha(lerLocal('ficha-dada')), avisaVital, outrasAbertas = false;
+const BASICAS = { kauan:['Para Bellum: +2 no dano com armas de fogo.'], brian:['Martelo: teste 2d20+6, dano 1d6+3, crítico 19/x2','Ferramenta de Trabalho: com martelo, +1 no acerto, no dano e na margem de ameaça (já está no ataque).'], trevor:['Motor de Busca: com acesso à internet, 2 PE para trocar um teste de perícia por um de Tecnologia. O mestre decide se dá.'], maki:['Magnum Opus: uma vez por missão, escolha alguém da cena que já viu sua mágica e reconhece você. Com essa pessoa, +5 em Enganação, Diplomacia e outros testes de Presença.'], emma:['Saber é Poder: 2 PE para somar +5 em um teste de Intelecto.'] }; BASICAS.swavy = BASICAS.trevor;
+/* ficha antiga guardada no aparelho: ganha as habilidades que todos já têm, sem esperar o mestre entrar */
+const atualizar = f => { if (f && f.hv < 2 && BASICAS[f.id]) { const tem = new Set(f.hab.map(x => x.split(':')[0])); for (const x of ['Empenho: 1 PE para somar +2 em um teste de perícia.', ...BASICAS[f.id]]) if (!tem.has(x.split(':')[0])) f.hab.push(x); if (!f.nex) f.classe = 'Mundano'; if (f.id === 'brian' && !f.itens.includes('Martelo')) f.itens.push('Martelo'); } return f; };
+let minha = atualizar(validarFicha(lerLocal('ficha-dada'))), avisaVital, outrasAbertas = false;
 async function mandarCopia() { const g = gente.get(mestreId); if (minha && g?.pk) enviar({ k:'copia', de: eu.id, d: await cifrar(await combinar(g.pk), te.encode(JSON.stringify(minha))) }); }
 const guardarFicha = () => { salvar('ficha-dada', minha); sentir(); pintarFicha(); pintarElenco(); clearTimeout(avisaVital); avisaVital = setTimeout(() => { if (!dentro) return; presenca('aqui'); mandarCopia(); }, 350); };
 const daFicha = p => minha && p ? { g: minha.per[p]||0, a: minha.atr[ATRIB[p]] } : null;
@@ -1148,7 +1165,7 @@ const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 
 const cartas = new Map();
 /* apresentação: todos começam ocultos (sombra, ??? e sem números); só o mestre revela, com ordem assinada */
 let vista = (v => v && Number.isFinite(v.seq) && Array.isArray(v.ids) ? v : { seq: 0, ids: [] })(lerLocal('vista'));
-const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); if (pedT) mandarPedido(); if (tr) trReenviar(); if (tirados.size) mandar({ a:'tirados', ids: [...tirados].slice(-60) }); };
+const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); if (pedT) mandarPedido(); if (tr) trReenviar(); if (sn) snReenviar(); if (tirados.size) mandar({ a:'tirados', ids: [...tirados].slice(-60) }); };
 function mudarVista(v) {
   const novos = v.ids.filter(id => !aVista(id)); vista = v; salvar('vista', v); pintarElenco(); if (mestre) { desenhoJ = ''; pintarJogadores(); }
   for (const id of novos) { const d = cartas.get(id)?.d; if (d) { d.classList.add('revela'); setTimeout(() => d.classList.remove('revela'), 1500); } }
@@ -1233,7 +1250,7 @@ function pintarFicha() {
   for (const [,a] of ata) if (a) { const b = mestre ? el('div', null, 'pl') : bt(null, () => atacar(a)), w = el('span', a.nome); w.append(el('small', a.resto)); b.append(w, el('b', (a.q > 0 ? a.q : 2) + 'd20' + (a.q > 0 ? '' : ' pior') + (a.bonus ? ' ' + sinal(a.bonus) : ''))); AT.append(b); } tA.append(el('h3', mestre ? 'Ataques' : 'Ataques: toque para atacar'));
   const ti = el('div', null, 'tit'); ti.append(el('h3', mestre ? 'Perícias' : 'Toque para rolar'));
   const ed = mestre ? bt('Mudar ficha', () => editarDe(m.id), 'forte') : bt('Mudar NEX', () => abrirEditor(m, f => { if (!minha || f.nex === minha.nex) return; minha.nex = f.nex; recalcular(minha); guardarFicha(); presenca('aqui'); mandarCopia(); avisar('NEX em ' + minha.nex + '%. O mestre foi avisado.'); }, true));
-  por(capa, ...(mestre ? [ed] : []), v, a, ...(AT.children.length ? [tA, AT] : []), ti, ...(tr.length ? [A] : []), de, ...(ul.children.length ? [hb] : []), ...(ur.children.length ? [rit] : []), it, ...(mestre ? [] : [ed]));
+  por(capa, ...(mestre ? [ed] : []), v, a, ...(AT.children.length ? [tA, AT] : []), ti, ...(tr.length ? [A] : []), ...(ul.children.length ? [hb] : []), ...(ur.children.length ? [rit] : []), de, it, ...(mestre ? [] : [ed]));
 }
 
 /* ---------- editor: completo para o mestre, só NEX para o jogador ---------- */
@@ -1307,6 +1324,7 @@ async function ordem(m) {
   else if (a.a === 'semficha') { if (a.para === eu.id && minha) { minha = null; guardarFicha(); avisar('O mestre recolheu sua ficha.'); } }
   else if (a.a === 'vista') { if (Number.isFinite(a.seq) && a.seq > vista.seq && Array.isArray(a.ids)) mudarVista({ seq: a.seq, ids: a.ids.filter(x => typeof x === 'string').slice(0,20) }); }
   else if (a.a === 'pedido') chegaPedido(a);
+  else if (a.a === 'sinuca') { if (!mestre) chegaSinuca(a.t); }
   else if (a.a === 'truco') { if (!mestre) chegaTruco(a.t); }
   else if (a.a === 'mao') { if (!mestre) await chegaMao(a); }
   else if (a.a === 'tirados') { if (Array.isArray(a.ids)) { a.ids.forEach(x => tirados.add(x)); if (!mestre && recados.some(r => tirados.has(r.id))) apagar(recados.filter(r => tirados.has(r.id))); } }
@@ -1798,19 +1816,97 @@ function trMestre() {
 function trComecar(lug, alvo) { clearTimeout(trRelogio); tr = { id: uid().slice(0,12), seq: 0, lug, alvo, pts: [0,0], mao: 0 }; trAberto = true; trDar(); }
 function trEncerrar() { clearTimeout(trRelogio); tr = null; salvar('truco', null); mandar({ a:'truco', t: null }); chegaTruco(null); pintarMestreTr(); }
 function trVoltar() { const g = lerLocal('truco'); if (!g?.lug || !g.maos) return; tr = g; trV = null; chegaTruco(trPub()); trAberto = false; pintarTruco(); if (tr.fase === 'mostra') trDepois(trSeguir, 1500); else if (tr.fase === 'fimMao') trDepois(trDar, 2500); }
-let desenhoTr = '';
+let desenhoTr = '', qualJogo = 'sinuca';
 function pintarMestreTr() {
   if (!mestre) return; const c = $('sCar'), js = jogadores(), nome = g => (g.f?.p || g.nome).split(' ')[0]; for (const k of trEscolha) if (!gente.has(k)) trEscolha.delete(k);
-  const des = JSON.stringify([!!tr, tr?.pts, js.map(([k,g]) => [k, nome(g), g.nome]), [...trEscolha], trNpcs, trAlvo]); if (des === desenhoTr) return; desenhoTr = des;
+  const des = JSON.stringify([qualJogo, !!sn, sn?.E.vez, [...snTimes], snJair, !!tr, tr?.pts, js.map(([k,g]) => [k, nome(g), g.nome]), [...trEscolha], trNpcs, trAlvo]); if (des === desenhoTr) return; desenhoTr = des;
+  if (sn) { c.replaceChildren(el('p', 'Sinuca: ' + snNomes(sn, 0) + ' contra ' + snNomes(sn, 1)), bt('Abrir a mesa', () => { snAberta = true; snAbrir(); }, 'forte'), bt('Encerrar jogo', snEncerrar)); return; }
   if (tr) { c.replaceChildren(el('p', timeNome(tr, 0) + ' ' + tr.pts[0] + ' x ' + tr.pts[1] + ' ' + timeNome(tr, 1)), bt('Abrir a mesa', () => { trAberto = true; pintarTruco(); }, 'forte'), bt('Encerrar jogo', trEncerrar)); return; }
   const marca = (txt, on, f) => { const b = bt(txt, () => { f(); pintarMestreTr(); }); b.setAttribute('aria-pressed', on); return b; }, grupo = (t, ...x) => { const d = el('div', null, 'cx'), l = el('div', null, 'chips'); l.append(...x); d.append(el('strong', t), l); return d; };
+  const qual = el('div', null, 'so2'); qual.style.gridTemplateColumns = '1fr 1fr'; qual.append(marca('Sinuca', qualJogo === 'sinuca', () => qualJogo = 'sinuca'), marca('Truco', qualJogo === 'truco', () => qualJogo = 'truco'));
+  if (qualJogo === 'sinuca') { c.replaceChildren(qual, ...montarSinuca(js, nome, grupo, marca)); return; }
   const n = trEscolha.size + trNpcs, ok = trEscolha.size && (n === 2 || n === 4), ir = bt('Dar as cartas', () => { const p = [...trEscolha].map(k => ({ k, nome: nome(gente.get(k)), de: gente.get(k).nome })), q = ['Seu Jair','Freguês'].slice(0, trNpcs).map((x,i) => ({ k: 'npc' + i, nome: x, npc: true })); trComecar(n === 4 && trNpcs === 2 && p.length === 2 ? [p[0], q[0], p[1], q[1]] : [...p, ...q], trAlvo); }, 'forte'); ir.disabled = !ok;
-  c.replaceChildren(el('p', 'Escolha 2 pessoas para um contra um, ou 4 para duplas. Você joga pelo Seu Jair.', 'fraco'), grupo('Quem joga', ...(js.length ? js.map(([k,g]) => marca(nome(g), trEscolha.has(k), () => trEscolha.has(k) ? trEscolha.delete(k) : trEscolha.add(k))) : [el('span', 'Ninguém entrou ainda.', 'fraco')])),
+  c.replaceChildren(qual, el('p', 'Escolha 2 pessoas para um contra um, ou 4 para duplas. Você joga pelo Seu Jair.', 'fraco'), grupo('Quem joga', ...(js.length ? js.map(([k,g]) => marca(nome(g), trEscolha.has(k), () => trEscolha.has(k) ? trEscolha.delete(k) : trEscolha.add(k))) : [el('span', 'Ninguém entrou ainda.', 'fraco')])),
     grupo('Da casa', marca('Ninguém', trNpcs === 0, () => trNpcs = 0), marca('Seu Jair', trNpcs === 1, () => trNpcs = 1), marca('Seu Jair e um freguês', trNpcs === 2, () => trNpcs = 2)), grupo('Vai até', ...[[3,'3 pontos, rápido'],[6,'6 pontos'],[12,'12, inteira']].map(([x,t]) => marca(t, trAlvo === x, () => trAlvo = x))),
     el('p', ok ? (n === 4 ? 'Em duplas: o 1º joga com o 3º e o 2º com o 4º, na ordem em que você marcou.' : 'Um contra um.') : n > 4 ? 'Passou de 4. Tire alguém.' : n === 3 ? 'Com 3 não dá: ponha ou tire alguém.' : 'Falta gente na mesa.', 'fraco'), ir);
 }
 $('volta').onclick = () => { trAberto = true; pintarTruco(); };
-function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); pedT = lerLocal('pedido'); trVoltar(); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
+/* ================= SINUCA =================
+   O aparelho do mestre guarda a partida, rola todos os dados e acha a tacada. O dado da DT só existe no botão dele:
+   quem joga só pede "taca", e o pedido só vale na vez da pessoa. A mesa 3D fica numa página à parte, carregada só quando precisa. */
+let sn = null, snV = null, snAberta = false, snMesa = null, snCarga = null, snFeita = 0, snAlvo = 0, snNota = '', snPedi = 0, snNoAr = false, snRolo = {}, snTimes = new Map(), snJair = 1;
+const snMinha = v => v.E.jog[v.E.vez], snNomes = (v, t) => v.E.jog.filter(j => j.t === t).map(j => j.n).join(' e ');
+const snEhMinha = v => { const l = v.lug[v.E.vez]; return mestre ? !!l.npc : l.k === eu.id; };
+function snMudou() { sn.seq = Math.max(Date.now(), sn.seq + 1); salvar('sinuca', sn); const { antes, ...p } = sn; mandar({ a:'sinuca', t: p }); chegaSinuca(JSON.parse(JSON.stringify(p))); pintarMestreTr(); }
+const snReenviar = () => { if (sn) { const { antes, ...p } = sn; mandar({ a:'sinuca', t: p }); } };
+function snSentar(k) { const g = gente.get(k), l = sn?.lug.find(l => !l.npc && !gente.has(l.k) && l.de === g?.nome); if (l) { l.k = k; snMudou(); } }
+async function snComecar(lug, jog) { const m = await snCarregar(); if (!m) return avisar('A mesa de sinuca não abriu. Veja a internet e tente de novo.'); const E = m.SN.novo(jog); E.ult = [-1,-1]; E.ult[jog[0].t] = 0; E.vez = 0; sn = { id: uid().slice(0,12), seq: 0, lug, E, dt: null, tac: null, n: 0 }; snAberta = true; snFeita = 0; snMudou(); }
+function snEncerrar() { sn = null; salvar('sinuca', null); mandar({ a:'sinuca', t: null }); chegaSinuca(null); pintarMestreTr(); }
+const snGuardaAntes = () => { sn.antes = JSON.stringify({ E: sn.E, dt: sn.dt }); };
+/* só roda no aparelho do mestre */
+function snRolarDT() { if (!mestre || !sn || sn.dt || sn.E.rack || sn.E.fim !== null || snNoAr) return; let d; do d = sortear(10); while (d === 10); sn.dt = d; snMudou(); }
+async function snTacar(i, alvo) {
+  if (!mestre || !sn || sn.E.vez !== i || sn.E.fim !== null || snNoAr) return; const m = await snCarregar(); if (!m || !sn) return; let r, jg = 0;
+  if (sn.E.rack) r = m.SN.estoura(sn.E); else { if (!sn.dt) return; jg = sortear(10); r = m.SN.taca(sn.E, sn.dt, jg, int(alvo,0,15,0)); if (!r) return avisar('Essa ficou sem ângulo. Peça para mirar em outra bola.'); }
+  snGuardaAntes(); sn.tac = { ...r.c, n: ++sn.n, de: sn.E }; sn.E = r.E; sn.dt = null; snMudou();
+}
+async function snPedir() { const v = snV, i = v.E.vez; if (mestre) return snTacar(i, snAlvo); const g = gente.get(mestreId); if (!g?.pk) return avisar('O mestre está sem conexão. Tente de novo.'); snPedi = v.seq; pintarSinuca(); await enviar({ k:'sn', de: eu.id, d: await cifrar(await combinar(g.pk), te.encode(JSON.stringify({ j: v.id, s: v.seq, alvo: snAlvo }))) }, 1); setTimeout(() => { if (snV?.seq === v.seq) { snPedi = 0; pintarSinuca(); } }, 4500); }
+async function chegaTacada(m) { const g = gente.get(m.de); if (!mestre || !sn || !g?.pk) return; const a = JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d))); if (a.j === sn.id && a.s === sn.seq && sn.lug[sn.E.vez].k === m.de) snTacar(sn.E.vez, a.alvo); }
+/* a mesa 3D: uma só, criada na primeira vez que alguém abre */
+self.mesaPronta = w => { snMesa = w; snCarga?.ok(w); w.SN.som(som); w.SN.liga((a, nota) => { snAlvo = a; snNota = nota; pintarSinuca(); }); };
+function snCarregar() {
+  if (snMesa) return Promise.resolve(snMesa); if (snCarga) return snCarga.p; let ok; const p = new Promise(r => ok = r); snCarga = { p, ok };
+  const f = el('iframe'); f.title = 'Mesa de sinuca'; $('snM').replaceChildren(el('p', 'Acendendo a luz do bar…'), f); $('sinuca').hidden = !snAberta;
+  fetch('p/sinuca.html?v=1').then(r => { if (!r.ok) throw r.status; return r.text(); }).then(t => f.srcdoc = t).catch(() => ok(null)); setTimeout(() => ok(null), 25000);
+  p.then(m => { if (!m) { snCarga = null; $('snM').replaceChildren(el('p', 'A mesa não abriu. Toque em Esconder e abra de novo.')); } else $('snM').querySelector('p')?.remove(); }); return p;
+}
+function chegaSinuca(t) {
+  if (!t) { if (snV) { snV = null; snAberta = false; snNoAr = false; snMesa = null; snCarga = null; $('snM').replaceChildren(); pintarSinuca(); } return; }
+  if (!t.E?.jog || !Array.isArray(t.lug) || t.seq <= (snV?.seq || 0)) return; const nova = snV?.id !== t.id, antes = snV; snV = t; snPedi = 0; if (antes?.E.vez !== t.E.vez || t.tac?.n !== antes?.tac?.n) { snAlvo = 0; snNota = ''; }
+  if (nova) { snFeita = t.n; snNoAr = false; snAberta = !!mestre || t.lug.some(l => l.k === eu.id); if (!snAberta && dentro) toque('Tem sinuca no bar', () => { snAberta = true; snAbrir(); }); }
+  if (t.dt && t.dt !== antes?.dt && !nova) snGirar('dt');
+  if (snAberta) snAbrir(); else { snFeita = t.n; pintarSinuca(); }
+}
+function snGirar(q) { clearTimeout(snRolo[q]); snRolo[q] = setTimeout(() => { snRolo[q] = 0; pintarSinuca(); }, 750); if (som && audio) for (let i = 0; i < 4; i++) tom(260+i*40, 120, .2, .06, i*.13, 'triangle'); }
+async function snAbrir() { pintarSinuca(); const m = await snCarregar(); if (!m || !snV) return; snMostrar(); }
+/* a tacada passa inteira em cada tela antes de o placar mudar; se chegarem duas, uma de cada vez */
+function snMostrar() {
+  const v = snV; if (!v || !snMesa || !snAberta || snNoAr) return; const m = snMesa.SN;
+  if (v.tac && v.tac.n > snFeita && !document.hidden) {
+    const { de, n, ...c } = v.tac; snFeita = n; snNoAr = true; snNoAr = { de, c }; if (!c.rk) snGirar('jg'); pintarSinuca();
+    const ida = v.id; setTimeout(() => { if (snV?.id !== ida || !snMesa) return; m.joga({ ...de, som }, c, () => { snNoAr = false; m.mostra({ ...snV.E, som }, snPodeMirar()); pintarSinuca(); snMostrar(); }); }, c.rk ? 0 : 850);
+  } else { snFeita = v.n; m.mostra({ ...v.E, som }, snPodeMirar()); pintarSinuca(); }
+}
+const snPodeMirar = () => !!snV && snEhMinha(snV) && !snV.E.rack && snV.E.fim === null;
+const snCores = ['','#f2ac14','#1450b8','#cf1f1c','#5b2fa0','#ee5a1c','#0d6b45','#7c1a20'];
+function pintarSinuca() {
+  const c = $('sinuca'), v = snV; $('voltaS').hidden = !v || snAberta; c.hidden = !v || !snAberta; if (!v || !snAberta) return;
+  const ar = snNoAr, E = ar ? ar.de : v.E, quem = E.jog[E.vez], minha = !ar && snEhMinha(v), fim = E.fim !== null, dt = ar ? (ar.c.rk ? null : ar.c.dt) : v.dt, jg = ar && !ar.c.rk ? ar.c.jg : null;
+  const topo = el('div', null, 'trT'), bs = el('div'); if (mestre) bs.append(bt('Encerrar', snEncerrar)); bs.append(bt('Esconder', () => { snAberta = false; pintarSinuca(); })); topo.append(el('h2', 'Sinuca do Seu Jair'), bs);
+  const pl = el('div', null, 'trP'); for (const t of [0,1]) { const g = E.g[t], d = el('div', null, quem.t === t && !fim ? 'na' : ''), b = el('div', null, 'snB'), fora = []; for (let k = 1; k <= 7; k++) { const i = el('i'), n = g === null ? 0 : k + g*8; if (n && !E.bolas[n].on) { fora.push(n); i.className = 'f'; i.style.background = g ? 'linear-gradient(#f3ead6 24%,' + snCores[k] + ' 24% 76%,#f3ead6 76%)' : snCores[k]; } b.append(i); } b.append(el('i', null, 'oito' + (E.fim === t ? ' f' : ''))); b.setAttribute('role', 'img'); b.setAttribute('aria-label', fora.length + ' de 7 bolas');
+    d.append(el('strong', snNomes(v, t)), b, el('small', E.fim === t ? 'Ganhou!' : g === null ? 'Mesa aberta' : fora.length === 7 ? 'Falta só a 8' : g ? 'Listradas' : 'Lisas')); pl.append(d); }
+  $('snT').replaceChildren(topo, pl);
+  const dados = el('div', null, 'snD'), dado = (val, rot, cls, gira) => { const d = el('div'), n = el('span', gira ? '?' : val ?? '–', 'd10 ' + cls + (gira ? ' gira' : '')); d.append(n, el('span', rot)); return d; }; dados.append(dado(dt, 'Mestre (DT)', '', !!snRolo.dt && !ar), dado(jg, quem.n, 'az', !!snRolo.jg));
+  const s = el('p'); s.id = 'snS'; s.setAttribute('role', 'status'); const alvo = snAlvo && minha ? ' Mirando na ' + snAlvo + '.' : '', joga = E.g[quem.t] === null ? 'qualquer uma, menos a 8' : v.E.bolas.some((b,i) => i && i !== 8 && b.on && (i > 8 ? 1 : 0) === E.g[quem.t]) ? (E.g[quem.t] ? 'as listradas' : 'as lisas') : 'a 8, valendo o jogo';
+  s.textContent = ar ? (ar.c.rk ? quem.n + ' vai estourar.' : snRolo.jg ? quem.n + ' rolou o dado…' : quem.n + ' tirou ' + jg + ' contra DT ' + dt + '.') : fim ? snNomes(v, E.fim) + (v.E.jog.filter(j => j.t === E.fim).length > 1 ? ' ganharam' : ' ganhou') + ' a partida!' : snPedi === v.seq ? 'Mandando a tacada…' : E.rack ? (minha && !mestre ? 'Você começa: pode estourar.' : quem.n + ' começa, sem dado.') : !dt ? (E.cont ? quem.n + ' continua. ' : 'Vez de ' + quem.n + '. ') + (mestre ? 'Role a DT.' : 'O mestre vai rolar a DT.') : snRolo.dt ? 'O mestre rolou…' : snNota || (minha && !mestre ? 'Tire mais que ' + dt + '. Toque na bola que quer: ' + joga + '.' : quem.n + ' precisa tirar mais que ' + dt + '.') + alvo;
+  const b = el('div', null, 'trB'); if (!ar && !snRolo.dt) {
+    if (mestre && fim) b.append(bt('Jogar de novo', () => snComecar(sn.lug, sn.E.jog), 'forte'));
+    else if (mestre && !E.rack && !dt) b.append(bt('Rolar a DT (só você)', snRolarDT, 'forte'));
+    if (minha && !fim && (E.rack || dt) && snPedi !== v.seq) b.append(bt(E.rack ? 'Estourar' : mestre ? 'Rolar pelo ' + quem.n : 'Rolar meu d10 e tacar', snPedir, 'forte'));
+    if (mestre && !fim) { if (!E.rack) b.append(bt('Passar a vez', async () => { const m = await snCarregar(); if (!sn || snNoAr) return; snGuardaAntes(); sn.E = m.SN.passa(sn.E); sn.dt = null; snMudou(); })); if (sn?.antes) b.append(bt('Desfazer', () => { Object.assign(sn, JSON.parse(sn.antes)); sn.antes = null; sn.tac = null; snMudou(); })); } }
+  $('snC').replaceChildren(dados, s, ...(b.children.length ? [b] : []));
+}
+function snVoltar() { const g = lerLocal('sinuca'); if (!g?.E || !g.lug) return; sn = g; snV = null; const { antes, ...p } = g; chegaSinuca(JSON.parse(JSON.stringify(p))); snAberta = false; pintarSinuca(); }
+/* montar a mesa: cada toque no nome troca entre fora, lado 1 e lado 2 */
+function montarSinuca(js, nome, grupo, marca) {
+  for (const k of snTimes.keys()) if (!gente.has(k)) snTimes.delete(k); const lado = t => [...snTimes].filter(([,x]) => x === t).map(([k]) => ({ k, n: nome(gente.get(k)), de: gente.get(k).nome })).concat(snJair === t ? [{ k:'npc0', n:'Seu Jair', npc:true }] : []), A = lado(0), B = lado(1), ok = A.length && B.length && snTimes.size;
+  const ir = bt('Montar a mesa', () => { const q = [...A.map(x => [x,0]), ...B.map(x => [x,1])]; ir.disabled = true; ir.textContent = 'Abrindo a mesa…'; snComecar(q.map(([{ k, npc, de }]) => ({ k, npc, de })), q.map(([x,t]) => ({ n: x.n, t }))).finally(() => { desenhoTr = ''; pintarMestreTr(); }); }, 'forte'); ir.disabled = !ok;
+  const chip = (k, n) => { const t = snTimes.get(k), b = marca(n + (t === undefined ? '' : ', dupla ' + (t+1)), t !== undefined, () => t === undefined ? snTimes.set(k, 0) : t === 0 ? snTimes.set(k, 1) : snTimes.delete(k)); return b; };
+  return [el('p', 'Toque no nome para pôr na dupla 1, de novo para a dupla 2, e mais uma vez para tirar.', 'fraco'), grupo('Quem joga', ...(js.length ? js.map(([k,g]) => chip(k, nome(g))) : [el('span', 'Ninguém entrou ainda.', 'fraco')])), grupo('Seu Jair, jogado por você', marca('Fora', snJair === -1, () => snJair = -1), marca('Dupla 1', snJair === 0, () => snJair = 0), marca('Dupla 2', snJair === 1, () => snJair = 1)), el('p', ok ? A.map(x => x.n).join(' e ') + ' contra ' + B.map(x => x.n).join(' e ') : 'Falta gente em uma das duplas.', 'fraco'), ir];
+}
+$('voltaS').onclick = () => { snAberta = true; snAbrir(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) snMostrar(); });
+function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); pedT = lerLocal('pedido'); trVoltar(); snVoltar(); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
 
 /* ---------- sons: feitos na hora, sem arquivo ---------- */
 let audio, ruido, saida;
