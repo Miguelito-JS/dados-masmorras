@@ -389,6 +389,15 @@ details.cx[open]>summary{margin-bottom:10px}
 .ret.bate{animation:bate .6s}.ret.surta{animation:surta .9s}
 @keyframes bate{0%,100%{transform:none}12%{transform:translate(-9px,3px) rotate(-5deg);filter:brightness(1.5) drop-shadow(0 0 16px #ff1f3d)}28%{transform:translate(8px,-3px) rotate(4deg)}45%{transform:translate(-6px,2px) rotate(-3deg);filter:drop-shadow(0 0 14px #ff1f3d)}65%{transform:translate(4px,0) rotate(2deg)}}
 @keyframes surta{0%,100%{transform:none;filter:none}20%{transform:skewX(14deg) scaleX(1.12);filter:hue-rotate(70deg) blur(1.5px) drop-shadow(0 0 14px #7a4bff)}45%{transform:skewX(-16deg) scaleX(.9);filter:hue-rotate(-80deg) contrast(1.6)}70%{transform:skewX(8deg);filter:blur(2px) drop-shadow(0 0 12px #7a4bff)}}
+/* o mesmo golpe, dentro da ficha aberta: o retrato treme, a barra acende e o que se perdeu sobe */
+.vb.bate{animation:barraB .5s;--brilho:#ff1f3d}.vb.surta{animation:barraS .8s;--brilho:#8f5bff}
+.vb.bate::after,.vb.surta::after{content:"";position:absolute;inset:0;pointer-events:none;background:#fff;animation:clarao .5s ease-out both}
+@keyframes barraB{0%,100%{transform:none;box-shadow:none}15%{transform:translateX(-7px);box-shadow:0 0 18px var(--brilho)}35%{transform:translateX(6px)}55%{transform:translateX(-4px);box-shadow:0 0 14px var(--brilho)}75%{transform:translateX(2px)}}
+@keyframes barraS{0%,100%{transform:none;box-shadow:none;filter:none}20%{transform:skewX(8deg);box-shadow:0 0 18px var(--brilho);filter:hue-rotate(50deg)}45%{transform:skewX(-9deg);filter:hue-rotate(-50deg) blur(1px)}70%{transform:skewX(4deg);box-shadow:0 0 14px var(--brilho)}}
+@keyframes clarao{from{opacity:.55}to{opacity:0}}
+.perdeu{position:absolute;left:50%;top:18%;z-index:2;pointer-events:none;font:700 34px/1 var(--titulo);color:#fff;text-shadow:0 0 6px #ff1f3d,0 0 16px #ff1f3d,0 2px 3px #000;animation:perdeu 1s ease-out both}
+.perdeu.roxo{text-shadow:0 0 6px #7a4bff,0 0 16px #7a4bff,0 2px 3px #000}
+@keyframes perdeu{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}18%{opacity:1;transform:translate(-50%,0) scale(1.25)}35%{transform:translate(-50%,-4px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 #abalo{position:fixed;inset:0;z-index:4;pointer-events:none;visibility:hidden}
 #abalo.bate{visibility:visible;animation:golpe .7s ease-out}#abalo.surta{visibility:visible;animation:vertigem .95s ease-in-out}
 @keyframes golpe{0%{box-shadow:inset 0 0 0 0 #ff1f3d;background:#ff1f3d66}100%{box-shadow:inset 0 0 130px 30px #ff1f3d00;background:#ff1f3d00}30%{box-shadow:inset 0 0 130px 30px #ff1f3dbb}}
@@ -1215,6 +1224,14 @@ function ajustar1(id, k, d) {
 }
 const editarDe = id => abrirEditor(fichaViva(id), n => { n.em = Date.now(); guardarCopia(n); const d = donoDe(id); if (d?.k) darFicha(id, d.k); pintarJogadores(); pintarElenco(); });
 function verFicha(id) { if (!ehFone.matches && !celular.matches && $('app').classList.contains('larga')) $('estender').click(); vendo = id; desenhoF = ''; pintarFicha(); aba('ficha'); }
+let fichaAntes = null;
+function golpeNaFicha(m) {      // só quando a ficha já estava aberta neste personagem e perdeu vida ou sanidade
+  const a = fichaAntes; fichaAntes = m ? { id: m.id, pv: m.pvA, san: m.sanA } : null; if (!m || a?.id !== m.id) return;
+  const c = $('fichaP'), ret = c.querySelector('.capa .ret'); if (!ret) return;
+  const perdas = [['pv','bate',a.pv-m.pvA],['san','surta',a.san-m.sanA]].filter(x => x[2] > 0); if (!perdas.length) return; sacode(ret, perdas[0][1]);
+  perdas.forEach(([k,cls,n], i) => { const b = c.querySelectorAll('.vt .vb')[VITAIS.findIndex(x => x[0] === k)]; if (b) sacode(b, cls);
+    if (semAnima.matches) return; const cl = k === 'san' ? 'roxo' : 'verm', velho = ret.querySelector('.perdeu.' + cl), soma = n + (+velho?.dataset.n || 0), t = el('span', '−' + soma, 'perdeu ' + cl); velho?.remove(); t.dataset.n = soma; t.setAttribute('aria-hidden', 'true'); if (i) t.style.top = '52%'; ret.append(t); setTimeout(() => t.remove(), 1050); });
+}
 function pintarFicha() {
   const c = $('fichaP'), t = $('tela').classList; t.toggle('ferido', !!minha && minha.pvA <= minha.pv/2);
   t.toggle('abalado', !!minha && minha.sanA > 0 && minha.sanA <= minha.san/2); t.toggle('louco', !!minha && minha.sanA <= 0);
@@ -1223,7 +1240,7 @@ function pintarFicha() {
   const m = mestre ? vendo && fichaViva(vendo) : minha;
   const desenho = JSON.stringify([m && { ...m, pvA: 0, peA: 0, sanA: 0, em: 0 }, m && situacao(m), m && feicao(m), com.map(([id]) => [id, donoDe(id).nome]), !!mestre, per && 0]);
   if (m) for (const [k] of VITAIS) vital('f-'+m.id+k, m[k+'A'], m[k]);
-  if (desenho === desenhoF && c.firstChild) return; desenhoF = desenho;
+  if (desenho === desenhoF && c.firstChild) return golpeNaFicha(m); desenhoF = desenho;
   /* a lista de personagens fica parada; só o resto da ficha é trocado, para a marca poder deslizar */
   if (mestre) {
     if (!quais) { quais = el('div', null, 'quais'); deslizar(quais); } if (c.firstChild !== quais) c.replaceChildren(quais);
@@ -1233,7 +1250,7 @@ function pintarFicha() {
   }
   const trocou = m?.id !== desenhoDe; desenhoDe = m?.id;
   const por = (...x) => { if (mestre) while (quais.nextSibling) quais.nextSibling.remove(); else c.replaceChildren(); if (trocou) x.forEach(e => e.style.animation = 'surge .3s ease-out'); c.append(...x); };
-  if (!m) { const e = el('div', null, 'espera'); e.append(retrato('mike2'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Escolha um personagem acima para ver e mudar a ficha dele.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); por(e); return; }
+  if (!m) { const e = el('div', null, 'espera'); e.append(retrato('mike2'), el('h2', mestre ? 'Você é o mestre' : 'Esperando sua ficha'), el('p', mestre ? 'Escolha um personagem acima para ver e mudar a ficha dele.' : 'O mestre vai entregar seu personagem. Enquanto isso, dá para rolar na aba ao lado.', 'fraco')); por(e); fichaAntes = null; return; }
   const capa = el('div', null, 'capa'), q = el('div'), s = el('div', null, 'selos'); q.append(el('h2', m.nome), el('p', [m.origem, m.classe].filter(Boolean).join(', '), 'fraco'));
   situacao(m).forEach(x => s.append(el('span', x, 'mau'))); s.append(el('span','NEX '+m.nex+'%'), el('span','Defesa '+m.def), el('span', m.desl)); q.append(s); capa.append(retrato(m.id, feicao(m)), q);
   const v = el('div', null, 'vt');
@@ -1251,6 +1268,7 @@ function pintarFicha() {
   const ti = el('div', null, 'tit'); ti.append(el('h3', mestre ? 'Perícias' : 'Toque para rolar'));
   const ed = mestre ? bt('Mudar ficha', () => editarDe(m.id), 'forte') : bt('Mudar NEX', () => abrirEditor(m, f => { if (!minha || f.nex === minha.nex) return; minha.nex = f.nex; recalcular(minha); guardarFicha(); presenca('aqui'); mandarCopia(); avisar('NEX em ' + minha.nex + '%. O mestre foi avisado.'); }, true));
   por(capa, ...(mestre ? [ed] : []), v, a, ...(AT.children.length ? [tA, AT] : []), ti, ...(tr.length ? [A] : []), ...(ul.children.length ? [hb] : []), ...(ur.children.length ? [rit] : []), de, it, ...(mestre ? [] : [ed]));
+  golpeNaFicha(m);
 }
 
 /* ---------- editor: completo para o mestre, só NEX para o jogador ---------- */
