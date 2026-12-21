@@ -676,9 +676,9 @@ button:active:not(:disabled){transform:scale(.96)}
 .mgHist{font-style:italic;color:var(--fraco);border-left:3px solid #e0182f;padding-left:12px}
 .fdC{position:relative;width:min(100%,calc((100dvh - 330px)*16/9));aspect-ratio:16/9}
 .fdT{position:absolute;inset:0;border-radius:6px;background:#050306;box-shadow:0 0 0 6px #241a12,0 0 0 8px #000,0 24px 50px #000c;overflow:hidden}
-.fdP{position:absolute;width:25%;height:25%;background-image:var(--img);background-size:400% 400%;box-shadow:inset 0 0 0 1px #0009,inset 1px 1px 0 #ffffff22;transition:left .14s ease-out,top .14s ease-out,box-shadow .3s}
+.fdP{position:absolute;width:20%;height:20%;background-image:var(--img);background-size:500% 500%;box-shadow:inset 0 0 0 1px #0009,inset 1px 1px 0 #ffffff22;transition:left .14s ease-out,top .14s ease-out,box-shadow .3s}
 .fdT.pode .fdP{cursor:pointer}.fdP b{position:absolute;left:6px;top:4px;font:700 15px var(--titulo);color:#fff;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .2s}.fdT.num .fdP b{opacity:.9}
-.fdUlt{left:75%;top:75%;opacity:0;transition:opacity 1s .2s}.fdT.pronta .fdUlt{opacity:1}.fdT.pronta .fdP{box-shadow:none}.fdT.pronta .fdP b{opacity:0}
+.fdUlt{left:80%;top:80%;opacity:0;transition:opacity 1s .2s}.fdT.pronta .fdUlt{opacity:1}.fdT.pronta .fdP{box-shadow:none}.fdT.pronta .fdP b{opacity:0}
 .fdEsp{position:absolute;inset:0;z-index:3;background:var(--img) center/cover;filter:blur(7px) brightness(.8);opacity:0;pointer-events:none;transition:opacity .3s}.fdT.espia .fdEsp{opacity:.95}
 .fdFim{position:absolute;inset:0;z-index:4;pointer-events:none;animation:fdOlha 4.5s ease-in-out forwards}
 @keyframes fdOlha{0%{background:transparent}35%,60%{background:radial-gradient(circle at 80% 44%,transparent 6%,#000e 16%)}100%{background:radial-gradient(circle at 80% 44%,transparent 8%,#0003 34%)}}
@@ -783,6 +783,18 @@ button:active:not(:disabled){transform:scale(.96)}
 .tjPilha{position:absolute;right:12px;top:12px;width:70px;height:16px;border:2px solid #888;border-radius:3px;padding:1px}.tjPilha::after{content:"";position:absolute;right:-6px;top:3px;width:4px;height:6px;background:#888}
 .tjPilha i{display:block;height:100%;background:#7cd96a;border-radius:1px}.tjPilha.fraca i{background:#e0182f;animation:pisca 1s infinite}
 .tjFimL{margin:0;text-align:center;font:700 19px/1.3 'Special Elite',monospace;color:#ffd9a0;opacity:0}.tjFimL.vem{opacity:1;animation:fdAparece 1.6s .8s both}
+
+#mgC{padding-bottom:calc(18px + env(safe-area-inset-bottom))}.cgPe{display:grid;gap:8px;justify-items:center}.cgPe .forte{min-width:200px;min-height:48px}
+#mgM.cdFundo{overflow-y:auto;place-items:start center}.cdSvg{width:min(100%,300px,34dvh)}
+@media(max-width:700px){.cdPag{padding:14px 14px 18px 36px}.cdPag::before{left:24px}.cdTopo{font-size:20px}.cdL{font-size:15px;line-height:1.7}}
+.cdL.presa{opacity:.45;pointer-events:none}.cdL.presa::after{content:"  borrada · " attr(data-falta);color:#a02030;font-size:13px}
+.mgTit{display:block;font:700 18px var(--titulo);margin-bottom:-4px}
+.mgCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mgCard{display:grid;gap:2px;padding:0 0 10px;text-align:left;overflow:hidden;border-radius:12px;align-content:start}.mgCard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;margin-bottom:6px;filter:saturate(.8) brightness(.85);transition:filter .2s}
+.mgCard strong,.mgCard span{padding:0 10px;font-size:15px;line-height:1.2}.mgCard[aria-pressed=true]{outline:3px solid #a45cff;outline-offset:-3px}.mgCard[aria-pressed=true] img,.mgCard:hover img{filter:none}
+.cgJorro circle{fill:#9fd0ff;animation:cgJorra .6s linear infinite}@keyframes cgJorra{from{transform:translate(0,0);opacity:1}to{transform:translate(34px,0) scale(.3);opacity:0}}
+.arPuxa{display:block;width:100%;margin-top:8px;min-height:38px;font-size:14px;padding:0 6px;background:#1c1d20;border:1px solid #c79b2e88}
+.arCad.nao{animation:arNao .45s}@keyframes arNao{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
 </style>
 </head>
 <body>
@@ -2882,15 +2894,15 @@ function qdEscrever() {
    Como a sinuca: o aparelho do mestre guarda a partida e manda para todos, assinado.
    Quem joga mexe na hora; os outros veem por cima do ombro. Antes de começar, todo mundo lê como se joga.
    Dica: quem joga rola um d20 dentro do puzzle (atributo + perícia, como na ficha). Passou da DT 15, ganha uma. No máximo 3. */
-const CN = 7, CC = 24, CRIANCAS = ['Yasmin', 'Davi', 'Kevin', 'Ana Júlia', 'Pedro', 'Larissa', 'Enzo'], MAX_DICAS = 3, DT_DICA = 15, ESPERA_DADO = 20000;
+const CN = 8, CC = 3*8+4, CRIANCAS = ['Yasmin', 'Davi', 'Kevin', 'Ana Júlia', 'Pedro', 'Larissa', 'Enzo'], MAX_DICAS = 3, DT_DICA = 15, ESPERA_DADO = 20000;
 const girar = (b, n = 1) => { for (let i = 0; i < n % 4; i++) b = ((b << 1) | (b >> 3)) & 15; return b; };
 const VIZ = [[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
 function semear(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 function montarCorrego(seed, tent = 0) {
   const R = semear(seed + tent*7919), base = Array(CN*CN).fill(0), fonte = new Map(), tipo = Array(CN*CN).fill('');
-  const cands = []; for (let y = 0; y < CN; y++) for (let x = 0; x < CN; x++) if ((x === 0 || y === 0 || x === CN-1 || y === CN-1 || R() < .12) && Math.abs(x-3) + Math.abs(y-3) >= 3) cands.push(y*CN+x);
+  const cands = []; for (let y = 0; y < CN; y++) for (let x = 0; x < CN; x++) if ((x === 0 || y === 0 || x === CN-1 || y === CN-1 || R() < .12) && Math.abs(x-4) + Math.abs(y-3) >= 3) cands.push(y*CN+x);
   for (let i = cands.length-1; i > 0; i--) { const j = Math.floor(R()*(i+1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
-  const fontes = []; for (const c of cands) { if (fontes.length === 7) break; const x = c % CN, y = c / CN | 0; if (fontes.every(f => Math.abs(f % CN - x) + Math.abs((f / CN | 0) - y) >= 3)) fontes.push(c); }
+  const fontes = []; for (const c of cands) { if (fontes.length === 7) break; const x = c % CN, y = c / CN | 0; if (fontes.every(f => Math.abs(f % CN - x) + Math.abs((f / CN | 0) - y) >= 4)) fontes.push(c); }
   const arvore = new Set([CC]);
   for (const f of fontes) {
     const custo = Array(CN*CN).fill(Infinity), de = Array(CN*CN).fill(-1), peso = base.map(() => 1 + R()*4), fila = [[0, f]]; custo[f] = 0; let fim = -1;
@@ -2899,7 +2911,7 @@ function montarCorrego(seed, tent = 0) {
     for (let c = fim; c !== f && c >= 0; c = de[c]) { const p = de[c], k = VIZ.findIndex(([dx,dy]) => p % CN + dx === c % CN && (p / CN | 0) + dy === (c / CN | 0)); base[p] |= VIZ[k][2]; base[c] |= VIZ[k][3]; arvore.add(c); arvore.add(p); }
   }
   fontes.forEach((f, i) => { fonte.set(f, CRIANCAS[i]); tipo[f] = 'fonte'; }); tipo[CC] = 'meio';
-  for (let i = 0; i < CN*CN; i++) if (!base[i]) { const r = R(); base[i] = r < .22 ? 0 : r < .55 ? 5 : r < .88 ? 3 : 7; tipo[i] ||= base[i] ? 'falso' : 'vazio'; } else tipo[i] ||= 'cano';
+  for (let i = 0; i < CN*CN; i++) if (!base[i]) { const r = R(); base[i] = r < .34 ? 5 : r < .8 ? 3 : 7; tipo[i] ||= base[i] ? 'falso' : 'vazio'; } else tipo[i] ||= 'cano';
   const rot = base.map((b, i) => { if (tipo[i] !== 'cano' && tipo[i] !== 'falso') return 0; const ops = [1,2,3].filter(k => girar(b, k) !== b); return ops.length ? ops[Math.floor(R()*ops.length)] : 0; }), T = { base, tipo, fonte, rot, fontes };
   if ((fontes.length < 7 || regua(T, base.map(() => 0)).ligadas < 7) && tent < 30) return montarCorrego(seed, tent + 1);
   return T;
@@ -2907,7 +2919,8 @@ function montarCorrego(seed, tent = 0) {
 function regua(T, rot) {
   const m = T.base.map((b, i) => girar(b, rot[i])), molhado = new Set([CC]), fila = [CC];
   while (fila.length) { const c = fila.pop(), x = c % CN, y = c / CN | 0; for (const [dx,dy,eu1,ele] of VIZ) { const nx = x+dx, ny = y+dy, n = ny*CN+nx; if (nx < 0 || ny < 0 || nx >= CN || ny >= CN || molhado.has(n)) continue; if ((m[c] & eu1) && (m[n] & ele)) { molhado.add(n); fila.push(n); } } }
-  return { m, molhado, ligadas: T.fontes.filter(f => molhado.has(f)).length };
+  const vaza = []; for (const c of molhado) { const x = c % CN, y = c / CN | 0; for (const [dx,dy,eu1,ele] of VIZ) { if (!(m[c] & eu1)) continue; const nx = x+dx, ny = y+dy, n = ny*CN+nx; if (nx < 0 || ny < 0 || nx >= CN || ny >= CN || !(m[n] & ele)) vaza.push([c, dx, dy]); } }
+  return { m, molhado, vaza, ligadas: T.fontes.filter(f => molhado.has(f)).length };
 }
 
 /* ---------- imagens e textos dos puzzles: guardados embaralhados, para ninguém abrir direto pelo site ---------- */
@@ -2927,66 +2940,67 @@ const PUZZLES = {
   corrego: { nome: 'Os córregos de Taboão', de: 'trevor', pericias: ['Tecnologia', 'Ciências'], pronto: true,
     historia: 'No mural do quarto do avô, sete alfinetes marcam onde cada criança sumiu. Todos ficam perto de água. Na sala de rádio da Central tem um mapa velho dos canos e córregos de Taboão, com as peças fora do lugar.',
     objetivo: 'Fazer a água sair do círculo vermelho do meio e chegar aos 7 alfinetes com os nomes das crianças.',
-    como: ['Toque num cano para girar um quarto de volta, no sentido do relógio. Toque de novo para continuar girando.', 'A água azul só passa quando as pontas de dois canos vizinhos se encostam.', 'Quando a água chega num alfinete, ele acende. Os 7 acesos resolvem o puzzle.', 'Tem canos falsos, que não levam a lugar nenhum: nem todo cano precisa ser usado.', 'Peça com cadeadinho dourado já está no lugar certo e não gira mais.'],
+    como: ['Toque num cano para girar um quarto de volta, no sentido do relógio. Toque de novo para continuar girando.', 'A água azul só passa quando as pontas de dois canos vizinhos se encostam.', 'Quando a água chega num alfinete, ele acende.', 'Toda ponta de cano molhado que não encosta em outro cano vaza: aparece um jorro de água. Com vazamento, o puzzle não termina.', 'Para terminar: os 7 alfinetes acesos e nenhum vazamento.', 'Tem canos falsos por todo lado: nem todo cano precisa ser usado, mas se ele estiver molhado, não pode vazar.', 'Peça com cadeadinho dourado já está no lugar certo e não gira mais.'],
     dicaTxt: 'uma peça trava no lugar certo',
     criar: seed => ({ rot: montarCorrego(seed).rot, trava: [] }),
     tab: seed => montarCorrego(seed),
     toque(e, a, T) { if (a.t !== 'g') return false; const i = a.i; if (!Number.isInteger(i) || i < 0 || i >= CN*CN || !(T.tipo[i] === 'cano' || T.tipo[i] === 'falso') || e.trava.includes(i)) return false; e.rot[i] = (e.rot[i] + 1) % 4; return true; },
-    ok: (e, T) => regua(T, e.rot).ligadas === 7,
+    ok: (e, T) => { const r = regua(T, e.rot); return r.ligadas === 7 && !r.vaza.length; },
     dica(e, T) { const er = T.base.map((b, i) => i).filter(i => T.tipo[i] === 'cano' && !e.trava.includes(i) && girar(T.base[i], e.rot[i]) !== T.base[i]); if (!er.length) return null; for (let k = 0; k < 2 && er.length; k++) { const i = er.splice(Math.floor(Math.random()*er.length), 1)[0]; e.rot[i] = 0; e.trava.push(i); } return { txt: 'Duas peças travaram no lugar certo' }; },
-    progresso: (e, T) => regua(T, e.rot).ligadas + ' de 7 ligados',
+    progresso: (e, T) => { const r = regua(T, e.rot); return r.ligadas + ' de 7 ligados' + (r.vaza.length ? ' · ' + r.vaza.length + (r.vaza.length > 1 ? ' vazamentos' : ' vazamento') : ''); },
     fim: 'Todas as águas de Taboão descem para o mesmo lugar.', fimSub: 'O círculo vermelho é a Membrana mais fina do bairro.'
   },
   armario: { nome: 'O armário do avô', de: 'brian', pericias: ['Intuição'], pronto: true,
     historia: 'No dormitório da Central, um armário de metal com “T. UCHIDA” escrito em fita crepe, trancado com um cadeado de 4 números. Colada na porta, uma etiqueta com a letra do avô. Na prateleira de baixo, quatro fotos da família, soltas, sem ordem.',
     objetivo: 'Descobrir o código de 4 números e abrir o cadeado.',
-    como: ['Arraste as fotos com o dedo. Elas podem ir para os 4 espaços marcados na porta do armário.', 'Toque numa foto, sem arrastar, para virar e ver o verso. Atrás de cada uma tem uma anotação da Vó.', 'Leia a etiqueta do avô na porta: ela diz como montar o código.', 'Gire as 4 rodinhas do cadeado: toque na metade de cima para subir o número e na de baixo para descer. Dá para arrastar também.', 'Quando o código estiver certo, o cadeado abre sozinho.'],
+    como: ['Arraste as fotos com o dedo. Elas podem ir para os 4 espaços marcados na porta do armário.', 'Toque numa foto, sem arrastar, para virar e ver o verso. Atrás de cada uma tem uma anotação da Vó. Ela não escreveu o ano: escreveu uma pista do ano. Faça as contas.', 'Leia a etiqueta do avô na porta: ela diz como montar o código.', 'Gire as 4 rodinhas do cadeado: toque na metade de cima para subir o número e na de baixo para descer. Dá para arrastar também.', 'Quando achar que o código está certo, toque em “Puxar o cadeado”. Se estiver errado, nada acontece. Errou 3 vezes, o cadeado emperra por 30 segundos.'],
     dicaTxt: 'uma foto vai sozinha para o lugar certo; com as 4 no lugar, aparece um número do cadeado',
-    criar(seed) { const R = semear(seed), f = FOTOS.map((x, i) => ({ s: -1, x: .15 + i*.233 + (R()-.5)*.05, y: .76 + (R()-.5)*.14, r: (R()-.5)*16, v: false })); for (let i = 3; i > 0; i--) { const j = Math.floor(R()*(i+1)); [f[i].x, f[j].x] = [f[j].x, f[i].x]; } return { f, cad: [0,0,0,0], trava: [], mostra: [] }; },
+    criar(seed) { const R = semear(seed), f = FOTOS.map((x, i) => ({ s: -1, x: .15 + i*.233 + (R()-.5)*.05, y: .76 + (R()-.5)*.14, r: (R()-.5)*16, v: false })); for (let i = 3; i > 0; i--) { const j = Math.floor(R()*(i+1)); [f[i].x, f[j].x] = [f[j].x, f[i].x]; } return { f, cad: [0,0,0,0], trava: [], mostra: [], err: 0, ate: 0, aberto: false }; },
     tab: () => null,
     toque(e, a) {
       const f = e.f[a.f];
       if (a.t === 'v' && f) { f.v = !f.v; return true; }
       if (a.t === 'm' && f && !e.trava.includes(a.f)) { const s = Number.isInteger(a.s) && a.s >= 0 && a.s < 4 ? a.s : -1; if (s >= 0 && e.trava.some(t => e.f[t].s === s)) return false; if (s >= 0) for (const o of e.f) if (o !== f && o.s === s) { o.s = -1; o.x = Math.min(.9, Math.max(.1, f.x)); o.y = .78; } f.s = s; f.x = Math.min(.95, Math.max(.05, +a.x || .5)); f.y = Math.min(.95, Math.max(.05, +a.y || .6)); return true; }
       if (a.t === 'c' && Number.isInteger(a.w) && a.w >= 0 && a.w < 4 && Number.isInteger(a.d)) { e.cad[a.w] = ((a.d % 10) + 10) % 10; return true; }
+      if (a.t === 'a' && Number.isFinite(a.ts)) { if (e.ate > a.ts) return false; if (e.cad.join('') === CODIGO) e.aberto = true; else { e.err++; e.puxou = e.err; if (e.err % 3 === 0) e.ate = a.ts + 30000; } return true; }
       return false;
     },
-    ok: e => e.cad.join('') === CODIGO,
+    ok: e => !!e.aberto,
     dica(e) {
       const er = e.f.map((f, i) => i).filter(i => e.f[i].s !== i);
       if (er.length) { const i = er[Math.floor(Math.random()*er.length)]; for (const o of e.f) if (o.s === i) { o.s = -1; o.y = .78; } e.f[i].s = i; e.f[i].v = true; e.trava.push(i); return { txt: 'Uma foto foi sozinha para o lugar' }; }
       const w = [0,1,2,3].find(k => !e.mostra.includes(k)); if (w === undefined) return null; e.mostra.push(w); return { txt: 'Um número do cadeado apareceu' };
     },
-    progresso: e => e.f.filter((f, i) => f.s === i).length + ' de 4 fotos no lugar',
+    progresso: e => e.f.filter((f, i) => f.s === i).length + ' de 4 fotos no lugar' + (e.err ? ' · ' + e.err + (e.err > 1 ? ' tentativas erradas' : ' tentativa errada') : ''),
     fim: 'O cadeado abriu.', fimSub: ''
   },
   foto: { nome: 'A foto rasgada', de: 'maki', pericias: ['Investigação'], pronto: true,
     historia: 'A Dona Odete achou numa caixa de sapato a foto da Operação Garoa, picada. Ela colou os pedaços num tabuleiro de deslizar, desses de brinquedo, e eles ficaram todos fora de ordem.',
     objetivo: 'Montar a foto inteira de novo.',
-    como: ['A foto está dividida em 15 quadrados e um espaço vazio.', 'Toque num quadrado vizinho do espaço vazio para ele deslizar até lá.', 'Tocando num quadrado da mesma linha ou da mesma coluna do vazio, a fileira inteira desliza de uma vez.', 'Os quadrados não saem do tabuleiro: só deslizam.', 'Jeito mais fácil: monte primeiro a linha de cima, depois a coluna da esquerda, e deixe o canto de baixo para o fim.', 'O botão “Espiar” mostra a foto inteira borrada por alguns segundos. O botão “Números” mostra o número de cada quadrado.'],
+    como: ['A foto está dividida em 24 quadrados e um espaço vazio, num tabuleiro de 5 por 5.', 'Toque num quadrado vizinho do espaço vazio para ele deslizar até lá.', 'Tocando num quadrado da mesma linha ou da mesma coluna do vazio, a fileira inteira desliza de uma vez.', 'Os quadrados não saem do tabuleiro: só deslizam.', 'Jeito mais fácil: monte primeiro a linha de cima, depois a coluna da esquerda, e deixe o canto de baixo para o fim.', 'O botão “Espiar” mostra a foto inteira borrada por alguns segundos. Só dá para espiar 2 vezes.'],
     dicaTxt: 'a foto se arruma um bom pedaço sozinha',
-    criar(seed) { const R = semear(seed), pos = [...Array(16).keys()], pilha = [15]; let vazio = 15, ant = -1;
-      for (let k = 0; k < 220; k++) { const op = fViz(vazio).filter(n => n !== ant); const n = op[Math.floor(R()*op.length)]; [pos[vazio], pos[n]] = [pos[n], pos[vazio]]; ant = vazio; vazio = n; if (pilha.length > 1 && pilha[pilha.length-2] === n) pilha.pop(); else pilha.push(n); }
+    criar(seed) { const R = semear(seed), pos = [...Array(25).keys()], pilha = [24]; let vazio = 24, ant = -1;
+      for (let k = 0; k < 600; k++) { const op = fViz(vazio).filter(n => n !== ant); const n = op[Math.floor(R()*op.length)]; [pos[vazio], pos[n]] = [pos[n], pos[vazio]]; ant = vazio; vazio = n; if (pilha.length > 1 && pilha[pilha.length-2] === n) pilha.pop(); else pilha.push(n); }
       if (pos.every((t, i) => t === i)) return PUZZLES.foto.criar(seed + 1); return { pos, pilha }; },
     tab: () => null,
-    toque(e, a) { if (a.t !== 'd') return false; const i = a.i, z = e.pos.indexOf(15); if (!Number.isInteger(i) || i < 0 || i > 15 || i === z) return false; const zx = z % 4, zy = z >> 2, ix = i % 4, iy = i >> 2; if (zx !== ix && zy !== iy) return false;
-      let v = z; while (v !== i) { const n = zx === ix ? v + (iy > zy ? 4 : -4) : v + (ix > zx ? 1 : -1); [e.pos[v], e.pos[n]] = [e.pos[n], e.pos[v]]; if (e.pilha.length > 1 && e.pilha[e.pilha.length-2] === n) e.pilha.pop(); else e.pilha.push(n); v = n; } return true; },
+    toque(e, a) { if (a.t !== 'd') return false; const i = a.i, z = e.pos.indexOf(24); if (!Number.isInteger(i) || i < 0 || i > 24 || i === z) return false; const zx = z % 5, zy = z / 5 | 0, ix = i % 5, iy = i / 5 | 0; if (zx !== ix && zy !== iy) return false;
+      let v = z; while (v !== i) { const n = zx === ix ? v + (iy > zy ? 5 : -5) : v + (ix > zx ? 1 : -1); [e.pos[v], e.pos[n]] = [e.pos[n], e.pos[v]]; if (e.pilha.length > 1 && e.pilha[e.pilha.length-2] === n) e.pilha.pop(); else e.pilha.push(n); v = n; } return true; },
     ok: e => e.pos.every((t, i) => t === i),
-    dica(e) { if (e.pilha.length < 2) return null; const q = Math.max(25, Math.ceil((e.pilha.length - 1) / 3)); for (let k = 0; k < q && e.pilha.length > 1; k++) { const a = e.pilha.pop(), b = e.pilha[e.pilha.length-1]; [e.pos[a], e.pos[b]] = [e.pos[b], e.pos[a]]; } return { txt: 'A foto se arrumou um pedaço sozinha' }; },
-    progresso: e => e.pos.filter((t, i) => t === i && t !== 15).length + ' de 15 peças no lugar',
+    dica(e) { if (e.pilha.length < 2) return null; const q = Math.max(20, Math.ceil((e.pilha.length - 1) / 4)); for (let k = 0; k < q && e.pilha.length > 1; k++) { const a = e.pilha.pop(), b = e.pilha[e.pilha.length-1]; [e.pos[a], e.pos[b]] = [e.pos[b], e.pos[a]]; } return { txt: 'A foto se arrumou um pedaço sozinha' }; },
+    progresso: e => e.pos.filter((t, i) => t === i && t !== 24).length + ' de 24 peças no lugar',
     fim: 'A foto está inteira.', fimSub: ''
   },
   caderno: { nome: 'O caderno cifrado', de: 'emma', pericias: ['Intelecto'], pronto: true, precisa: true,
     historia: 'No caderno do avô, a última página está escrita em letras sem sentido. No pé da página, preso com clipe, um disco de papel com dois anéis de alfabeto: a roda de cifra que ele usava. Em cima, uma frase dele diz quais são as chaves.',
     objetivo: 'Decifrar as três linhas da página e fixar cada uma.',
-    como: ['A roda tem dois anéis. O de fora gira; o de dentro fica parado. Gire o de fora arrastando com o dedo em volta do centro, ou use as setinhas.', 'Cada posição da roda troca todas as letras da página ao mesmo tempo. Na posição certa de uma linha, ela vira português de verdade.', 'Cada linha tem a sua chave. Leia a frase do avô no topo da página: ela diz quais são as três chaves.', 'Quando uma linha ficar legível, toque nela para fixar. Tocar numa linha que ainda não faz sentido borra a tinta e não fixa.', 'Com as três fixadas, o puzzle termina. A última linha da página está molhada e não dá para ler.'],
+    como: ['A roda tem dois anéis. O de fora gira; o de dentro fica parado. Gire o de fora arrastando com o dedo em volta do centro, ou use as setinhas.', 'A roda diz qual letra vira qual: com a seta em cima, a letra do anel de fora vira a letra do anel de dentro. A página não se decifra sozinha: você escolhe a posição e testa.', 'Cada linha tem a sua chave, que é um número: quantas casas o anel de fora andou. Leia a frase do avô no topo da página: ela diz as três chaves.', 'Com a roda na posição que você acha certa, toque numa linha para aplicar a chave. Se estiver certa, a linha aparece. Se estiver errada, a tinta borra; errou duas vezes na mesma linha, ela fica borrada por 20 segundos.', 'A roda só tem 26 posições. Se uma chave passar de 26, ela dá a volta.', 'Com as três fixadas, o puzzle termina. A última linha da página está molhada e não dá para ler.'],
     dicaTxt: 'uma linha se fixa sozinha',
     async preparar() { const t = await mgArquivo('t1', 'json'); return { linhas: t.cad.map(([p, k]) => [cesar(p, k), k]), topo: t.cadTopo, ult: cesar(t.cadUlt, 13) }; },
-    criar: (seed, extra) => ({ k: Math.floor(semear(seed)()*26), ok: [false, false, false], erros: 0, ...extra }),
+    criar: (seed, extra) => ({ k: 0, ok: [false, false, false], erros: 0, errL: [0, 0, 0], ate: [0, 0, 0], ...extra }),
     tab: () => null,
     toque(e, a) {
       if (a.t === 'r' && Number.isInteger(a.k)) { e.k = ((a.k % 26) + 26) % 26; return true; }
-      if (a.t === 'l' && Number.isInteger(a.i) && e.linhas[a.i] && !e.ok[a.i]) { if (e.k === e.linhas[a.i][1]) e.ok[a.i] = true; else { e.erros++; e.borra = [a.i, e.erros]; } return true; }
+      if (a.t === 'l' && Number.isInteger(a.i) && e.linhas[a.i] && !e.ok[a.i] && Number.isFinite(a.ts)) { if (e.ate[a.i] > a.ts) return false; if (e.k === e.linhas[a.i][1]) e.ok[a.i] = true; else { e.erros++; e.errL[a.i]++; e.borra = [a.i, e.erros]; if (e.errL[a.i] % 2 === 0) e.ate[a.i] = a.ts + 20000; } return true; }
       return false;
     },
     ok: e => e.ok.every(Boolean),
@@ -2997,20 +3011,20 @@ const PUZZLES = {
   selos: { nome: 'Os selos do arquivo restrito', de: 'manuel', pericias: ['Ocultismo'], pronto: true,
     historia: 'A porta do arquivo restrito é uma placa de pedra com seis símbolos entalhados em volta de um círculo. Ninguém na Ordem sabe abrir. Quando alguém encosta, os símbolos acendem um por um, numa ordem, e esperam.',
     objetivo: 'Repetir a ordem dos símbolos, rodada por rodada, até a porta abrir.',
-    como: ['A porta mostra uma sequência: os símbolos acendem um de cada vez, cada um com um som.', 'Depois que a porta mostra, toque nos símbolos na mesma ordem.', 'São 4 rodadas. Cada rodada tem um símbolo a mais: 3, depois 4, depois 5, e na última os 6.', 'Errou? As luzes da sala piscam e a porta mostra a rodada de novo, do começo.', 'Só o Manuel sente alguma coisa quando os símbolos acendem. Quem assiste só vê a pedra.'],
+    como: ['A porta mostra uma sequência: os símbolos acendem um de cada vez, cada um com um som.', 'Depois que a porta mostra, toque nos símbolos na mesma ordem.', 'São 5 rodadas: 4, 5, 6 e 7 símbolos, e uma última com os 6, na ordem que abre a porta. A porta mostra rápido.', 'Errou? As luzes da sala piscam e a porta mostra a rodada de novo. Errou 3 vezes seguidas, a porta apaga tudo e volta para a primeira rodada.', 'Só o Manuel sente alguma coisa quando os símbolos acendem. Quem assiste só vê a pedra.'],
     dicaTxt: 'a porta mostra a rodada devagar, com números em cima de cada símbolo',
-    criar(seed) { const R = semear(seed), rods = [3, 4, 5].map(n => Array.from({ length: n }, () => Math.floor(R()*6))); rods.push([0,1,2,3,4,5]); return { rods, rod: 0, pos: 0, erros: 0, mostra: 0, num: -1 }; },
+    criar(seed) { const R = semear(seed), rods = [4, 5, 6, 7].map(n => Array.from({ length: n }, () => Math.floor(R()*6))); rods.push([0,1,2,3,4,5]); return { rods, rod: 0, pos: 0, erros: 0, seg: 0, mostra: 0, num: -1 }; },
     tab: () => null,
     toque(e, a) {
       if (a.t === 'ver' && Number.isFinite(a.ts)) { if (e.mostra) return false; e.mostra = a.ts; return true; }
-      if (a.t !== 's' || !Number.isInteger(a.s) || a.s < 0 || a.s > 5 || !Number.isFinite(a.ts) || e.rod > 3) return false;
-      const sq = e.rods[e.rod]; if (a.s === sq[e.pos]) { e.pos++; if (e.pos === sq.length) { e.rod++; e.pos = 0; e.mostra = e.rod > 3 ? 0 : a.ts + 1100; } }
-      else { e.erros++; e.pos = 0; e.mostra = a.ts + 1400; e.pisca = e.erros; }
+      if (a.t !== 's' || !Number.isInteger(a.s) || a.s < 0 || a.s > 5 || !Number.isFinite(a.ts) || e.rod > 4) return false;
+      const sq = e.rods[e.rod]; if (a.s === sq[e.pos]) { e.pos++; if (e.pos === sq.length) { e.rod++; e.pos = 0; e.seg = 0; e.mostra = e.rod > 4 ? 0 : a.ts + 1100; } }
+      else { e.erros++; e.seg++; e.pos = 0; e.pisca = e.erros; if (e.seg >= 3) { e.rod = 0; e.seg = 0; e.zerou = e.erros; } e.mostra = a.ts + 1500; }
       return true;
     },
-    ok: e => e.rod > 3,
-    dica(e) { if (e.rod > 3) return null; e.num = e.rod; e.pos = 0; e.mostra = Date.now() + 1500; e.devagar = e.rod; return { txt: 'A porta mostrou a rodada devagar, com números' }; },
-    progresso: e => 'rodada ' + Math.min(4, e.rod + 1) + ' de 4',
+    ok: e => e.rod > 4,
+    dica(e) { if (e.rod > 4) return null; e.num = e.rod; e.pos = 0; e.mostra = Date.now() + 1500; e.devagar = e.rod; return { txt: 'A porta mostrou a rodada devagar, com números' }; },
+    progresso: e => 'rodada ' + Math.min(5, e.rod + 1) + ' de 5',
     fim: 'A porta abriu.', fimSub: ''
   },
   tarjas: { nome: 'O relatório tarjado', de: 'angela', pericias: ['Percepção'], pronto: true, precisa: true,
@@ -3028,7 +3042,7 @@ const PUZZLES = {
     fim: 'O relatório está todo à mostra.', fimSub: ''
   }
 };
-function fViz(c) { const x = c % 4, y = c >> 2, o = []; if (x) o.push(c-1); if (x < 3) o.push(c+1); if (y) o.push(c-4); if (y < 3) o.push(c+4); return o; }
+function fViz(c) { const x = c % 5, y = c / 5 | 0, o = []; if (x) o.push(c-1); if (x < 4) o.push(c+1); if (y) o.push(c-5); if (y < 4) o.push(c+5); return o; }
 
 let mg = null, mgV = null, mgAberto = false, mgMeu = 0, mgEscolhaP = 'corrego', mgEscolhaD = null, mgSalvaT, mgTabC = null, mgViuFim = false, mgDicaVista = 0, mgDadoVisto = 0, mgUlt = null, mgCena = '', mgTextoRel = lerLocal('relatorio') || '';
 const mgMinha = () => !!mgV && !mgV.fim && mgV.comecou && (mestre || mgV.dono === eu.id);
@@ -3164,15 +3178,15 @@ function mgPapel() {
 
 /* ---------- córregos ---------- */
 function mgCorrego(v, P, T, minha) {
-  const { molhado, ligadas } = regua(T, v.e.rot); if (ligadas > (mgCorrego.antes ?? 9)) mgSom('liga'); mgCorrego.antes = ligadas;
+  const { molhado, ligadas, vaza } = regua(T, v.e.rot); if (ligadas > (mgCorrego.antes ?? 9)) mgSom('liga'); mgCorrego.antes = ligadas;
   const NS = 'http://www.w3.org/2000/svg', S = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   let caixa = $('mgM').querySelector('.cgCaixa'); if (!caixa) { caixa = el('div', null, 'cgCaixa'); caixa.append(el('div', null, 'cgChuva')); $('mgM').replaceChildren(caixa); }
-  const svg = S('svg', { viewBox: '-20 -20 740 740', class: 'cgM' + (v.fim ? ' fim' : ''), role: 'img', 'aria-label': 'Mapa dos córregos, ' + ligadas + ' de 7 pontos ligados' });
+  const svg = S('svg', { viewBox: '-20 -20 840 840', class: 'cgM' + (v.fim ? ' fim' : ''), role: 'img', 'aria-label': 'Mapa dos córregos, ' + ligadas + ' de 7 pontos ligados' });
   svg.style.backgroundImage = `radial-gradient(ellipse at 50% 45%,#3a3022cc,#14100bee 75%),url(${mgPapel()})`;
   const defs = S('defs'); defs.innerHTML = '<linearGradient id="cgAg" x1="0" x2="1"><stop offset="0" stop-color="#1f5fd1"/><stop offset=".5" stop-color="#6fb4ff"/><stop offset="1" stop-color="#1f5fd1"/></linearGradient>'; svg.append(defs);
   const fundo = S('g', { class: 'cgF' }); svg.append(fundo);
-  for (const [x1,y1,x2,y2] of [[0,120,700,180],[60,0,140,700],[0,430,700,380],[300,0,420,700],[560,0,520,700],[0,610,700,650]]) fundo.append(S('line', { x1, y1, x2, y2 }));
-  for (const [t,x,y,r] of [['Jd. Maria Rosa',40,60,-6],['Pq. Pinheiros',470,95,4],['Centro',300,250,0],['Jd. Record',40,560,-3],['Pirajuçara',500,640,8]]) { const e = S('text', { x, y, transform: `rotate(${r} ${x} ${y})` }); e.textContent = t; fundo.append(e); }
+  for (const [x1,y1,x2,y2] of [[0,130,800,200],[70,0,160,800],[0,480,800,430],[340,0,470,800],[640,0,600,800],[0,700,800,740]]) fundo.append(S('line', { x1, y1, x2, y2 }));
+  for (const [t,x,y,r] of [['Jd. Maria Rosa',40,60,-6],['Pq. Pinheiros',540,105,4],['Centro',340,280,0],['Jd. Record',40,640,-3],['Pirajuçara',560,740,8]]) { const e = S('text', { x, y, transform: `rotate(${r} ${x} ${y})` }); e.textContent = t; fundo.append(e); }
   const nomes = [], giro = mgUlt?.t === 'g' ? mgUlt.i : -1;
   for (let i = 0; i < CN*CN; i++) {
     const x = (i % CN)*100, y = (i / CN | 0)*100, tp = T.tipo[i], b = T.base[i], g = S('g', { class: 'cgC' + (tp === 'cano' || tp === 'falso' ? ' gira' : '') + (v.e.trava.includes(i) ? ' trava' : ''), 'data-i': i, transform: `translate(${x} ${y})` });
@@ -3181,32 +3195,32 @@ function mgCorrego(v, P, T, minha) {
       r.append(S('path', { d, class: 'cgP0' }), S('path', { d, class: 'cgP' }), S('path', { d, class: 'cgA' + (molhado.has(i) ? ' molha' : '') }));
       if (molhado.has(i)) r.append(S('path', { d, class: 'cgA2' }));
       if (tp !== 'fonte' && tp !== 'meio') r.append(S('circle', { cx: 50, cy: 50, r: 12, class: 'cgN' + (molhado.has(i) ? ' molha' : '') })); g.append(r); }
-    if (tp === 'fonte') { const ok = molhado.has(i); g.append(S('circle', { cx: 50, cy: 50, r: 22, class: 'cgPino' + (ok ? ' ok' : '') }), S('circle', { cx: 43, cy: 43, r: 6, class: 'cgBrilho' })); const n = S('text', { x: Math.max(52, Math.min(648, x + 50)), y: y + (y > 550 ? -14 : 98), class: 'cgNome' + (ok ? ' ok' : '') }); n.textContent = T.fonte.get(i); nomes.push(n); }
+    if (tp === 'fonte') { const ok = molhado.has(i); g.append(S('circle', { cx: 50, cy: 50, r: 22, class: 'cgPino' + (ok ? ' ok' : '') }), S('circle', { cx: 43, cy: 43, r: 6, class: 'cgBrilho' })); const n = S('text', { x: Math.max(52, Math.min(748, x + 50)), y: y + (y > 650 ? -14 : 98), class: 'cgNome' + (ok ? ' ok' : '') }); n.textContent = T.fonte.get(i); nomes.push(n); }
     if (tp === 'meio') { g.append(S('circle', { cx: 50, cy: 50, r: 30, class: 'cgMeio' + (v.fim ? ' fim' : '') })); if (v.fim) for (let k = 0; k < 3; k++) g.append(S('circle', { cx: 50, cy: 50, r: 30, class: 'cgOnda', style: `animation-delay:${k*.6}s` })); const q = S('text', { x: 50, y: 62, class: 'cgQ2' }); q.textContent = v.fim ? '' : '?'; g.append(q); }
     if (v.e.trava.includes(i)) g.append(S('path', { d: 'M78 12h12v10h-12zM80 12v-3a4 4 0 0 1 8 0v3', class: 'cgCad' }));
     svg.append(g);
   }
+  for (const [c, dx, dy] of vaza) { const x = (c % CN)*100 + 50 + dx*46, y = (c / CN | 0)*100 + 50 + dy*46, j = S('g', { class: 'cgJorro', transform: `translate(${x} ${y}) rotate(${Math.atan2(dy, dx)*180/Math.PI})` }); for (let k = 0; k < 4; k++) j.append(S('circle', { cx: 0, cy: 0, r: 4, style: `animation-delay:${k*.12}s` })); svg.append(j); }
   svg.append(...nomes); mgUlt = null;
   svg.onpointerdown = e => { const g = e.target.closest?.('.cgC'); if (g && mgFazer({ t: 'g', i: +g.dataset.i })) mgSom('gira'); };
   caixa.querySelector('svg')?.remove(); caixa.append(svg);
 }
 
 /* ---------- a foto rasgada: tabuleiro de deslizar ---------- */
-let mgNumeros = false, mgEspia = 0;
+let mgNumeros = false, mgEspia = 0, mgEspias = 0;
 function mgFoto(v, P, T, minha) {
   const M = $('mgM'); let tab = M.querySelector('.fdT');
   if (!tab) {
     tab = el('div', null, 'fdT'); const caixa = el('div', null, 'fdC'), mold = el('div', null, 'fdMold'); mold.append(tab); caixa.append(mold); const bs = el('div', null, 'chips fdB');
-    const nu = bt('Números', () => { mgNumeros = !mgNumeros; nu.setAttribute('aria-pressed', mgNumeros); tab.classList.toggle('num', mgNumeros); }); nu.setAttribute('aria-pressed', mgNumeros);
-    const es = bt('Espiar', () => { if (Date.now() < mgEspia) return; mgEspia = Date.now() + 4000; tab.classList.add('espia'); setTimeout(() => tab.classList.remove('espia'), 4000); }); bs.append(es, nu);
+    const es = bt('Espiar (2)', () => { if (Date.now() < mgEspia || mgEspias >= 2) return; mgEspias++; es.textContent = 'Espiar (' + (2 - mgEspias) + ')'; es.disabled = mgEspias >= 2; mgEspia = Date.now() + 4000; tab.classList.add('espia'); setTimeout(() => tab.classList.remove('espia'), 4000); }); bs.append(es); mgEspias = 0;
     M.replaceChildren(caixa, bs); tab.classList.toggle('num', mgNumeros);
     tab.append(el('div', null, 'fdEsp'));
-    for (let t = 0; t < 15; t++) { const p = el('div', null, 'fdP'); p.dataset.t = t; p.style.backgroundPosition = `${(t % 4)*100/3}% ${(t >> 2)*100/3}%`; p.append(el('b', t + 1)); tab.append(p); }
+    for (let t = 0; t < 24; t++) { const p = el('div', null, 'fdP'); p.dataset.t = t; p.style.backgroundPosition = `${(t % 5)*25}% ${(t / 5 | 0)*25}%`; tab.append(p); }
     const ult = el('div', null, 'fdP fdUlt'); ult.style.backgroundPosition = '100% 100%'; tab.append(ult);
     mgArquivo('g1').then(u => { tab.style.setProperty('--img', `url(${u})`); }).catch(() => avisar('A foto não abriu. Veja a internet.'));
     tab.onpointerdown = e => { const p = e.target.closest('.fdP'); if (!p || p.classList.contains('fdUlt')) return; const t = +p.dataset.t, i = mgV.e.pos.indexOf(t); if (mgFazer({ t: 'd', i })) mgSom('desliza'); else if (mgMinha()) { p.classList.remove('nao'); void p.offsetWidth; p.classList.add('nao'); } };
   }
-  for (const p of tab.querySelectorAll('.fdP:not(.fdUlt)')) { const i = v.e.pos.indexOf(+p.dataset.t); p.style.left = (i % 4)*25 + '%'; p.style.top = (i >> 2)*25 + '%'; p.classList.toggle('certa', i === +p.dataset.t); }
+  for (const p of tab.querySelectorAll('.fdP:not(.fdUlt)')) { const i = v.e.pos.indexOf(+p.dataset.t); p.style.left = (i % 5)*20 + '%'; p.style.top = (i / 5 | 0)*20 + '%'; p.classList.toggle('certa', i === +p.dataset.t); }
   tab.classList.toggle('pronta', !!v.fim); tab.classList.toggle('pode', !!minha); const fb = M.querySelector('.fdB'); if (fb) fb.hidden = !!v.fim;
   if (v.fim && !tab.querySelector('.fdFim')) { const f = el('div', null, 'fdFim'); tab.append(f); mgArquivo('t1', 'json').then(t => { const p = el('p', t.garoaFim, 'fdFala'); M.querySelector('.fdC').after(p); }).catch(() => {}); }
 }
@@ -3222,7 +3236,7 @@ function mgArmario(v, P, T, minha) {
     const vagas = el('div', null, 'arVagas'); for (let s = 0; s < 4; s++) { const g = el('div', null, 'arVaga'); g.dataset.s = s; g.append(el('span', s + 1)); vagas.append(g); } porta.append(vagas);
     const cad = el('div', null, 'arCad'), arco = el('div', null, 'arArco'), corpo = el('div', null, 'arCorpo');
     for (let w = 0; w < 4; w++) { const r = el('div', null, 'arRoda'); r.dataset.w = w; const fita = el('div', null, 'arNums'); for (let k = -1; k <= 10; k++) fita.append(el('span', ((k % 10) + 10) % 10)); r.append(fita, el('i', null, 'arMarca')); corpo.append(r); }
-    cad.append(arco, corpo); porta.append(cad);
+    const puxa = bt('Puxar o cadeado', () => { if (mgFazer({ t: 'a', ts: Date.now() })) { if (mgV.e.aberto) return; mgSom('erro'); cad.classList.remove('nao'); void cad.offsetWidth; cad.classList.add('nao'); } }, 'arPuxa'); cad.append(arco, corpo, puxa); porta.append(cad);
     const dentro_ = el('div', null, 'arDentro'); dentro_.append(el('p', '', 'arCarta')); const bilhete = el('img', null, 'arBilhete'); bilhete.alt = 'Bilhete em japonês'; dentro_.append(bilhete);
     const prat = el('div', null, 'arPrat'); mesa.append(dentro_, porta, prat);
     FOTOS.forEach(([fr, vs], i) => { const f = el('div', null, 'arFoto'); f.dataset.f = i; const vi = el('div', null, 'arVira'), a = el('img', null, 'arFr'), b = el('img', null, 'arVs'); a.alt = 'Foto ' + (i+1); b.alt = 'Verso da foto ' + (i+1); a.draggable = b.draggable = false; vi.append(a, b); f.append(vi); mesa.append(f);
@@ -3242,6 +3256,8 @@ function mgArmario(v, P, T, minha) {
   });
   mesa.querySelectorAll('.arRoda').forEach((r, w) => { r.style.setProperty('--d', v.e.cad[w]); r.classList.toggle('dica', v.e.mostra?.includes(w)); r.title = v.e.mostra?.includes(w) ? 'Este é o ' + CODIGO[w] : ''; });
   mesa.querySelectorAll('.arRoda.dica').forEach(r => r.dataset.n = CODIGO[+r.dataset.w]);
+  { const b = mesa.querySelector('.arPuxa'), falta = Math.ceil((v.e.ate - Date.now())/1000); b.disabled = !minha || falta > 0; b.textContent = falta > 0 ? 'Emperrado: ' + falta + 's' : 'Puxar o cadeado'; if (falta > 0) setTimeout(() => mgV === v && mgPintar(), 1000);
+    if (v.e.puxou && v.e.puxou !== mgArmario.visto) { mgArmario.visto = v.e.puxou; if (!minha) { const c = mesa.querySelector('.arCad'); c.classList.remove('nao'); void c.offsetWidth; c.classList.add('nao'); mgSom('erro'); } } }
   if (!mr.width) requestAnimationFrame(() => mgV === v && mgArmario(v, P, T, minha));
 }
 function mgArPos(e) { const r = document.querySelector('.arM').getBoundingClientRect(); return [(e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height]; }
@@ -3296,10 +3312,10 @@ function mgCaderno(v, P, T, minha) {
     svg.addEventListener('pointerdown', ev => { if (!mgMinha()) return; const r = svg.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, a0 = Math.atan2(ev.clientY - cy, ev.clientX - cx), k0 = mgV.e.k; svg.setPointerCapture(ev.pointerId);
       const mv = m => { const a = Math.atan2(m.clientY - cy, m.clientX - cx); let d = Math.round(((a - a0) / (Math.PI*2)) * 26); const k = ((k0 - d) % 26 + 26) % 26; if (k !== mgV.e.k && mgFazer({ t: 'r', k })) mgSom('clique'); };
       const up = () => { svg.removeEventListener('pointermove', mv); svg.removeEventListener('pointerup', up); }; svg.addEventListener('pointermove', mv); svg.addEventListener('pointerup', up); });
-    pag.addEventListener('pointerdown', ev => { const l = ev.target.closest('.cdL'); if (!l || l.classList.contains('cdUlt') || !mgMinha()) return; const i = +l.dataset.i; if (mgV.e.ok[i]) return; if (mgFazer({ t: 'l', i })) mgSom(mgV.e.ok[i] ? 'trava' : 'risca'); });
+    pag.addEventListener('pointerdown', ev => { const l = ev.target.closest('.cdL'); if (!l || l.classList.contains('cdUlt') || !mgMinha()) return; const i = +l.dataset.i; if (mgV.e.ok[i]) return; if (mgFazer({ t: 'l', i, ts: Date.now() })) mgSom(mgV.e.ok[i] ? 'trava' : 'risca'); });
   }
-  pag.querySelectorAll('.cdL:not(.cdUlt)').forEach((p, i) => { const [cif, key] = e.linhas[i], dec = e.ok[i] ? cesar(cif, -key) : cesar(cif, -e.k); if (p.textContent !== dec) p.textContent = dec; p.classList.toggle('ok', !!e.ok[i]); p.classList.toggle('pode', !!minha && !e.ok[i]); if (e.borra && e.borra[0] === i && e.borra[1] !== +p.dataset.b) { p.dataset.b = e.borra[1]; p.classList.remove('borra'); void p.offsetWidth; p.classList.add('borra'); } });
-  const fora = M.querySelector('.cdFora'); fora.style.transform = `rotate(${-e.k*360/26}deg)`; M.querySelector('.cdLbl').textContent = 'A → ' + String.fromCharCode(65 + e.k);
+  pag.querySelectorAll('.cdL:not(.cdUlt)').forEach((p, i) => { const [cif, key] = e.linhas[i], dec = e.ok[i] ? cesar(cif, -key) : cif, falta = Math.ceil((e.ate[i] - Date.now())/1000); if (p.textContent !== dec) p.textContent = dec; p.classList.toggle('presa', falta > 0); p.dataset.falta = falta > 0 ? falta + 's' : ''; if (falta > 0) setTimeout(() => mgV === v && mgPintar(), 1000); p.classList.toggle('ok', !!e.ok[i]); p.classList.toggle('pode', !!minha && !e.ok[i]); if (e.borra && e.borra[0] === i && e.borra[1] !== +p.dataset.b) { p.dataset.b = e.borra[1]; p.classList.remove('borra'); void p.offsetWidth; p.classList.add('borra'); } });
+  const fora = M.querySelector('.cdFora'); fora.style.transform = `rotate(${-e.k*360/26}deg)`; M.querySelector('.cdLbl').textContent = 'chave ' + e.k;
   M.querySelector('.cdRoda').classList.toggle('pode', !!minha); M.querySelectorAll('.cdBs button').forEach(b => b.disabled = !minha);
 }
 function mgCdGira(s) { if (mgFazer({ t: 'r', k: mgV.e.k + s })) mgSom('clique'); }
@@ -3319,21 +3335,21 @@ function mgSelos(v, P, T, minha) {
     SELOS.forEach((n, i) => { const a = -Math.PI/2 + i*Math.PI/3, x = 200 + Math.cos(a)*140 - 40, y = 200 + Math.sin(a)*140 - 40, g = S('g', { class: 'slS', 'data-s': i, transform: `translate(${x} ${y}) scale(.8)` });
       g.append(S('circle', { cx: 50, cy: 50, r: 54, class: 'slFundoS' }), S('path', { d: SELO_D[n], class: 'slSulco' }), S('path', { d: SELO_D[n], class: 'slTraco' }));
       const nm = S('text', { x: 50, y: 120, class: 'slNome' }); nm.textContent = n.toLowerCase(); g.append(nm); const num = S('text', { x: 50, y: -10, class: 'slNum' }); g.append(num); svg.append(g); });
-    const rods = el('div', null, 'slRods'); for (let k = 0; k < 4; k++) rods.append(el('i')); porta.append(svg, rods, el('p', '', 'slMsg')); M.replaceChildren(porta);
+    const rods = el('div', null, 'slRods'); for (let k = 0; k < 5; k++) rods.append(el('i')); porta.append(svg, rods, el('p', '', 'slMsg')); M.replaceChildren(porta);
     svg.addEventListener('pointerdown', ev => { const g = ev.target.closest('.slS'); if (!g || !mgMinha() || mgSeloMostrando()) return; const s = +g.dataset.s; mgAcende(s, 380); mgSom('selo', s); const antes = mgV.e.erros; mgFazer({ t: 's', s, ts: Date.now() }); if (mgV.e.erros > antes) mgPiscar(); });
   }
   porta.classList.toggle('manuel', mgV.dono === eu.id || !!mestre); porta.classList.toggle('aberta', !!v.fim); porta.classList.toggle('pode', !!minha);
   porta.querySelectorAll('.slRods i').forEach((x, k) => x.className = k < e.rod ? 'ok' : k === e.rod ? 'agora' : '');
   porta.querySelectorAll('.slNum').forEach(t => t.textContent = '');
-  if (e.num === e.rod && e.rod <= 3) { const sq = e.rods[e.rod]; sq.forEach((s, k) => { const t = porta.querySelector(`.slS[data-s="${s}"] .slNum`); t.textContent = (t.textContent ? t.textContent + ',' : '') + (k + 1); }); }
+  if (e.num === e.rod && e.rod <= 4) { const sq = e.rods[e.rod]; sq.forEach((s, k) => { const t = porta.querySelector(`.slS[data-s="${s}"] .slNum`); t.textContent = (t.textContent ? t.textContent + ',' : '') + (k + 1); }); }
   if (e.pisca && e.pisca !== mgPiscaVisto) { mgPiscaVisto = e.pisca; if (!minha) mgPiscar(); }
   if (e.mostra && e.mostra !== mgSeloVisto && !v.fim) { mgSeloVisto = e.mostra; mgTocarSeq(e.rods[e.rod], e.mostra, e.devagar === e.rod); }
-  const msg = porta.querySelector('.slMsg'); msg.textContent = v.fim ? '' : !e.mostra ? (minha ? 'Toque no círculo do meio para a porta mostrar a sequência.' : 'Esperando a porta mostrar.') : mgSeloMostrando() ? 'Olhe a porta…' : minha ? 'Sua vez: ' + e.pos + ' de ' + e.rods[e.rod].length : 'Vez de quem joga.';
+  const msg = porta.querySelector('.slMsg'); msg.textContent = v.fim ? '' : e.zerou && e.zerou === e.erros && e.pos === 0 && e.rod === 0 ? 'A porta apagou tudo. De novo, do começo.' : !e.mostra ? (minha ? 'Toque no círculo do meio para a porta mostrar a sequência.' : 'Esperando a porta mostrar.') : mgSeloMostrando() ? 'Olhe a porta…' : minha ? 'Sua vez: ' + e.pos + ' de ' + e.rods[e.rod].length : 'Vez de quem joga.';
   const meio = porta.querySelector('.slMeio'); meio.onpointerdown = () => { if (mgMinha() && !mgV.e.mostra) mgFazer({ t: 'ver', ts: Date.now() + 600 }); };
 }
 const mgSeloMostrando = () => mgSeloT.some(Boolean) && Date.now() < mgSeloMostrando.ate;
 function mgTocarSeq(sq, t0, devagar) {
-  mgSeloT.forEach(clearTimeout); mgSeloT = []; const passo = devagar ? 1300 : 800, ini = Math.min(1800, Math.max(0, t0 - Date.now())); mgSeloMostrando.ate = Date.now() + ini + sq.length*passo + 200;
+  mgSeloT.forEach(clearTimeout); mgSeloT = []; const passo = devagar ? 1100 : 620, ini = Math.min(1800, Math.max(0, t0 - Date.now())); mgSeloMostrando.ate = Date.now() + ini + sq.length*passo + 200;
   sq.forEach((s, k) => mgSeloT.push(setTimeout(() => { mgAcende(s, passo*.7); mgSom('selo', s); }, ini + k*passo)));
   mgSeloT.push(setTimeout(() => { mgSeloT = []; mgPintar(); }, ini + sq.length*passo + 250)); mgPintar();
 }
@@ -3348,7 +3364,7 @@ function mgTarjas(v, P, T, minha) {
     M.className = 'tjFundo'; const caixa = el('div', null, 'tjCaixa'); cv = el('canvas', null, 'tjC'); const pil = el('div', null, 'tjPilha'); pil.append(el('i')); caixa.append(cv, pil, el('p', '', 'tjFimL')); M.replaceChildren(caixa);
     mgRel = { cv, ctx: cv.getContext('2d'), hits: [], quadro: 0 };
     const pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left)/r.width, (ev.clientY - r.top)/r.height]; };
-    cv.addEventListener('pointerdown', ev => { if (!mgMinha()) return; cv.setPointerCapture(ev.pointerId); mgLuz = { on: true, p: pos(ev) }; mgSom('lanterna'); mgRelLoop(); });
+    cv.addEventListener('pointerdown', ev => { if (!mgMinha()) return; cv.setPointerCapture(ev.pointerId); mgLuz = { on: true, p: pos(ev), vazia: mgPilha < 20 }; mgSom('lanterna'); mgRelLoop(); });
     cv.addEventListener('pointermove', ev => { if (mgLuz) mgLuz.p = pos(ev); });
     const off = () => { if (mgLuz) { mgLuz = null; mgSom('lanterna'); if (!mestre) enviar({ k:'mg', de: eu.id, id: mgV.id, a: { t: 'luz', on: false } }); } };
     cv.addEventListener('pointerup', off); cv.addEventListener('pointercancel', off);
@@ -3386,10 +3402,10 @@ function mgRelLayout() {
 function mgRelLoop() { if (!mgRel || mgRel.vivo) return; mgRel.vivo = true; let ult = performance.now(); const f = ag => { if (!mgRel || !mgV || mgV.p !== 'tarjas' || !mgAberto) { if (mgRel) mgRel.vivo = false; return; } const dt = Math.min(.1, (ag - ult)/1000); ult = ag; mgRelPasso(dt); requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function mgRelPasso(dt) {
   const R = mgRel, L = mgRelLayout(); if (!L) return; const cx = R.ctx, { W, H } = L, e = mgV.e, minha = mgMinha();
-  let luz = null; if (minha && mgLuz) { if (mgPilha > 0) { mgPilha = Math.max(0, mgPilha - dt*9); luz = mgLuz.p; } } else if (!minha && mgLuzOutro && Date.now() - mgLuzOutro.t < 700 && mgLuzOutro.on) luz = [mgLuzOutro.x, mgLuzOutro.y];
-  if (!(minha && mgLuz)) mgPilha = Math.min(100, mgPilha + dt*3.5);
+  let luz = null; if (minha && mgLuz) { if (mgPilha > 0 && !mgLuz.vazia) { mgPilha = Math.max(0, mgPilha - dt*13); if (!mgPilha) mgLuz.vazia = true; luz = mgLuz.p; } } else if (!minha && mgLuzOutro && Date.now() - mgLuzOutro.t < 700 && mgLuzOutro.on) luz = [mgLuzOutro.x, mgLuzOutro.y];
+  if (!(minha && mgLuz)) mgPilha = Math.min(100, mgPilha + dt*2.2);
   if (minha && luz && performance.now() - (R.env || 0) > 70 && !mestre) { R.env = performance.now(); enviar({ k:'mg', de: eu.id, id: mgV.id, a: { t: 'luz', on: true, x: +luz[0].toFixed(3), y: +luz[1].toFixed(3) } }); }
-  const r = Math.min(W, H)*.17*(.55 + .45*Math.min(1, mgPilha/40)) * (mgV.fim ? 3 : 1);
+  const r = Math.min(W, H)*.12*(.5 + .5*Math.min(1, mgPilha/40)) * (mgV.fim ? 4 : 1);
   cx.clearRect(0, 0, W, H); cx.drawImage(L.base, 0, 0, W, H);
   L.barras.forEach(br => { if (!e.rev[br.b]) { cx.fillStyle = '#0c0b0d'; cx.fillRect(br.x, br.y, br.w, br.h); } else { cx.fillStyle = 'rgba(200,30,40,.13)'; cx.fillRect(br.x, br.y + br.h*.82, br.w, 2); } });
   // o escuro da sala, com o furo da lanterna
@@ -3400,7 +3416,7 @@ function mgRelPasso(dt) {
     if (!minha) cx.filter = 'blur(3px)'; cx.drawImage(L.base, 0, 0, W, H); cx.filter = 'none';
     L.barras.forEach(br => { if (!e.rev[br.b]) { cx.fillStyle = 'rgba(12,11,13,.45)'; cx.fillRect(br.x, br.y, br.w, br.h); } });
     const g = cx.createRadialGradient(lx, ly, r*.2, lx, ly, r); g.addColorStop(0, 'rgba(255,240,190,.18)'); g.addColorStop(.7, 'rgba(255,220,150,.05)'); g.addColorStop(1, 'rgba(0,0,0,.75)'); cx.fillStyle = g; cx.fillRect(lx - r, ly - r, r*2, r*2); cx.restore();
-    if (minha && !mgV.fim) R.hits.forEach(h => { if (e.rev[h.b]) return; let n = 0; for (const p of h.pts) { if (!p.ok && Math.hypot(p.x - lx, p.y - ly) < r*.8) p.ok = true; if (p.ok) n++; } if (n >= h.pts.length*.75 && !h.feito) { h.feito = true; if (R.hits.filter(x => x.b === h.b).every(x => x.feito)) { mgFazer({ t: 'rv', b: h.b }); mgSom('trava'); } } });
+    if (minha && !mgV.fim) R.hits.forEach(h => { if (e.rev[h.b]) return; let n = 0; for (const p of h.pts) { if (!p.ok && Math.hypot(p.x - lx, p.y - ly) < r*.55) p.ok = true; if (p.ok) n++; } if (n >= h.pts.length*.9 && !h.feito) { h.feito = true; if (R.hits.filter(x => x.b === h.b).every(x => x.feito)) { mgFazer({ t: 'rv', b: h.b }); mgSom('trava'); } } });
   }
   const pl = $('mgM').querySelector('.tjPilha i'); if (pl) { pl.style.width = mgPilha + '%'; pl.parentElement.classList.toggle('fraca', mgPilha < 25); pl.parentElement.hidden = !minha || mgV.fim; }
 }
@@ -3408,14 +3424,14 @@ function mgLuzDeOutro(a) { mgLuzOutro = { on: !!a.on, x: +a.x || 0, y: +a.y || 0
 
 /* ---------- painel do mestre ---------- */
 function mgEscolha(js, nome, grupo, marca) {
-  const ps = grupo('Puzzle', ...Object.entries(PUZZLES).map(([k, p]) => { const b = marca(p.nome, mgEscolhaP === k, () => { mgEscolhaP = k; mgEscolhaD = null; }); return b; }));
+  const ps = el('div', null, 'mgCards'); for (const [k, p] of Object.entries(PUZZLES)) { const b = bt(null, () => { mgEscolhaP = k; mgEscolhaD = null; pintarMestreTr(); }, 'mgCard'); b.setAttribute('aria-pressed', mgEscolhaP === k); const im = el('img'); im.src = 'p/mgc-' + k + '.webp'; im.alt = ''; im.loading = 'lazy'; b.append(im, el('strong', p.nome), el('span', ELENCO.find(([id]) => id === p.de)?.[1] || '', 'fraco')); ps.append(b); }
   if (!js.some(([k]) => k === mgEscolhaD)) { const dono = js.find(([,g]) => g.f?.id === PUZZLES[mgEscolhaP].de); mgEscolhaD = dono?.[0] || null; }
   const qs = grupo('Quem joga', ...(js.length ? js.map(([k, g]) => marca(nome(g), mgEscolhaD === k, () => mgEscolhaD = k)) : [el('span', 'Ninguém entrou ainda.', 'fraco')]));
   const extra = [];
   if (mgEscolhaP === 'tarjas') { const d = el('div', null, 'cx'), t = el('textarea'); t.id = 'mgRelT'; t.maxLength = 3000; t.placeholder = 'Deixe vazio para usar o texto padrão. Ponha entre [colchetes] o que fica tarjado.'; t.value = mgTextoRel; t.oninput = () => { mgTextoRel = t.value; salvar('relatorio', t.value); }; t.style.minHeight = '120px';
     d.append(el('strong', 'Texto do relatório da Ângela'), el('p', 'O que estiver entre [colchetes] vira tarja preta. Combine com a Julia.', 'fraco'), t); extra.push(d); }
   const ir = bt('Começar o puzzle', () => mgComecar(mgEscolhaP, mgEscolhaD), 'forte'); ir.disabled = !mgEscolhaD;
-  return [ps, qs, ...extra, el('p', 'Antes de jogar, todo mundo vê como funciona. Quem joga mexe; os outros veem ao vivo. Dicas: quem joga rola a perícia do puzzle dentro do minigame, DT ' + DT_DICA + ', no máximo ' + MAX_DICAS + '.', 'fraco'), ir];
+  return [el('strong', 'Escolha o puzzle', 'mgTit'), ps, qs, ...extra, el('p', 'Antes de jogar, todo mundo vê como funciona. Quem joga mexe; os outros veem ao vivo. Dicas: quem joga rola a perícia do puzzle dentro do minigame, DT ' + DT_DICA + ', no máximo ' + MAX_DICAS + '.', 'fraco'), ir];
 }
 function mgCaixa() {
   if (!mestre || !mg) return null; const P = PUZZLES[mg.p], d = el('div', null, 'cx'); d.id = 'mgBox';
