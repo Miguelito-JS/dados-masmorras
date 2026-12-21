@@ -1167,11 +1167,9 @@ const ATRIB = { Acrobacia:'AGI',Adestramento:'PRE',Artes:'PRE',Atletismo:'FOR',A
 const TREINADA = new Set(['Adestramento','Artes','Ciências','Crime','Ocultismo','Pilotagem','Profissão','Religião','Tática','Tecnologia']);
 const F = (id,nome,origem,classe,atr,pv,pe,per,itens) => ({ id, nome, origem, classe, nex:0, atr: Object.fromEntries(['AGI','FOR','INT','PRE','VIG'].map((k,i) => [k,+atr[i]])), pv, pe, san:8, def:12, desl:'9m', per, itens });
 const FICHAS = [
-  F('kauan','Kauan Uchida','Militar','Mundano','22121',9,4,{Luta:5,Pontaria:5,'Tática':5,Tecnologia:5},['Mochila','Corda','Soqueira','Algema','Pistola de dardo']),
   F('brian','Brian Souza','Operário','Mundano','22211',9,3,{Crime:5,Fortitude:5,Luta:5,'Percepção':5,'Profissão':5},['Mochila militar','Lanterna tática','Cicatrizante (pomada)','Equipamento de sobrevivência']),
   F('trevor','Trevor Rodrigues','T.I.','Mundano','21212',10,3,{Adestramento:5,Crime:5,'Investigação':5,'Percepção':5,Tecnologia:5},['Equipamento de sobrevivência','Mochila','Utensílios','Cicatrizante']),
   F('maki','Maki Bellini','Artista','Mundano','21221',9,4,{Artes:5,'Enganação':10,Iniciativa:5,Reflexos:5},['Barra de cereal (cicatrizante)','Corda']),
-  F('swavy','Swavy Alves','T.I.','Mundano','22211',9,3,{'Intuição':5,'Investigação':5,Pontaria:5,'Sobrevivência':5,Tecnologia:5},['Mochila','Kit de perícia','Taser','Soqueira','Lanterna']),
   F('emma','Emma Marchetti','Acadêmico','Mundano','21221',9,4,{'Ciências':5,'Intuição':5,'Investigação':5,Medicina:5,'Percepção':5},['Cicatrizante','Taser'])
 ];
 const int = (v,a,b,p) => Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : p;
@@ -1185,7 +1183,7 @@ function validarFicha(f) {
 }
 /* ---------- regras: vida, esforço e sanidade saem da classe, do NEX e dos atributos ---------- */
 /* o que cada classe dá ao virar agente; onde o livro deixa escolher, vale a ordem de cada personagem */
-const GOSTO = { kauan:['Iniciativa','Atletismo','Sobrevivência','Percepção'], brian:['Artes','Atletismo','Iniciativa','Vontade'], trevor:['Iniciativa','Reflexos','Intuição','Atualidades','Furtividade','Vontade'], maki:['Crime','Atualidades','Intuição','Furtividade'], swavy:['Furtividade','Percepção','Iniciativa','Enganação'], emma:['Vontade','Atualidades','Diplomacia','Reflexos','Fortitude','Furtividade'] };
+const GOSTO = { brian:['Artes','Atletismo','Iniciativa','Vontade'], trevor:['Iniciativa','Reflexos','Intuição','Atualidades','Furtividade','Vontade'], maki:['Crime','Atualidades','Intuição','Furtividade'], emma:['Vontade','Atualidades','Diplomacia','Reflexos','Fortitude','Furtividade'] };
 const DA_CLASSE = {
   Combatente: ['[Combatente 5%] Ataque Especial: 2 PE para somar +5 no acerto ou no dano de um ataque.'],
   Especialista: ['[Especialista 5%] Eclético: 2 PE para fazer um teste como se fosse treinado na perícia.', '[Especialista 5%] Perito: 2 PE para somar +1d6 em duas perícias treinadas, à escolha.'],
@@ -1214,7 +1212,7 @@ function contas(f) {
 const recalcular = f => { if (!f.auto) return; const c = contas(f), j = f.aj || {}; for (const k of ['pv','pe','san']) { const n = Math.max(1, c[k] + (j[k]||0)); f[k+'A'] = Math.max(0, Math.min(n, f[k+'A'] + n - f[k])); f[k] = n; } f.def = Math.max(1, c.def + (j.def||0)); };   // aj: o que equipamento ou o mestre somam por cima da regra
 
 /* só vale a ficha que o mestre entregou */
-const BASICAS = { kauan:['Para Bellum: +2 no dano com armas de fogo.'], brian:['Martelo: teste 2d20+6, dano 1d6+3, crítico 19/x2','Ferramenta de Trabalho: com martelo, +1 no acerto, no dano e na margem de ameaça (já está no ataque).'], trevor:['Motor de Busca: com acesso à internet, 2 PE para trocar um teste de perícia por um de Tecnologia. O mestre decide se dá.'], maki:['Magnum Opus: uma vez por missão, escolha alguém da cena que já viu sua mágica e reconhece você. Com essa pessoa, +5 em Enganação, Diplomacia e outros testes de Presença.'], emma:['Saber é Poder: 2 PE para somar +5 em um teste de Intelecto.'] }; BASICAS.swavy = BASICAS.trevor;
+const BASICAS = { brian:['Martelo: teste 2d20+6, dano 1d6+3, crítico 19/x2','Ferramenta de Trabalho: com martelo, +1 no acerto, no dano e na margem de ameaça (já está no ataque).'], trevor:['Motor de Busca: com acesso à internet, 2 PE para trocar um teste de perícia por um de Tecnologia. O mestre decide se dá.'], maki:['Magnum Opus: uma vez por missão, escolha alguém da cena que já viu sua mágica e reconhece você. Com essa pessoa, +5 em Enganação, Diplomacia e outros testes de Presença.'], emma:['Saber é Poder: 2 PE para somar +5 em um teste de Intelecto.'] };
 /* ficha antiga guardada no aparelho: ganha as habilidades que todos já têm, sem esperar o mestre entrar */
 const atualizar = f => { if (f && f.hv < 2 && BASICAS[f.id]) { const tem = new Set(f.hab.map(x => x.split(':')[0])); for (const x of ['Empenho: 1 PE para somar +2 em um teste de perícia.', ...BASICAS[f.id]]) if (!tem.has(x.split(':')[0])) f.hab.push(x); if (!f.nex) f.classe = 'Mundano'; if (f.id === 'brian' && !f.itens.includes('Martelo')) f.itens.push('Martelo'); } return f; };
 let minha = atualizar(validarFicha(lerLocal('ficha-dada'))), avisaVital, outrasAbertas = false;
@@ -1237,7 +1235,7 @@ function rolarPericia(p, ini, x) {
 }
 
 /* ---------- elenco: um retrato por personagem, sempre na tela ---------- */
-const ELENCO = [['kauan','Kauan','#ff2442'],['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['swavy','Swavy','#8a4bff'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff'],['angela','Ângela','#2f9bff']];
+const ELENCO = [['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff'],['angela','Ângela','#2f9bff']];
 const imagem = (id, feicao = '') => 'p/' + id + feicao + '.webp' + (id === 'angela' || id + feicao === 'brian-f' ? '?2' : '');
 /* rosto: '' normal, '-f' ferido, '-s' sanidade baixa; com os dois, vale o que estiver pior */
 const feicao = f => { if (!f) return ''; const v = f.pvA/f.pv, s = f.sanA/f.san; return v <= 0 ? '-f' : v > .5 && s > .5 ? '' : s <= .5 && (v > .5 || s < v) ? '-s' : '-f'; };
