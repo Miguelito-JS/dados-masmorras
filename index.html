@@ -644,6 +644,31 @@ button:active:not(:disabled){transform:scale(.96)}
 .fraco .qc,.fraco .qc.pega{transition:none;box-shadow:2px 5px 0 #0007}.fraco #qdSombra{display:none}
 @media(max-width:600px){#qdTopo{padding:8px 10px}#qdTopo>.chips{width:100%}#qdTopo>.chips button{flex:1;padding-inline:4px;font-size:15px;white-space:nowrap}#qdDica{font-size:13px}}
 #subs button{font-size:min(16px,4.6cqw)}
+
+/* ---------- puzzles ---------- */
+#mini{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#07050a;height:100dvh}
+#mgT{padding:8px 12px;background:linear-gradient(90deg,#3a0712,#1b0b2a 50%,#0b1238)}#mgT .trT h2{font-size:21px}#mgT .trT>div:last-child{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#mgT .trT button{min-height:40px;font-size:16px}#mgT .fraco{display:block;font-size:15px}
+#mgM{flex:1;min-height:0;display:grid;place-items:center;padding:8px}
+.cgM{width:min(100%,calc(100dvh - 250px));height:auto;max-height:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#2b2418,#14100b 75%);box-shadow:0 0 0 2px #3a2f20,0 20px 50px #000}
+.cgF line{stroke:#c9b98f22;stroke-width:9}.cgF text{fill:#d9c9a038;font:italic 600 22px Georgia,serif}
+.cgQ{fill:#ffffff06;stroke:#ffffff10;stroke-width:1.5}.cgC.gira{cursor:pointer}.cgC.gira:hover .cgQ{fill:#ffffff12}
+.cgR{transform-origin:50px 50px;transform:rotate(var(--a))}.cgR.anda{animation:cgGira .16s ease-out}
+@keyframes cgGira{from{transform:rotate(var(--d))}to{transform:rotate(var(--a))}}
+.cgP{fill:none;stroke:#3d4045;stroke-width:34;stroke-linecap:round}.cgA{fill:none;stroke:#15171a;stroke-width:16;stroke-linecap:round}
+.cgA.molha{stroke:#3d8bff;stroke-dasharray:14 10;animation:cgAgua 1s linear infinite;filter:drop-shadow(0 0 6px #3d8bffaa)}
+@keyframes cgAgua{to{stroke-dashoffset:-24}}
+.cgN{fill:#2a2d31;stroke:#4a4e55;stroke-width:3}.cgN.molha{fill:#2f6fd6;stroke:#8fc0ff}
+.cgPino{fill:#5b0d14;stroke:#a3202c;stroke-width:4}.cgPino.ok{fill:#ff2a3c;stroke:#ffd0d4;filter:drop-shadow(0 0 10px #ff2a3c)}
+.cgNome{fill:#d8cbb6;font:700 19px 'Alegreya Sans',sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0d0a07;stroke-width:6;stroke-linejoin:round;pointer-events:none}.cgNome.ok{fill:#fff}
+.cgMeio{fill:#1a0508;stroke:#e0182f;stroke-width:5}.cgMeio.fim{fill:#e0182f;animation:cgPulsa 1.4s ease-in-out infinite;filter:drop-shadow(0 0 18px #e0182f)}
+@keyframes cgPulsa{50%{r:38px}}
+.cgQ2{fill:#e0182f;font:700 34px Cinzel,serif;text-anchor:middle}
+.cgC.trava .cgQ{stroke:#ffd24a88;stroke-width:3}.cgCad{fill:#ffd24a}
+.cgC.flash .cgQ{animation:cgFlash 1.2s 2}@keyframes cgFlash{50%{fill:#ffd24a55}}
+#mgC{padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;text-align:center}
+#mgC p{margin:0}.cgFim{font:700 22px/1.25 var(--titulo);color:#ff6b78}.cgDica{color:#ffd24a;font-weight:700}
+#mgC button{justify-self:center}
+.fraco .cgA.molha{animation:none;filter:none}.fraco .cgMeio.fim{animation:none}
 </style>
 </head>
 <body>
@@ -707,6 +732,8 @@ button:active:not(:disabled){transform:scale(.96)}
 <button type="button" id="voltaS" class="forte volta" hidden>Voltar à sinuca</button>
 <div id="truco" hidden role="dialog" aria-label="Truco"><div id="trC"></div></div>
 <button type="button" id="volta" class="forte volta" hidden>Voltar ao truco</button>
+<div id="mini" hidden role="dialog" aria-label="Puzzle"><div id="mgT"></div><div id="mgM"></div><div id="mgC"></div></div>
+<button type="button" id="voltaM" class="forte volta" hidden>Voltar ao puzzle</button>
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
 <div id="quadro" hidden role="dialog" aria-modal="true" aria-labelledby="qdT">
  <div id="qdTopo"><div><h2 id="qdT">Quadro da investigação</h2><span id="qdGente" class="fraco" aria-live="polite"></span></div>
@@ -904,6 +931,7 @@ async function chegou(buf) {
     if (m.k === 'oculta') { const g = gente.get(m.de); if (mestre && g?.pk) { const r = validar(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (r && dentro) { r.secreta = true; receber(r); } } return; }
     if (m.k === 'copia') { const g = gente.get(m.de); if (mestre && g?.pk) { const f = validarFicha(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (f && g.f?.id === f.id) conferir(f, m.de); } return; }
     if (m.k[0] === 'q' && ['qd','qr','qm','qp','qv'].includes(m.k)) return await qdChegou(m);
+    if (m.k === 'mg') return mgAcao(m);
     if (m.k === 'recebi') { chegaram.add(m.id); const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
@@ -912,7 +940,7 @@ async function chegou(buf) {
     if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: vitalCerto(validarVitais(m.f)), visto: Date.now() });
     mostrarGente();
     if (m.k === 'oi' && dentro) {
-      if (mestre) { trSentar(m.de); snSentar(m.de); mandarSou(); if (ini) mandar(publica()); }
+      if (mestre) { trSentar(m.de); snSentar(m.de); mandarSou(); if (ini) mandar(publica()); mgReenviar(); }
       if (novo) presenca('aqui');
       clearTimeout(timerHist);
       timerHist = setTimeout(() => { const h = historico.filter(r => !r.secreta).slice(0,25); if (h.length) enviar({ k:'hist', de: eu.id, h }); }, 200 + Math.random()*1200);
@@ -950,7 +978,7 @@ async function conectar() {
   for (const url of SERVIDORES) {
     const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 1500, connectTimeout: 9000, keepalive: 40 });
     clientes.push(c);
-    c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandarSou(); if (ini) mandar(publica()); } setTimeout(qdPedir, 1200); }); });
+    c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandarSou(); if (ini) mandar(publica()); mgReenviar(); if (mg && !mgV) mgChega(JSON.parse(JSON.stringify(mg)), true); } setTimeout(qdPedir, 1200); }); });
     c.on('close', estado); c.on('error', () => {}); c.on('message', (_,b) => chegou(b));
   }
   setInterval(() => { presenca('aqui'); mostrarGente(); }, 20000);
@@ -1520,6 +1548,7 @@ async function ordem(m) {
   else if (a.a === 'pedido') chegaPedido(a);
   else if (a.a === 'sinuca') { if (!mestre) chegaSinuca(a.t); }
   else if (a.a === 'truco') { if (!mestre) chegaTruco(a.t); }
+  else if (a.a === 'mini') { if (!mestre) mgChega(a.t); }
   else if (a.a === 'mao') { if (!mestre) await chegaMao(a); }
   else if (a.a === 'tirados') { if (Array.isArray(a.ids)) { a.ids.forEach(x => tirados.add(x)); if (!mestre && recados.some(r => tirados.has(r.id))) apagar(recados.filter(r => tirados.has(r.id))); } }
   else if (a.a === 'ini') { if (!mestre && a.seq > (iniVista?.seq || 0)) { const antes = iniVista; iniVista = a; pintarIni(antes); } }
@@ -1701,6 +1730,7 @@ function pedirDano(a, crit) {
 }
 let ultimoDano = null;
 function depoisDeRolar(r) {
+  if (mestre) mgDado(r);
   const a = golpes.get(r.id); if (a) { golpes.delete(r.id); const c = calcular(r), melhor = (a.q > 0 ? Math.max : Math.min)(...r.dados.map(d => d.v)); pedirDano(a, melhor >= a.min && c.nat !== 1); }
   if (mestre && /^Dano/.test(r.rotulo)) { ultimoDano = { v: calcular(r).total, quem: r.nome }; if (ini) pintarMestreIni(); }
 }
@@ -2029,14 +2059,16 @@ function trMestre() {
 function trComecar(lug, alvo) { clearTimeout(trRelogio); tr = { id: uid().slice(0,12), seq: 0, lug, alvo, pts: [0,0], mao: 0 }; trAberto = true; trDar(); }
 function trEncerrar() { clearTimeout(trRelogio); tr = null; salvar('truco', null); mandar({ a:'truco', t: null }); chegaTruco(null); pintarMestreTr(); }
 function trVoltar() { const g = lerLocal('truco'); if (!g?.lug || !g.maos) return; tr = g; trV = null; chegaTruco(trPub()); trAberto = false; pintarTruco(); if (tr.fase === 'mostra') trDepois(trSeguir, 1500); else if (tr.fase === 'fimMao') trDepois(trDar, 2500); }
-let desenhoTr = '', qualJogo = 'sinuca';
-function pintarMestreTr() {
+let desenhoTr = '', qualJogo = 'puzzle';
+function pintarMestreTr() { pintarMestreTr0(); $('mgBox')?.remove(); const b = mgCaixa(); if (b) $('sCar').prepend(b); }
+function pintarMestreTr0() {
   if (!mestre) return; const c = $('sCar'), js = jogadores(), nome = g => (g.f?.p || g.nome).split(' ')[0]; for (const k of trEscolha) if (!gente.has(k)) trEscolha.delete(k);
-  const des = JSON.stringify([qualJogo, !!sn, sn?.E.vez, [...snTimes], snJair, !!tr, tr?.pts, js.map(([k,g]) => [k, nome(g), g.nome]), [...trEscolha], trNpcs, trAlvo]); if (des === desenhoTr) return; desenhoTr = des;
+  const des = JSON.stringify([qualJogo, mgEscolhaP, mgEscolhaD, !!sn, sn?.E.vez, [...snTimes], snJair, !!tr, tr?.pts, js.map(([k,g]) => [k, nome(g), g.nome]), [...trEscolha], trNpcs, trAlvo]); if (des === desenhoTr) return; desenhoTr = des;
   if (sn) { c.replaceChildren(el('p', 'Sinuca: ' + snNomes(sn, 0) + ' contra ' + snNomes(sn, 1)), bt('Abrir a mesa', () => { snAberta = true; snAbrir(); }, 'forte'), bt('Encerrar jogo', snEncerrar)); return; }
   if (tr) { c.replaceChildren(el('p', timeNome(tr, 0) + ' ' + tr.pts[0] + ' x ' + tr.pts[1] + ' ' + timeNome(tr, 1)), bt('Abrir a mesa', () => { trAberto = true; pintarTruco(); }, 'forte'), bt('Encerrar jogo', trEncerrar)); return; }
   const marca = (txt, on, f) => { const b = bt(txt, () => { f(); pintarMestreTr(); }); b.setAttribute('aria-pressed', on); return b; }, grupo = (t, ...x) => { const d = el('div', null, 'cx'), l = el('div', null, 'chips'); l.append(...x); d.append(el('strong', t), l); return d; };
-  const qual = el('div', null, 'so2'); qual.style.gridTemplateColumns = '1fr 1fr'; qual.append(marca('Sinuca', qualJogo === 'sinuca', () => qualJogo = 'sinuca'), marca('Truco', qualJogo === 'truco', () => qualJogo = 'truco'));
+  const qual = el('div', null, 'so2'); qual.style.gridTemplateColumns = '1fr 1fr 1fr'; qual.append(marca('Puzzles', qualJogo === 'puzzle', () => qualJogo = 'puzzle'), marca('Sinuca', qualJogo === 'sinuca', () => qualJogo = 'sinuca'), marca('Truco', qualJogo === 'truco', () => qualJogo = 'truco'));
+  if (qualJogo === 'puzzle') { c.replaceChildren(qual, ...mgEscolha(js, nome, grupo, marca)); return; }
   if (qualJogo === 'sinuca') { c.replaceChildren(qual, ...montarSinuca(js, nome, grupo, marca)); return; }
   const n = trEscolha.size + trNpcs, ok = trEscolha.size && (n === 2 || n === 4), ir = bt('Dar as cartas', () => { const p = [...trEscolha].map(k => ({ k, nome: nome(gente.get(k)), de: gente.get(k).nome })), q = ['Seu Jair','Freguês'].slice(0, trNpcs).map((x,i) => ({ k: 'npc' + i, nome: x, npc: true })); trComecar(n === 4 && trNpcs === 2 && p.length === 2 ? [p[0], q[0], p[1], q[1]] : [...p, ...q], trAlvo); }, 'forte'); ir.disabled = !ok;
   c.replaceChildren(qual, el('p', 'Escolha 2 pessoas para um contra um, ou 4 para duplas. Você joga pelo Seu Jair.', 'fraco'), grupo('Quem joga', ...(js.length ? js.map(([k,g]) => marca(nome(g), trEscolha.has(k), () => trEscolha.has(k) ? trEscolha.delete(k) : trEscolha.add(k))) : [el('span', 'Ninguém entrou ainda.', 'fraco')])),
@@ -2732,6 +2764,150 @@ function qdEscrever() {
   addEventListener('resize', () => { if (qdAberto) qdAcordar(); });
   setInterval(() => { if (qdAberto && dentro) enviar({ k:'qv', de: eu.id, ab: true }); if (qdAberto) qdPintarGente(); }, 30000);
 }
+
+/* ================= MINIGAMES: os puzzles da Central =================
+   Como a sinuca: o aparelho do mestre guarda a partida e manda para todos, assinado.
+   Quem joga mexe na hora; os outros veem por cima do ombro. Um teste de perícia que passa da DT trava uma peça no lugar. */
+const PUZZLES = {
+  corrego: { nome: 'Os córregos de Taboão', de: 'trevor', pericias: ['Tecnologia', 'Ciências'], dt: 15, pronto: true,
+    texto: 'Gire os canos até ligar os sete pontos ao lugar onde as águas se encontram.' },
+  armario: { nome: 'O armário do avô', de: 'brian', pronto: false }, foto: { nome: 'A foto rasgada', de: 'maki', pronto: false },
+  caderno: { nome: 'O caderno cifrado', de: 'emma', pronto: false }, selos: { nome: 'Os selos do arquivo restrito', de: 'manuel', pronto: false },
+  tarjas: { nome: 'O relatório tarjado', de: 'angela', pronto: false }
+};
+let mg = null, mgV = null, mgAberto = false, mgMeu = 0, mgEscolhaP = 'corrego', mgEscolhaD = null, mgSalvaT;
+const mgMinha = () => !!mgV && !mgV.fim && (mestre || mgV.dono === eu.id);
+const mgNomeDono = v => { const g = gente.get(v.dono); return (g?.f?.p || v.donoNome || 'Alguém').split(' ')[0]; };
+
+/* ---------- córregos: o tabuleiro sai de uma semente, igual em todos os aparelhos ---------- */
+const CN = 7, CC = 24, CRIANCAS = ['Yasmin', 'Davi', 'Kevin', 'Ana Júlia', 'Pedro', 'Larissa', 'Enzo'];
+const girar = (b, n = 1) => { for (let i = 0; i < n % 4; i++) b = ((b << 1) | (b >> 3)) & 15; return b; };
+const VIZ = [[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];    // dx, dy, meu lado, lado do vizinho
+function semear(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function montarCorrego(seed, tent = 0) {
+  const R = semear(seed + tent*7919), base = Array(CN*CN).fill(0), fonte = new Map(), tipo = Array(CN*CN).fill('');
+  const cands = []; for (let y = 0; y < CN; y++) for (let x = 0; x < CN; x++) if ((x === 0 || y === 0 || x === CN-1 || y === CN-1 || R() < .12) && Math.abs(x-3) + Math.abs(y-3) >= 3) cands.push(y*CN+x);
+  for (let i = cands.length-1; i > 0; i--) { const j = Math.floor(R()*(i+1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
+  const fontes = []; for (const c of cands) { if (fontes.length === 7) break; const x = c % CN, y = c / CN | 0; if (fontes.every(f => Math.abs(f % CN - x) + Math.abs((f / CN | 0) - y) >= 3)) fontes.push(c); }
+  const arvore = new Set([CC]);
+  for (const f of fontes) {      // caminho torto da fonte até a árvore, sem passar por outra fonte
+    const custo = Array(CN*CN).fill(Infinity), de = Array(CN*CN).fill(-1), peso = base.map(() => 1 + R()*4), fila = [[0, f]]; custo[f] = 0; let fim = -1;
+    while (fila.length) { fila.sort((a,b) => a[0]-b[0]); const [cst, c] = fila.shift(); if (cst > custo[c]) continue; if (arvore.has(c) && c !== f) { fim = c; break; }
+      const x = c % CN, y = c / CN | 0; for (const [dx,dy] of VIZ) { const nx = x+dx, ny = y+dy, n = ny*CN+nx; if (nx < 0 || ny < 0 || nx >= CN || ny >= CN || (fontes.includes(n) && n !== f)) continue; const nc = cst + peso[n]; if (nc < custo[n]) { custo[n] = nc; de[n] = c; fila.push([nc, n]); } } }
+    for (let c = fim; c !== f && c >= 0; c = de[c]) { const p = de[c], k = VIZ.findIndex(([dx,dy]) => p % CN + dx === c % CN && (p / CN | 0) + dy === (c / CN | 0)); base[p] |= VIZ[k][2]; base[c] |= VIZ[k][3]; arvore.add(c); arvore.add(p); }
+  }
+  fontes.forEach((f, i) => { fonte.set(f, CRIANCAS[i]); tipo[f] = 'fonte'; }); tipo[CC] = 'meio';
+  for (let i = 0; i < CN*CN; i++) if (!base[i]) { const r = R(); base[i] = r < .3 ? 0 : r < .62 ? 5 : r < .9 ? 3 : 7; tipo[i] ||= base[i] ? 'falso' : 'vazio'; } else tipo[i] ||= 'cano';
+  const rot = base.map((b, i) => { if (tipo[i] !== 'cano' && tipo[i] !== 'falso') return 0; const ops = [1,2,3].filter(k => girar(b, k) !== b); return ops.length ? ops[Math.floor(R()*ops.length)] : 0; }), T = { base, tipo, fonte, rot, fontes };
+  if ((fontes.length < 7 || regua(T, base.map(() => 0)).ligadas < 7) && tent < 30) return montarCorrego(seed, tent + 1);
+  return T;
+}
+function regua(T, rot) {       // de onde a água chega, a partir do meio
+  const m = T.base.map((b, i) => girar(b, rot[i])), molhado = new Set([CC]), fila = [CC];
+  while (fila.length) { const c = fila.pop(), x = c % CN, y = c / CN | 0; for (const [dx,dy,eu1,ele] of VIZ) { const nx = x+dx, ny = y+dy, n = ny*CN+nx; if (nx < 0 || ny < 0 || nx >= CN || ny >= CN || molhado.has(n)) continue; if ((m[c] & eu1) && (m[n] & ele)) { molhado.add(n); fila.push(n); } } }
+  return { m, molhado, ligadas: T.fontes.filter(f => molhado.has(f)).length };
+}
+
+/* ---------- mestre: começa, guarda, manda ---------- */
+function mgMudou(rapido) { mg.seq = Math.max(Date.now(), mg.seq + 1); salvar('mini', mg); clearTimeout(mgSalvaT); const vai = () => mandar({ a:'mini', t: mg }); rapido ? vai() : (mgSalvaT = setTimeout(vai, 250)); mgChega(JSON.parse(JSON.stringify(mg)), true); pintarMestreTr(); }
+const mgReenviar = () => { if (mestre && mg) mandar({ a:'mini', t: mg }); };
+function mgComecar(p, dono) {
+  const g = gente.get(dono), seed = crypto.getRandomValues(new Uint32Array(1))[0], T = montarCorrego(seed);
+  mg = { id: uid().slice(0,12), p, seq: 0, n: 0, dono, donoNome: (g?.f?.p || g?.nome || '').split(' ')[0], seed, rot: T.rot, trava: [], fim: false, dicas: 0 }; mgAberto = true; mgMudou(true);
+}
+function mgEncerrar() { mg = null; salvar('mini', null); mandar({ a:'mini', t: null }); mgChega(null, true); pintarMestreTr(); }
+function mgDica(motivo) {
+  if (!mestre || !mg || mg.fim) return; const T = montarCorrego(mg.seed), erradas = T.base.map((b, i) => i).filter(i => T.tipo[i] === 'cano' && !mg.trava.includes(i) && girar(T.base[i], mg.rot[i]) !== T.base[i]);
+  if (!erradas.length) return; const i = erradas[Math.floor(Math.random()*erradas.length)]; mg.rot[i] = 0; mg.trava.push(i); mg.dicas++; mg.ultDica = { i, motivo: motivo || '', t: Date.now() }; mgConferir(); mgMudou(true);
+}
+function mgConferir() { const T = montarCorrego(mg.seed); if (regua(T, mg.rot).ligadas === 7 && !mg.fim) { mg.fim = true; mg.fimEm = Date.now(); } }
+function mgDado(r) {          // teste do dono que passou da DT trava uma peça
+  if (!mestre || !mg || mg.fim) return; const P = PUZZLES[mg.p], g = gente.get(mg.dono);
+  if (!P.pericias?.includes(r.rotulo) || !g || r.nome !== g.nome) return; const c = calcular(r);
+  if (c.total >= P.dt && c.nat !== 1) mgDica(r.rotulo + ' ' + c.total);
+}
+/* toque de quem joga: vai para todos, cada um aplica; o mestre guarda */
+function mgTocar(i) {
+  const v = mgV; if (!v || v.fim || !mgMinha()) return; const T = mgTab(v); if (!(T.tipo[i] === 'cano' || T.tipo[i] === 'falso') || v.trava.includes(i)) return;
+  v.rot[i] = (v.rot[i] + 1) % 4; mgGiro = i; mgSom('gira');
+  if (mestre) { mg.rot[i] = v.rot[i]; mgConferir(); mgMudou(); }
+  else { mgMeu = Math.max(mgMeu, v.n) + 1; v.n = mgMeu; enviar({ k:'mg', de: eu.id, id: v.id, i, k2: mgMeu }, 1); }
+  mgPintar();
+}
+function mgAcao(m) {
+  const v = mgV; if (!v || m.id !== v.id || !Number.isInteger(m.i) || m.i < 0 || m.i >= CN*CN || !Number.isInteger(m.k2)) return;
+  if (m.de !== v.dono) return;
+  if (mestre) { if (!mg || m.k2 <= mg.n || mg.fim || mg.trava.includes(m.i)) return; mg.rot[m.i] = (mg.rot[m.i] + 1) % 4; mg.n = m.k2; mgConferir(); mgMudou(); return; }
+  if (m.k2 <= v.n || v.trava.includes(m.i)) return; v.rot[m.i] = (v.rot[m.i] + 1) % 4; v.n = m.k2; mgGiro = m.i; mgPintar();
+}
+let mgTabC = null, mgGiro = -1, mgLigadasAntes = 0, mgViuFim = false, mgDicaVista = 0;
+const mgTab = v => (mgTabC?.seed === v.seed ? mgTabC.T : (mgTabC = { seed: v.seed, T: montarCorrego(v.seed) }).T);
+function mgChega(t, meu) {
+  if (!t) { if (mgV) { mgV = null; mgAberto = false; mgPintar(); } return; }
+  if (!PUZZLES[t.p] || !Array.isArray(t.rot) || t.rot.length !== CN*CN || (!meu && t.seq <= (mgV?.seq || 0))) return;
+  const nova = mgV?.id !== t.id;
+  if (!nova && !mestre && t.n < mgV.n) { mgV.seq = t.seq; mgV.trava = t.trava; mgV.fim = t.fim; for (const i of t.trava) mgV.rot[i] = t.rot[i]; mgPintar(); return; }   // meus toques ainda a caminho
+  mgV = t; if (nova) { mgMeu = t.n; mgViuFim = t.fim; mgLigadasAntes = 0; mgDicaVista = t.ultDica?.t || 0; mgAberto = !!mestre && meu || t.dono === eu.id; if (!mgAberto && dentro) toque(mgNomeDono(t) + ' começou um puzzle', () => { mgAberto = true; mgPintar(); }); }
+  if (t.ultDica && t.ultDica.t > mgDicaVista) { mgDicaVista = t.ultDica.t; mgSom('trava'); mgFlash = t.ultDica.i; }
+  mgPintar();
+}
+let mgFlash = -1;
+function mgSom(q) {
+  if (!som || !audio) return;
+  if (q === 'gira') { tom(520, 380, .05, .05, 0, 'triangle'); tom(180, 120, .08, .07, .01); }
+  if (q === 'liga') { tom(330, 660, .1, .25); tom(495, 990, .06, .3, .08); }
+  if (q === 'trava') { tom(880, 880, .08, .12, 0, 'square'); tom(1320, 1320, .06, .2, .1, 'square'); }
+  if (q === 'fim') [261, 329, 392, 523, 659].forEach((f, i) => tom(f, f, .12, .9, i*.12));
+}
+
+/* ---------- a tela ---------- */
+function mgPintar() {
+  const w = $('mini'), v = mgV; $('voltaM').hidden = !v || mgAberto; w.hidden = !v || !mgAberto; if (!v || !mgAberto) return;
+  const P = PUZZLES[v.p], T = mgTab(v), { m, molhado, ligadas } = regua(T, v.rot), quem = mgNomeDono(v), minha = mgMinha();
+  if (ligadas > mgLigadasAntes) mgSom('liga'); mgLigadasAntes = ligadas;
+  if (v.fim && !mgViuFim) { mgViuFim = true; mgSom('fim'); }
+  const topo = el('div', null, 'trT'), bs = el('div'); if (mestre) { if (!v.fim) bs.append(bt('Dar dica', () => mgDica('Dica do mestre'))); bs.append(bt('Encerrar', mgEncerrar)); } bs.append(bt('Esconder', () => { mgAberto = false; mgPintar(); }));
+  const tt = el('div'); tt.append(el('h2', P.nome), el('span', (minha && !mestre ? 'Você joga. ' : mestre ? quem + ' joga. ' : 'Por cima do ombro de ' + quem + '. ') + ligadas + ' de 7 ligados', 'fraco')); topo.append(tt, bs);
+  const NS = 'http://www.w3.org/2000/svg', S = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = S('svg', { viewBox: '-20 -20 740 740', class: 'cgM', role: 'img', 'aria-label': 'Mapa dos córregos, ' + ligadas + ' de 7 pontos ligados' });
+  const fundo = S('g', { class: 'cgF' }); svg.append(fundo);
+  for (const [x1,y1,x2,y2] of [[0,120,700,180],[60,0,140,700],[0,430,700,380],[300,0,420,700],[560,0,520,700],[0,610,700,650]]) fundo.append(S('line', { x1, y1, x2, y2 }));
+  for (const [t,x,y,r] of [['Jd. Maria Rosa',40,60,-6],['Pq. Pinheiros',470,95,4],['Centro',300,250,0],['Jd. Record',40,560,-3],['Pirajuçara',500,640,8]]) { const e = S('text', { x, y, transform: `rotate(${r} ${x} ${y})` }); e.textContent = t; fundo.append(e); }
+  const nomes = [];
+  for (let i = 0; i < CN*CN; i++) {
+    const x = (i % CN)*100, y = (i / CN | 0)*100, tp = T.tipo[i], b = T.base[i], g = S('g', { class: 'cgC' + (tp === 'cano' || tp === 'falso' ? ' gira' : '') + (v.trava.includes(i) ? ' trava' : '') + (mgFlash === i ? ' flash' : ''), 'data-i': i, transform: `translate(${x} ${y})` });
+    g.append(S('rect', { x: 3, y: 3, width: 94, height: 94, rx: 10, class: 'cgQ' }));
+    if (b) { const r = S('g', { class: 'cgR' + (mgGiro === i ? ' anda' : ''), style: `--a:${v.rot[i]*90}deg;--d:${v.rot[i]*90-90}deg` }); let d = ''; for (const [dx,dy,lado] of VIZ) if (b & lado) d += `M50 50L${50+dx*50} ${50+dy*50}`;
+      r.append(S('path', { d, class: 'cgP' }), S('path', { d, class: 'cgA' + (molhado.has(i) ? ' molha' : '') })); if (tp !== 'fonte' && tp !== 'meio') r.append(S('circle', { cx: 50, cy: 50, r: 13, class: 'cgN' + (molhado.has(i) ? ' molha' : '') })); g.append(r); }
+    if (tp === 'fonte') { const ok = molhado.has(i); g.append(S('circle', { cx: 50, cy: 50, r: 22, class: 'cgPino' + (ok ? ' ok' : '') })); const nx = Math.max(52, Math.min(648, x + 50)), ny = y + (y > 550 ? -14 : 98), n = S('text', { x: nx, y: ny, class: 'cgNome' + (ok ? ' ok' : '') }); n.textContent = T.fonte.get(i); nomes.push(n); }
+    if (tp === 'meio') { g.append(S('circle', { cx: 50, cy: 50, r: 30, class: 'cgMeio' + (v.fim ? ' fim' : '') })); const q = S('text', { x: 50, y: 62, class: 'cgQ2' }); q.textContent = v.fim ? '' : '?'; g.append(q); }
+    if (v.trava.includes(i)) g.append(S('path', { d: 'M80 14h10v10h-10z', class: 'cgCad' }));
+    svg.append(g);
+  }
+  svg.append(...nomes); mgGiro = -1; mgFlash = -1;
+  svg.onpointerdown = e => { const g = e.target.closest?.('.cgC'); if (g) mgTocar(+g.dataset.i); };
+  const pe = el('div', null, 'cgPe'), s = el('p'); s.setAttribute('role', 'status');
+  if (v.fim) { s.className = 'cgFim'; s.textContent = 'Todas as águas de Taboão descem para o mesmo lugar.'; pe.append(s, el('p', 'O círculo vermelho é a Membrana mais fina do bairro.' + (mestre ? ' Guarde para a Sessão 3.' : ''), 'fraco')); if (mestre) pe.append(bt('Jogar de novo', () => mgComecar(v.p, v.dono), 'forte')); }
+  else { s.textContent = minha ? P.texto + ' Toque num cano para girar.' : 'Só ' + quem + ' mexe. Você pode ajudar falando.'; pe.append(s, el('p', 'Passou em ' + P.pericias.join(' ou ') + ' DT ' + P.dt + '? Uma peça trava no lugar certo.' + (v.dicas ? ' Peças travadas: ' + v.dicas + '.' : ''), 'fraco')); }
+  if (v.ultDica && Date.now() - v.ultDica.t < 6000) pe.prepend(el('p', 'Uma peça travou no lugar' + (v.ultDica.motivo ? ' (' + v.ultDica.motivo + ')' : '') + '.', 'cgDica'));
+  $('mgT').replaceChildren(topo); $('mgM').replaceChildren(svg); $('mgC').replaceChildren(pe);
+}
+$('voltaM').onclick = () => { mgAberto = true; mgPintar(); };
+
+/* ---------- painel do mestre ---------- */
+function mgEscolha(js, nome, grupo, marca) {
+  const ps = grupo('Puzzle', ...Object.entries(PUZZLES).map(([k, p]) => { const b = marca(p.nome + (p.pronto ? '' : ' (em breve)'), mgEscolhaP === k, () => mgEscolhaP = k); b.disabled = !p.pronto; return b; }));
+  if (!js.some(([k]) => k === mgEscolhaD)) { const dono = js.find(([,g]) => g.f?.id === PUZZLES[mgEscolhaP].de); mgEscolhaD = dono?.[0] || null; }
+  const qs = grupo('Quem joga', ...(js.length ? js.map(([k, g]) => marca(nome(g), mgEscolhaD === k, () => mgEscolhaD = k)) : [el('span', 'Ninguém entrou ainda.', 'fraco')]));
+  const ir = bt('Começar o puzzle', () => mgComecar(mgEscolhaP, mgEscolhaD), 'forte'); ir.disabled = !mgEscolhaD || !PUZZLES[mgEscolhaP].pronto;
+  return [ps, qs, el('p', 'Quem joga mexe; os outros veem ao vivo. Se a pessoa passar no teste da perícia do puzzle, uma peça trava sozinha.', 'fraco'), ir];
+}
+function mgCaixa() {
+  if (!mestre || !mg) return null; const T = montarCorrego(mg.seed), l = regua(T, mg.rot).ligadas, d = el('div', null, 'cx'); d.id = 'mgBox';
+  const c = el('div', null, 'chips'); c.append(bt('Abrir', () => { mgAberto = true; mgPintar(); }, 'forte'), ...(mg.fim ? [] : [bt('Dar dica', () => mgDica('Dica do mestre'))]), bt('Encerrar', mgEncerrar));
+  d.append(el('strong', PUZZLES[mg.p].nome + ': ' + (mg.donoNome || 'alguém') + (mg.fim ? ' resolveu!' : ', ' + l + ' de 7')), c); return d;
+}
+{ const l = lerLocal('mini'); if (l && PUZZLES[l.p]) mg = l; }
 </script>
 </body>
 </html>
