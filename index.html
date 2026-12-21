@@ -360,6 +360,7 @@ details.pasta{border:1px solid var(--linha,#ffffff22);border-radius:10px;padding
 .classes [aria-pressed=true] small{color:#f1e6ff}
 .nex{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:12px;align-items:center;text-align:center}
 .nex>button{font-weight:700;min-height:56px}
+.ganhos{display:grid;gap:10px}.ganho{display:grid;gap:8px;padding:12px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff08}.ganho b{font-family:var(--titulo)}.ganho input{width:100%}.ganho .chips button{flex:1 1 auto}
 .nex output{font:700 46px/1 var(--titulo)}
 .trilha{display:flex;gap:3px;margin-top:8px}
 .trilha i{flex:1;height:8px;border-radius:4px;background:#2c1d40}
@@ -1202,6 +1203,11 @@ function virarClasse(f, k) {
   else for (let i = 0; i < 6; i++) livre();
   if (!f.hab.some(x => x.startsWith('[' + k + ' '))) f.hab = f.hab.concat(DA_CLASSE[k]).slice(0,30);
 }
+/* o que cada NEX dá pelo livro; o mestre escolhe no painel dele */
+const GANHO = { 10:'trilha', 15:'poder', 20:'atributo', 25:'poder', 30:'poder', 35:'grau', 40:'trilha', 45:'poder', 50:'atributo', 55:'poder', 60:'poder', 65:'trilha', 70:'grau', 75:'poder', 80:'atributo', 85:'poder', 90:'poder', 95:'atributo', 99:'trilha' };
+const GRAU_N = { Combatente: 2, Especialista: 5, Ocultista: 3 };
+const ganhosEntre = (de, ate, classe) => NEXS.filter(n => n > de && n <= ate && classe !== 'Mundano').map(n => ({ n, k: GANHO[n], cir: classe === 'Ocultista' ? ({25:2,55:3,85:4})[n] : 0 })).filter(g => g.k || g.cir);
+const nexPend = lerLocal('nexPend') || {};
 const CLASSES = { Mundano: null, Combatente: [20,4,2,12,3], Especialista: [16,3,3,16,4], Ocultista: [12,2,4,20,5] };
 const NEXS = [...Array(20)].map((_,i) => i*5).concat(99);
 const nivel = nex => nex >= 99 ? 20 : Math.floor(nex/5);
@@ -1321,7 +1327,7 @@ function ajustar1(id, k, d) {
   const o = donoDe(id), f = validarFicha(fichaViva(id)); if (!f) return; f[k+'A'] = Math.max(0, Math.min(f[k], f[k+'A']+d)); f.em = Date.now(); guardarCopia(f);
   const g = o && gente.get(o.k); if (g) { g.f = vitaisDe(f); mandar({ a:'ajuste', para: o.k, c: k, v: f[k+'A'], em: f.em }); } pintarJogadores(); pintarElenco();
 }
-const editarDe = id => abrirEditor(fichaViva(id), n => { n.em = Date.now(); guardarCopia(n); const d = donoDe(id); if (d?.k) darFicha(id, d.k); pintarJogadores(); pintarElenco(); });
+const editarDe = id => abrirEditor(fichaViva(id), n => { delete nexPend[id]; salvar('nexPend', nexPend); pintarJogadores(); n.em = Date.now(); guardarCopia(n); const d = donoDe(id); if (d?.k) darFicha(id, d.k); pintarJogadores(); pintarElenco(); });
 function verFicha(id) { if (!ehFone.matches && !celular.matches && $('app').classList.contains('larga')) $('estender').click(); vendo = id; desenhoF = ''; pintarFicha(); aba('ficha'); }
 let fichaAntes = null;
 function golpeNaFicha(m) {      // só quando a ficha já estava aberta neste personagem e perdeu vida ou sanidade
@@ -1372,7 +1378,8 @@ function pintarFicha() {
 
 /* ---------- editor: completo para o mestre, só NEX para o jogador ---------- */
 let rascunho = null, aoSalvar = null, soNex = false;
-function abrirEditor(f, salvarCb, so = false) { soNex = so; rascunho = validarFicha(JSON.parse(JSON.stringify(f))); aoSalvar = salvarCb; $('app').inert = true; $('editor').hidden = false; pintarEditor(); $('edCorpo').scrollTop = 0; }
+let nexBase = 0, escolhas = null;
+function abrirEditor(f, salvarCb, so = false) { soNex = so; rascunho = validarFicha(JSON.parse(JSON.stringify(f))); nexBase = Math.min(f.nex, nexPend[f.id] ?? f.nex); escolhas = { atr: {}, grau: {}, hab: {} }; aoSalvar = salvarCb; $('app').inert = true; $('editor').hidden = false; pintarEditor(); $('edCorpo').scrollTop = 0; }
 const fecharEditor = () => { $('editor').hidden = true; $('edForm').replaceChildren(); rascunho = null; $('app').inert = !$('entrar').hidden || !$('pista').hidden; };
 function pintarEditor() {
   const f = rascunho, rol = $('edCorpo')?.scrollTop || 0, foco = document.activeElement?.id, c = contas(f), muda = g => () => { g(); recalcular(f); pintarEditor(); };
@@ -1391,9 +1398,18 @@ function pintarEditor() {
   const pg = el('div', null, 'pgrid'); for (const p of PERICIAS) { const d = el('div'), g = el('div', null, 'gr'), w = el('span', p); w.append(el('small', '  '+ATRIB[p], 'fraco')); for (const [v,n] of GRAUS) { const b = bt('+'+v, () => { v ? f.per[p] = v : delete f.per[p]; [...g.children].forEach((z,i) => z.setAttribute('aria-pressed', GRAUS[i][0] === v)); g.style.setProperty('--i', GRAUS.findIndex(x => x[0] === v)); }); b.id = 'pg'+p+v; b.title = n; b.setAttribute('aria-label', p+': '+n); b.setAttribute('aria-pressed', (f.per[p]||0) === v); g.append(b); } g.style.setProperty('--i', GRAUS.findIndex(x => x[0] === (f.per[p]||0))); d.append(w, g); pg.append(d); }
   const hab = el('textarea'); hab.id = 'edHab'; hab.value = f.hab.join('\n'); hab.setAttribute('aria-label','Ataques e habilidades, um por linha'); hab.oninput = () => f.hab = hab.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0,30);
   const it = el('textarea'); it.id = 'edItens'; it.value = f.itens.join('\n'); it.setAttribute('aria-label','Um item por linha'); it.oninput = () => f.itens = it.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0,30);
+  const gan = soNex ? [] : ganhosEntre(nexBase, f.nex, f.classe), gs = el('div', null, 'ganhos');
+  for (const g of gan) {
+    const d = el('div', null, 'ganho'), t = { trilha: 'Habilidade de trilha', poder: 'Poder de ' + f.classe.toLowerCase(), atributo: 'Aumento de atributo: +1 em um', grau: 'Grau de treinamento: suba ' + (GRAU_N[f.classe] + f.atr.INT) + ' perícias treinadas um grau' }[g.k] || '';
+    d.append(el('b', 'NEX ' + g.n + '%'), el('span', [t, g.cir ? 'Rituais de ' + g.cir + 'º círculo liberados' : ''].filter(Boolean).join(' · ')));
+    if (g.k === 'atributo') { const c = el('div', null, 'chips'); for (const a in f.atr) { const b = bt(a + ' ' + f.atr[a], muda(() => { const ja = escolhas.atr[g.n]; if (ja) f.atr[ja]--; if (ja === a) { delete escolhas.atr[g.n]; return; } f.atr[a]++; escolhas.atr[g.n] = a; })); b.setAttribute('aria-pressed', escolhas.atr[g.n] === a); b.disabled = f.atr[a] >= 5 && escolhas.atr[g.n] !== a; c.append(b); } d.append(c); }
+    else if (g.k === 'grau') { const lim = GRAU_N[f.classe] + f.atr.INT, ja = escolhas.grau[g.n] ||= [], c = el('div', null, 'chips'); for (const p of PERICIAS.filter(p => f.per[p] >= 5 || ja.includes(p))) { const tem = ja.includes(p), b = bt(p + ' +' + (f.per[p]||0), muda(() => { if (tem) { ja.splice(ja.indexOf(p),1); f.per[p] -= 5; } else if (ja.length < lim && f.per[p] < 15) { ja.push(p); f.per[p] += 5; } })); b.setAttribute('aria-pressed', tem); b.disabled = !tem && (ja.length >= lim || f.per[p] >= 15); c.append(b); } d.append(el('small', ja.length + ' de ' + lim + ' escolhidas', 'fraco'), c); }
+    if (g.k === 'trilha' || g.k === 'poder') { const i = el('input'); i.type = 'text'; i.maxLength = 160; i.placeholder = g.k === 'trilha' ? 'Nome da habilidade: o que ela faz' : 'Nome do poder: o que ele faz'; i.setAttribute('aria-label', t + ' do NEX ' + g.n + '%'); const ja = escolhas.hab[g.n]; i.value = ja ? ja.replace(/^\[[^\]]*\]\s*/, '') : ''; i.onchange = () => { if (ja) f.hab = f.hab.filter(x => x !== ja); const v = i.value.trim(); if (v) { escolhas.hab[g.n] = '[' + g.n + '%] ' + v; f.hab = f.hab.concat(escolhas.hab[g.n]).slice(0,30); } else delete escolhas.hab[g.n]; pintarEditor(); }; d.append(i); }
+    gs.append(d);
+  }
   const corpo = el('div', null, 'ed'); corpo.id = 'edCorpo';
   if (soNex) { const de = el('div', null, 'eds'); for (const [k,n] of [['pv','Vida máxima'],['pe','Esforço máx.'],['san','Sanidade máx.']]) { const d = el('div'); d.append(n, el('output', f[k])); de.append(d); } corpo.append(sec('NEX', nx, el('p', f.classe === 'Mundano' ? 'Mundano fica em 0%. Peça ao mestre para escolher sua classe antes.' : 'O mestre recebe um aviso quando você mudar.', 'fraco')), sec(f.auto ? 'Como fica' : 'Valores definidos pelo mestre', de)); }
-  else corpo.append(sec('Quem é', ids), sec('Classe', el('p','Ao escolher a classe entram sozinhos: NEX 5%, as perícias e as habilidades dela. Voltar para Mundano desfaz.','fraco'), cl), sec('NEX', nx, ...(f.classe === 'Mundano' ? [el('p','Mundano fica em 0%. Para subir o NEX, escolha uma classe.','fraco')] : [])), sec('Atributos', at), sec('Vida, esforço e sanidade', au, vi), sec('Perícias: +0 destreinado, +5 treinado, +10 veterano, +15 expert', pg), sec('Ataques, habilidades e rituais, um por linha', el('p','Comece com [10%] para abrir só naquele NEX, com [Ocultista 10%] para valer só nessa classe e com Ritual para ir para a lista de rituais.','fraco'), hab), sec('Inventário, um item por linha', it));
+  else corpo.append(sec('Quem é', ids), sec('Classe', el('p','Ao escolher a classe entram sozinhos: NEX 5%, as perícias e as habilidades dela. Voltar para Mundano desfaz.','fraco'), cl), sec('NEX', nx, ...(f.classe === 'Mundano' ? [el('p','Mundano fica em 0%. Para subir o NEX, escolha uma classe.','fraco')] : [])), ...(gan.length ? [sec('O que o NEX ' + f.nex + '% dá (desde ' + nexBase + '%)', el('p','Escolha aqui. Ao salvar, a ficha do jogador muda na hora.','fraco'), gs)] : []), sec('Atributos', at), sec('Vida, esforço e sanidade', au, vi), sec('Perícias: +0 destreinado, +5 treinado, +10 veterano, +15 expert', pg), sec('Ataques, habilidades e rituais, um por linha', el('p','Comece com [10%] para abrir só naquele NEX, com [Ocultista 10%] para valer só nessa classe e com Ritual para ir para a lista de rituais.','fraco'), hab), sec('Inventário, um item por linha', it));
   const rod = el('div', null, 'edB'), ok = el('button', soNex ? 'Salvar NEX' : 'Salvar ficha', 'forte'); rod.append(bt('Cancelar', fecharEditor), ok);
   $('edForm').replaceChildren(topo, corpo, rod); corpo.scrollTop = rol; if (foco && $(foco)) $(foco).focus({ preventScroll: true });
 }
@@ -1780,7 +1796,9 @@ const guardarAvisos = () => salvar('avisos', recados.filter(x => x.aviso || x.ms
 function avisoNex(a, d, quem) {
   const n = a.nome.split(' ')[0], tit = n + (d.nex > a.nex ? ' subiu' : ' desceu') + ' para NEX ' + d.nex + '%', mud = [['Vida','pv'],['Esforço','pe'],['Sanidade','san']].filter(([,k]) => a[k] !== d[k]).map(([r,k]) => r + ' de ' + a[k] + ' para ' + d[k]);
   const r = { id: uid(), tit, txt: quem + ' mudou o NEX de ' + a.nome + ' de ' + a.nex + '% para ' + d.nex + '%.' + (mud.length ? '\n' + mud.join('\n') : ''), so: true, aviso: true, quem, quando: Date.now() };
-  recados.unshift(r); guardarAvisos(); pintarRecados(); toque(tit, () => verPista(r.id));
+  const dg = ganhosEntre(a.nex, d.nex, d.classe);
+  if (d.nex > a.nex && dg.length) { nexPend[d.id] = Math.min(a.nex, nexPend[d.id] ?? a.nex); salvar('nexPend', nexPend); r.txt += '\nPara escolher: ' + dg.map(g => g.n + '% ' + ({ trilha:'trilha', poder:'poder', atributo:'atributo', grau:'grau de treinamento' })[g.k]).join(', ') + '. Toque no aviso ou abra a ficha no painel.'; }
+  recados.unshift(r); guardarAvisos(); pintarRecados(); toque(tit + (nexPend[d.id] != null ? ': escolher' : ''), () => nexPend[d.id] != null ? editarDe(d.id) : verPista(r.id));
 }
 let fimToque, toqueDe = null; function toque(txt, f, id = null) { toqueDe = id; const t = $('toque'); t.replaceChildren(el('strong', txt), el('span', 'Ver')); t.onclick = () => { t.hidden = true; f(); }; t.hidden = true; void t.offsetWidth; t.hidden = false; if (som && audio) [659,880,1175].forEach((h,i) => tom(h, h, .26, .5, i*.11, 'triangle')); clearTimeout(fimToque); fimToque = setTimeout(() => t.hidden = true, 12000); }
 function desconectar(k) { mandar({ a:'sair', para: k }); expulsos.add(k); gente.delete(k); dedoJ = false; mostrarGente(); const antes = ini?.fase; fecharIni(); if (ini?.fase !== antes) iniMudou(); }
@@ -1795,10 +1813,11 @@ addEventListener('pointerdown', e => { dedoJ = !!e.target.closest?.('#jogadores'
 function pintarJogadores() {
   if (!mestre) return; if (document.activeElement?.matches?.('#jogadores select')) { jogPendente = true; return; } jogPendente = false; pintarFicha();
   for (const [id] of ELENCO) { const o = donoDe(id); if (o) for (const [k] of VITAIS) vital('j-'+id+k, o.f[k+'A'], o.f[k]); }
-  const desenho = JSON.stringify([ELENCO.map(([id]) => { const o = donoDe(id); return [fichaDe(id)?.nome, o && [o.k, o.nome, o.f.pv, o.f.pe, o.f.san, situacao(o.f), estadoDe(o), feicao(o.f)]]; }), jogadores().map(([k,g]) => [k, g.nome, !!g.f])]);
+  const desenho = JSON.stringify([ELENCO.map(([id]) => { const o = donoDe(id); return [fichaDe(id)?.nome, o && [o.k, o.nome, o.f.pv, o.f.pe, o.f.san, situacao(o.f), estadoDe(o), feicao(o.f)]]; }), jogadores().map(([k,g]) => [k, g.nome, !!g.f]), nexPend]);
   if (desenho === desenhoJ) return; if (dedoJ) { jogPendente = true; return; } desenhoJ = desenho; const js0 = jogadores(), topoJ = [];
   if (js0.length) { const m = el('div', null, 'mesaJ'); m.append(el('strong', 'Na mesa')); for (const [k,g] of js0) { const d = el('div'), dup = js0.filter(([,x]) => x.nome === g.nome).length > 1, n = el('span', g.nome, 'pino on');
     const quem = [g.f?.p, dup && 'nome repetido'].filter(Boolean).join(', '); if (quem) n.append(el('small', quem)); const b = bt('Desconectar', () => { if (b.dataset.certo) return desconectar(k); b.dataset.certo = 1; b.textContent = 'Confirmar'; setTimeout(() => { delete b.dataset.certo; b.textContent = 'Desconectar'; }, 4000); }); b.setAttribute('aria-label', 'Desconectar ' + g.nome); d.append(n, b); m.append(d); } topoJ.push(m); }
+  { const p = Object.keys(nexPend).filter(id => fichaDe(id)); if (p.length) { const m = el('div', null, 'mesaJ'), l = el('div', null, 'chips'); for (const id of p) { const f = fichaViva(id), b = bt(f.nome.split(' ')[0] + ': NEX ' + f.nex + '%', () => editarDe(id), 'forte'); b.style.flex = '1'; l.append(b); } m.append(el('strong', 'NEX subiu: falta escolher'), el('span', 'Atributo, perícias, trilha ou poder', 'fraco'), l); topoJ.push(m); } }
   { const m = el('div', null, 'mesaJ'), l = el('div', null, 'chips'), n = ELENCO.filter(([id]) => aVista(id)).length, a = bt('Revelar todos', () => revelar(ELENCO.map(([id]) => id))), b = bt('Ocultar todos', () => revelar([])); a.disabled = n === ELENCO.length; b.disabled = !n; for (const x of [a,b]) x.style.flex = '1'; l.append(a, b);
     m.append(el('strong', 'Apresentação'), el('span', n ? n + ' de ' + ELENCO.length + ' revelados' : 'Todos ocultos para os jogadores', 'fraco'), l); topoJ.push(m); }
   const foco = document.activeElement?.id, js = jogadores(), sem = js.filter(([,g]) => !g.f), livres = ELENCO.filter(([id]) => !donoDe(id)), out = [];
