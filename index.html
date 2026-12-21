@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Masmorras">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&family=Cinzel:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--fundo:#07040a;--painel:#110a18;--campo:#1d1329;--linha:#43305c;--texto:#f5f1fb;--fraco:#b9abd0;--sangue:#e0182f;--energia:#2f57e8;--roxo:#8a3ff0;--titulo:Cinzel,Georgia,serif;--marca:linear-gradient(135deg,#e0182f,#8a3ff0 55%,#2f57e8)}
 *{box-sizing:border-box;min-width:0}
@@ -594,6 +594,54 @@ button:active:not(:disabled){transform:scale(.96)}
 }
 @media(min-width:1101px){.fd,.larga #ctl,.larga #log{display:none!important}}
 
+
+/* ---------- quadro da investigação ---------- */
+#quadro{position:fixed;inset:0;z-index:3;display:grid;grid-template-rows:auto 1fr;background:#07040a}
+#qdTopo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 14px;background:linear-gradient(90deg,#3d0610,#1a0a26 45%,#0f1445);position:relative;z-index:2}
+#qdTopo h2{font-size:20px}#qdGente{display:block;font-size:14px}
+#qdV{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#2a1a10;
+ background-image:radial-gradient(ellipse at 50% 40%,#0000 30%,#000a 100%),radial-gradient(#6b4a2c 1px,#0000 1.6px),radial-gradient(#3d2716 1.2px,#0000 1.8px),linear-gradient(135deg,#5a3c22,#3b2614);
+ background-size:100% 100%,calc(9px*var(--zs,1)) calc(9px*var(--zs,1)),calc(13px*var(--zs,1)) calc(13px*var(--zs,1)),100% 100%}
+#qdV:active{cursor:grabbing}
+#qdP{position:absolute;left:0;top:0;width:2400px;height:1500px;transform-origin:0 0}
+#qdP::before{content:"";position:absolute;inset:0;border:18px solid #1c110a;border-radius:6px;box-shadow:inset 0 0 60px #000c,0 0 0 2px #0008;pointer-events:none}
+#qdFios,#qdFiosT{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:10000}#qdFiosT{z-index:0}#qdCartas{position:absolute;inset:0;z-index:1}
+#qdFios path{fill:none;stroke-linecap:round}
+#qdSombra{stroke:#0008;stroke-width:5;transform:translate(5px,8px);filter:blur(2px)}
+#qdLinha{stroke:#a3101d;stroke-width:3.4}
+#qdBrilho{stroke:#ff6d6d;stroke-width:1.1;stroke-dasharray:3 4;opacity:.8}
+#qdPuxa{stroke:#d81a2a;stroke-width:3.4;stroke-dasharray:10 6}
+#qdToques path{fill:none;stroke:#0000;stroke-width:22;pointer-events:stroke;cursor:pointer}
+.qc{position:absolute;width:220px;transform:translate(-50%,-50%) rotate(calc(var(--r) + var(--inc,0deg)));padding:22px 14px 12px;background:#e9dcc0;color:#2a1d12;box-shadow:2px 6px 10px #0009,0 1px 0 #fff4 inset;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .18s,box-shadow .18s;
+ background-image:linear-gradient(#0000 0 34px,#0000),radial-gradient(ellipse at 30% 20%,#fff5,#0000 60%),radial-gradient(ellipse at 80% 90%,#7a5a2a33,#0000 55%)}
+.qc.foto{background:#f2efe8;padding:12px 12px 10px}
+.qc.foto img{display:block;width:100%;max-height:260px;object-fit:cover;filter:sepia(.25) contrast(1.05);box-shadow:0 0 0 1px #0002}
+.qc strong{display:block;font:700 18px/1.2 var(--titulo);margin:6px 0 2px}
+.qc p{margin:4px 0 0;font-size:15px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.qc small{display:block;margin-top:8px;font-size:12px;color:#6b5843}
+.qc.nota{width:190px;background:#f3d65c;padding:24px 14px 12px;background-image:linear-gradient(#fff3,#0000 40%,#00000014)}
+.qc .mao{font:600 23px/1.15 Caveat,'Segoe Print','Comic Sans MS',cursive;color:#1d2a5a;margin:0}
+.qc.nota small{color:#6b5a1d}
+.pino{position:absolute;left:50%;top:-6px;width:22px;height:22px;margin-left:-11px;border-radius:50%;cursor:crosshair;z-index:2;background:radial-gradient(circle at 35% 30%,#ff8a8a,#d0101f 45%,#6d0510 80%);box-shadow:2px 4px 4px #0008}
+.pino::after{content:"";position:absolute;inset:-12px}
+.qc.pega{cursor:grabbing;transform:translate(-50%,-55%) rotate(var(--inc,0deg)) scale(1.07);box-shadow:10px 24px 30px #000b;transition:box-shadow .18s}
+.qc.outro{transition:left .09s linear,top .09s linear,transform .18s;outline:3px solid #8a3ff0;outline-offset:4px}
+.qc.outro::after{content:attr(data-quem) " está mexendo";position:absolute;left:0;bottom:calc(100% + 10px);white-space:nowrap;background:#8a3ff0;color:#fff;font:700 13px/1 'Alegreya Sans',sans-serif;padding:5px 8px;border-radius:6px}
+.qc.ligando{outline:3px dashed #e0182f;outline-offset:5px}
+.qc.alvo{outline:3px solid #e0182f;outline-offset:5px;transform:translate(-50%,-50%) rotate(var(--r)) scale(1.04)}
+.qc.pisca{animation:qdPisca 1.2s 2}
+@keyframes qdPisca{50%{outline:4px solid #ffd24a;outline-offset:8px}}
+#qdVazio{position:absolute;inset:auto 0 45% 0;text-align:center;font:700 22px/1.3 var(--titulo);color:#f5f1fbcc;padding:0 20px;pointer-events:none;text-shadow:0 2px 6px #000}
+#qdDica{position:absolute;left:12px;bottom:10px;margin:0;padding:6px 10px;border-radius:8px;background:#07040acc;font-size:14px;pointer-events:none;max-width:calc(100% - 24px)}
+#qdMenu{position:absolute;z-index:3;display:grid;gap:6px;width:210px;padding:10px;border-radius:10px;background:var(--painel);border:1px solid var(--linha);box-shadow:0 10px 30px #000a}
+#qdVer{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:14px;background:#030106d0}
+#qdVerC{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;display:grid;gap:12px;padding:18px;border-radius:14px;background:var(--painel);border:1px solid var(--linha)}
+#qdVerC img{display:block;max-width:100%;max-height:56vh;margin:0 auto;border-radius:6px}
+#qdVerC .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;margin:0}
+#qdVerC textarea{min-height:140px;font:600 24px/1.2 Caveat,cursive}
+.qdLista{display:grid;gap:8px}.qdLista button{display:grid;gap:2px;text-align:left;padding:10px 12px}.qdLista small{color:var(--fraco)}
+.fraco .qc,.fraco .qc.pega{transition:none;box-shadow:2px 5px 0 #0007}.fraco #qdSombra{display:none}
+@media(max-width:600px){#qdTopo{padding:8px 10px}#qdTopo>.chips{width:100%}#qdTopo>.chips button{flex:1;padding-inline:4px;font-size:15px;white-space:nowrap}#qdDica{font-size:13px}}
 </style>
 </head>
 <body>
@@ -602,6 +650,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <img class="logo" alt="Masmorras Paranormais">
   <div id="gente" aria-label="Quem está na mesa"></div>
   <span id="estado" role="status">Conectando…</span>
+  <button id="qdB" type="button">Quadro</button>
   <button id="perso" type="button">Meus dados</button>
   <button id="som" type="button" aria-pressed="true">Som</button>
   <button id="efe" type="button">Efeitos</button>
@@ -657,11 +706,20 @@ button:active:not(:disabled){transform:scale(.96)}
 <div id="truco" hidden role="dialog" aria-label="Truco"><div id="trC"></div></div>
 <button type="button" id="volta" class="forte volta" hidden>Voltar ao truco</button>
 <div id="pista" hidden role="dialog" aria-modal="true" aria-labelledby="piTit"><div id="piC"></div></div>
+<div id="quadro" hidden role="dialog" aria-modal="true" aria-labelledby="qdT">
+ <div id="qdTopo"><div><h2 id="qdT">Quadro da investigação</h2><span id="qdGente" class="fraco" aria-live="polite"></span></div>
+  <div class="chips"><button type="button" id="qdPista" class="forte">Pôr pista</button><button type="button" id="qdNota">Anotação</button><button type="button" id="qdCentro">Ver tudo</button><button type="button" id="qdFecha">Fechar</button></div></div>
+ <div id="qdV"><div id="qdP"><svg id="qdFiosT" viewBox="0 0 2400 1500" width="2400" height="1500" aria-hidden="true"><g id="qdToques"></g></svg><div id="qdCartas"></div>
+  <svg id="qdFios" viewBox="0 0 2400 1500" width="2400" height="1500" aria-hidden="true"><path id="qdSombra"/><path id="qdLinha"/><path id="qdBrilho"/><path id="qdPuxa"/></svg></div>
+  <p id="qdVazio">O quadro está vazio. Toque em “Pôr pista” para prender a primeira.</p>
+  <p id="qdDica" class="fraco"></p><div id="qdMenu" hidden></div></div>
+ <div id="qdVer" hidden><div id="qdVerC" role="dialog" aria-labelledby="qdVerT"></div></div>
+</div>
 <div id="cartoes" aria-live="polite"></div>
 <div id="abalo" aria-hidden="true"></div>
 <dialog id="fimT" aria-labelledby="moT"><div id="moO" aria-hidden="true"></div><div id="moR"></div><h2 id="moT">Você morreu</h2><p id="moN"></p><button type="button" id="moB">Continuar na mesa</button></dialog>
 <button type="button" id="toque" role="status" hidden></button>
-<div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gEfe"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><button type="button" class="leve inst" hidden>Instalar como app</button><p class="comoInst" hidden></p><h2>Na mesa</h2><p id="naMesa"></p></div></div>
+<div id="gaveta" hidden><div role="dialog" aria-label="Menu"><button type="button" class="x" id="fechaG">Fechar</button><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Painel do mestre</button><button type="button" class="leve" id="gQd">Quadro da investigação</button><button type="button" class="leve" id="gPerso">Meus dados</button><button type="button" class="leve" id="gSom"></button><button type="button" class="leve" id="gEfe"></button><button type="button" class="leve" id="gCopiar">Copiar link da mesa</button><button type="button" class="leve inst" hidden>Instalar como app</button><p class="comoInst" hidden></p><h2>Na mesa</h2><p id="naMesa"></p></div></div>
 <div id="entrar"><form id="login" autocomplete="off">
  <img class="logo" alt="Masmorras Paranormais">
  <div class="modo" id="modo2"><button type="button" id="mdJog">Jogador</button><button type="button" id="mdMes">Mestre</button></div>
@@ -843,6 +901,7 @@ async function chegou(buf) {
     /* rolagem secreta de um jogador: chega cifrada só para o mestre */
     if (m.k === 'oculta') { const g = gente.get(m.de); if (mestre && g?.pk) { const r = validar(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (r && dentro) { r.secreta = true; receber(r); } } return; }
     if (m.k === 'copia') { const g = gente.get(m.de); if (mestre && g?.pk) { const f = validarFicha(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (f && g.f?.id === f.id) conferir(f, m.de); } return; }
+    if (m.k[0] === 'q' && ['qd','qr','qm','qp','qv'].includes(m.k)) return await qdChegou(m);
     if (m.k === 'recebi') { chegaram.add(m.id); const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
@@ -889,7 +948,7 @@ async function conectar() {
   for (const url of SERVIDORES) {
     const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 1500, connectTimeout: 9000, keepalive: 40 });
     clientes.push(c);
-    c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandarSou(); if (ini) mandar(publica()); } }); });
+    c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandarSou(); if (ini) mandar(publica()); } setTimeout(qdPedir, 1200); }); });
     c.on('close', estado); c.on('error', () => {}); c.on('message', (_,b) => chegou(b));
   }
   setInterval(() => { presenca('aqui'); mostrarGente(); }, 20000);
@@ -1551,6 +1610,7 @@ function verPista(id) {
   c.replaceChildren(t, el('p', (r.so ? (r.varios ? 'Só para alguns. ' : 'Só para você. ') : 'Para todos. ') + (r.quem === 'Mestre' ? 'Do mestre.' : r.aviso ? 'Aviso do jogo.' : r.quem + ' mostrou.'), 'fraco'));
   const a = corpoArquivo(r); if (a) c.append(a); if (r.txt) c.append(el('p', r.txt, 'txt'));
   const rod = el('div', null, 'chips'), fe = bt('Fechar', () => fecharPista(), 'forte'); fe.style.flex = '1';
+  if (!r.aviso && !r.msg) rod.append(bt('Pôr no quadro', () => { fecharPista(); qdPorPista(r); }));
   if (!mestre && !r.aviso) { if (r.so && r.perto) c.append(el('p', 'Tenha em mente: só mostre aos outros se o seu personagem estiver perto deles.', 'perto')); rod.append(bt('Mostrar aos outros', () => escolherPerto(r))); }
   rod.append(fe); if (c.querySelector('.quadro')) c.append(el('p', 'Toque na imagem para ampliar.', 'fraco')); c.append(rod); $('pista').hidden = false; $('app').inert = true; fe.focus({ preventScroll: true });
 }
@@ -2422,6 +2482,253 @@ criarCena().then(async c => {
   cena = c; if (!ocupado) $('d2').replaceChildren();
   if (!dentro && !ocupado) { ocupado = true; const s = som; som = false; await c.rolar({ pele, semente: 11 }, [20,12,10,8,6,4].map(t => ({ t, v:t, vale:true }))); som = s; ocupado = false; if (!dentro) c.vestir(pele); andar(); }
 }).catch(e => { console.error(e); if (efeitos === 'auto') document.documentElement.classList.add('fraco'); $('faixa').textContent = 'O 3D não abriu neste aparelho, mas a rolagem funciona normalmente.'; });
+
+/* ================= QUADRO DA INVESTIGAÇÃO =================
+   Pistas e anotações presas com alfinete, ligadas por fio vermelho.
+   Cada carta e cada fio guarda a hora da última mudança: vale a mais nova.
+   Quem chega pede o que falta; o mestre responde (sem mestre, responde quem tem o menor número). */
+const QW = 2400, QH = 1500, QD = { c: new Map(), f: new Map() }, qdChave = 'quadro-' + mesa, qdVendo = new Map();
+let qdAberto = false, qdVista = { x: 0, y: 0, s: 1 }, qdLigando = null, qdSalvarT, qdDevolvido = false, qdAnda = 0, qdNovo = false;
+{ const s = lerLocal(qdChave); for (const x of s?.c || []) { const v = qdCarta(x); if (v) QD.c.set(v.id, v); } for (const x of s?.f || []) { const v = qdFio(x); if (v) QD.f.set(v.id, v); } }
+function qdCarta(x) {
+  if (!x || typeof x.id !== 'string') return null; const o = { id: x.id.slice(0,24), t: int(x.t, 0, 9e15, 0) };
+  if (x.morto) return { ...o, morto: true };
+  const img = typeof x.img === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x.img) && x.img.length < 62000 ? x.img : '';
+  return { ...o, tipo: x.tipo === 'nota' ? 'nota' : 'pista', ref: String(x.ref || '').slice(0,24), tit: String(x.tit || '').slice(0,80), txt: String(x.txt || '').slice(0,1200), img, x: Math.max(0, Math.min(QW, +x.x || 0)), y: Math.max(0, Math.min(QH, +x.y || 0)), r: Math.max(-8, Math.min(8, +x.r || 0)), por: String(x.por || '').slice(0,24), ses: int(x.ses, 1, 99, 1) };
+}
+function qdFio(x) { if (!x || typeof x.a !== 'string' || typeof x.b !== 'string' || x.a === x.b) return null; const a = x.a.slice(0,24), b = x.b.slice(0,24), o = { id: [a,b].sort().join('|'), a, b, t: int(x.t, 0, 9e15, 0) }; return x.morto ? { ...o, morto: true } : o; }
+const qdVivas = () => [...QD.c.values()].filter(c => !c.morto), qdFiosVivos = () => [...QD.f.values()].filter(f => !f.morto && QD.c.get(f.a) && !QD.c.get(f.a).morto && QD.c.get(f.b) && !QD.c.get(f.b).morto);
+const qdGuardar = () => { clearTimeout(qdSalvarT); qdSalvarT = setTimeout(() => salvar(qdChave, { c: [...QD.c.values()], f: [...QD.f.values()] }), 400); };
+const qdQuem = () => mestre ? 'Mestre' : minha?.nome?.split(' ')[0] || eu.nome;
+/* junta o que chegou; devolve se mudou algo */
+function qdJuntar(cs = [], fs = []) {
+  let mudou = false;
+  for (const x of cs.slice(0,80)) { const v = qdCarta(x); if (!v) continue; const l = QD.c.get(v.id); if (!l || v.t > l.t) { if (l && !v.morto && !v.img && l.img) v.img = l.img; QD.c.set(v.id, v); mudou = true; } }
+  for (const x of fs.slice(0,200)) { const v = qdFio(x); if (!v) continue; const l = QD.f.get(v.id); if (!l || v.t > l.t) { QD.f.set(v.id, v); mudou = true; if (!v.morto) qdCordas.delete(v.id); } }
+  if (QD.c.size > 300) { const mortos = [...QD.c.values()].filter(c => c.morto).sort((a,b) => a.t-b.t); for (const c of mortos.slice(0, QD.c.size-300)) QD.c.delete(c.id); }
+  if (mudou) { qdGuardar(); qdPintar(); }
+  return mudou;
+}
+/* manda em pacotes: carta com imagem vai sozinha, porque a mensagem tem limite de tamanho */
+async function qdMandar(cs, fs, extra = {}) {
+  const leves = cs.filter(c => !c.img), pesadas = cs.filter(c => c.img); let primeiro = true;
+  const vai = async (c, f) => { await enviar({ k: extra.para ? 'qr' : 'qd', de: eu.id, c, f, ...(primeiro ? extra : { para: extra.para }) }, 1); primeiro = false; };
+  for (let i = 0; i < Math.max(leves.length, fs.length, 1); i += 60) await vai(leves.slice(i, i+60), fs.slice(i*2, i*2+120));
+  for (const c of pesadas) await vai([c], []);
+}
+const qdManifesto = () => [...[...QD.c.values()].map(c => ['c'+c.id, c.t]), ...[...QD.f.values()].map(f => ['f'+f.id, f.t])].slice(0,600);
+function qdPedir() { qdDevolvido = false; enviar({ k:'qp', de: eu.id, tem: qdManifesto() }, 1); if (qdAberto) enviar({ k:'qv', de: eu.id, ab: true }); }
+async function qdChegou(m) {
+  if (m.k === 'qd' || m.k === 'qr') {
+    const antes = new Set(qdVivas().map(c => c.id)), novasDeOutro = (m.c || []).filter(c => !c.morto && !antes.has(c.id) && typeof c.id === 'string').length;
+    qdJuntar(m.c, m.f);
+    if (m.k === 'qd' && novasDeOutro && !qdAberto) { qdNovo = true; qdMarcar(); const g = gente.get(m.de); toque((g?.f?.p?.split(' ')[0] || g?.nome || 'Alguém') + ' pôs algo no quadro', () => qdAbrir()); }
+    if (m.k === 'qr' && m.para === eu.id && Array.isArray(m.tem) && !qdDevolvido) {   // devolve o que eu tenho de mais novo
+      qdDevolvido = true; const tem = new Map(m.tem.slice(0,600).filter(x => Array.isArray(x)).map(([k,t]) => [String(k), +t || 0]));
+      const cs = [...QD.c.values()].filter(c => !tem.has('c'+c.id) || c.t > tem.get('c'+c.id)), fs = [...QD.f.values()].filter(f => !tem.has('f'+f.id) || f.t > tem.get('f'+f.id));
+      if (cs.length || fs.length) await qdMandar(cs, fs);
+    }
+    return;
+  }
+  if (m.k === 'qm') { const c = QD.c.get(String(m.id)), t = int(m.t, 0, 9e15, 0); if (!c || c.morto || t < c.t) return; c.x = Math.max(0, Math.min(QW, +m.x || 0)); c.y = Math.max(0, Math.min(QH, +m.y || 0)); c.t = t; if (!m.vivo) qdGuardar(); qdOutroMexe(c.id, m.de, !!m.vivo); return; }
+  if (m.k === 'qv') { if (m.ab) qdVendo.set(m.de, Date.now()); else qdVendo.delete(m.de); qdPintarGente(); return; }
+  if (m.k === 'qp') {
+    const semMestre = !mestreId || !gente.has(mestreId), menor = [eu.id, ...[...gente.keys()].filter(k => k !== m.de)].sort()[0] === eu.id;
+    if (!(mestre || (semMestre && menor))) return; if (!Array.isArray(m.tem)) return;
+    const tem = new Map(m.tem.slice(0,600).filter(x => Array.isArray(x)).map(([k,t]) => [String(k), +t || 0]));
+    const cs = [...QD.c.values()].filter(c => !tem.has('c'+c.id) || c.t > tem.get('c'+c.id)), fs = [...QD.f.values()].filter(f => !tem.has('f'+f.id) || f.t > tem.get('f'+f.id));
+    setTimeout(() => qdMandar(cs, fs, { para: m.de, tem: qdManifesto() }), 150 + Math.random()*300);
+  }
+}
+const qdMarcar = () => document.querySelectorAll('#qdB,#gQd').forEach(b => b.classList.toggle('novo', qdNovo));
+
+/* ---------- imagem pequena para o quadro ---------- */
+async function qdMiniatura(r) {
+  if (!r.bytes || !/^image\//.test(r.mime)) return '';
+  try {
+    const bm = await createImageBitmap(new Blob([r.bytes], { type: r.mime })), k = Math.min(1, 440 / Math.max(bm.width, bm.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(bm.width*k); cv.height = Math.round(bm.height*k); cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
+    for (const [lado, q] of [[1,.72],[1,.55],[.75,.55],[.55,.5]]) { let c = cv; if (lado < 1) { c = document.createElement('canvas'); c.width = Math.round(cv.width*lado); c.height = Math.round(cv.height*lado); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); } let u = c.toDataURL('image/webp', q); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', q); if (u.length < 60000) return u; }
+  } catch (e) { console.error(e); }
+  return '';
+}
+function qdLivre() {
+  const [mx, my] = qdMeio(), cs = qdVivas();
+  for (let i = 0; i < 80; i++) { const a = i * 2.4, d = i ? 60 + i * 26 : 0, x = Math.max(160, Math.min(QW-160, mx + Math.cos(a)*d*1.3)), y = Math.max(160, Math.min(QH-160, my + Math.sin(a)*d)); if (!cs.some(c => Math.abs(c.x-x) < 240 && Math.abs(c.y-y) < 220)) return [x, y]; }
+  return [mx + (Math.random()-.5)*300, my + (Math.random()-.5)*200];
+}
+function qdMeio() { const v = $('qdV').getBoundingClientRect(); return [ (v.width/2 - qdVista.x)/qdVista.s, (v.height/2 - qdVista.y)/qdVista.s ]; }
+async function qdPorPista(r) {
+  const ja = qdVivas().find(c => c.ref === r.id); if (ja) { qdAbrir(); qdFocar(ja.id); return; }
+  if (!qdAberto) qdAbrir(); const [mx, my] = qdLivre();
+  const c = qdCarta({ id: uid().slice(0,16), t: Date.now(), tipo: 'pista', ref: r.id, tit: r.tit || (r.txt ? r.txt.slice(0,50) : r.arq), txt: r.txt, img: await qdMiniatura(r), x: mx, y: my, r: (Math.random()-.5)*7, por: qdQuem(), ses: r.ses || 1 });
+  QD.c.set(c.id, c); qdGuardar(); qdPintar(); qdTac(); qdFocar(c.id); await qdMandar([c], []);
+}
+function qdNota(txt, id) {
+  const l = id && QD.c.get(id), [mx, my] = l ? [0,0] : qdLivre();
+  const c = qdCarta(l ? { ...l, txt, t: Date.now() } : { id: uid().slice(0,16), t: Date.now(), tipo: 'nota', txt, x: mx, y: my, r: (Math.random()-.5)*8, por: qdQuem(), ses: SESSAO });
+  QD.c.set(c.id, c); qdGuardar(); qdPintar(); if (!l) qdTac(); qdMandar([c], []);
+}
+function qdTirar(id) { const c = { id, t: Date.now(), morto: true }; QD.c.set(id, c); const fs = []; for (const f of QD.f.values()) if (!f.morto && (f.a === id || f.b === id)) { const m = { ...f, t: Date.now(), morto: true }; QD.f.set(f.id, m); fs.push(m); } qdGuardar(); qdPintar(); qdMandar([c], fs); }
+function qdLigar(a, b) { const v = qdFio({ a, b, t: Date.now() }); if (!v || (QD.f.get(v.id) && !QD.f.get(v.id).morto)) return; QD.f.set(v.id, v); qdCordas.delete(v.id); qdGuardar(); qdPintar(); qdTac(); qdMandar([], [v]); }
+function qdCortar(id) { const f = QD.f.get(id); if (!f) return; const v = { ...f, t: Date.now(), morto: true }; QD.f.set(id, v); qdGuardar(); qdPintar(); qdMandar([], [v]); }
+function qdTac() { if (!som || !audio) return; tom(1800, 900, .06, .05, 0, 'square'); tom(260, 120, .12, .09, .01); }
+
+/* ---------- desenho ---------- */
+function qdAbrir() {
+  qdAberto = true; qdNovo = false; qdMarcar(); $('quadro').hidden = false; $('app').inert = true;
+  if (!qdVista.pronta) qdEnquadrar(); qdPintar(); enviar({ k:'qv', de: eu.id, ab: true }); qdPintarGente(); qdLoop();
+}
+function qdFechar() { qdAberto = false; qdLigando = null; $('quadro').hidden = true; $('app').inert = !$('entrar').hidden; $('qdVer').hidden = true; enviar({ k:'qv', de: eu.id, ab: false }); }
+function qdEnquadrar() {
+  const v = $('qdV').getBoundingClientRect(), cs = qdVivas(); if (!v.width) return;
+  let x0 = 0, y0 = 0, x1 = QW, y1 = QH;
+  if (cs.length) { x0 = Math.min(...cs.map(c => c.x)) - 200; x1 = Math.max(...cs.map(c => c.x)) + 200; y0 = Math.min(...cs.map(c => c.y)) - 200; y1 = Math.max(...cs.map(c => c.y)) + 220; const mw = Math.min(900, v.width*1.25)/2, mh = Math.min(600, v.height*1.1)/2; if (x1-x0 < mw*2) { const m = (x0+x1)/2; x0 = m-mw; x1 = m+mw; } if (y1-y0 < mh*2) { const m = (y0+y1)/2; y0 = m-mh; y1 = m+mh; } }
+  const s = Math.max(.25, Math.min(1.3, Math.min(v.width/(x1-x0), v.height/(y1-y0))));
+  qdVista = { s, x: v.width/2 - (x0+x1)/2*s, y: v.height/2 - (y0+y1)/2*s, pronta: true }; qdAplicar();
+}
+const qdAplicar = () => { $('qdP').style.transform = `translate(${qdVista.x}px,${qdVista.y}px) scale(${qdVista.s})`; $('qdV').style.setProperty('--zs', qdVista.s); };
+function qdFocar(id) { const c = QD.c.get(id), v = $('qdV').getBoundingClientRect(); if (!c || !v.width) return; qdVista.x = v.width/2 - c.x*qdVista.s; qdVista.y = v.height/2 - c.y*qdVista.s; qdAplicar(); const n = $('qdP').querySelector(`[data-id="${CSS.escape(id)}"]`); n?.classList.remove('pisca'); void n?.offsetWidth; n?.classList.add('pisca'); }
+function qdPintarGente() {
+  for (const [k,t] of qdVendo) if (Date.now()-t > 70000 || !gente.has(k)) qdVendo.delete(k);
+  const n = [...qdVendo.keys()].map(k => gente.get(k)).filter(Boolean).map(g => (g.f?.p?.split(' ')[0] || g.nome) + (gente.get(mestreId) === g ? ' (mestre)' : ''));
+  $('qdGente').textContent = n.length ? 'Olhando agora: ' + n.join(', ') : 'Só você está olhando agora';
+}
+function qdPintar() {
+  if (!qdAberto) return; const P = $('qdCartas'), cs = qdVivas().sort((a,b) => a.t-b.t), ja = new Map([...P.children].map(n => [n.dataset.id, n]));
+  for (const [id,n] of ja) if (!cs.some(c => c.id === id)) n.remove();
+  cs.forEach((c, i) => {
+    let n = ja.get(c.id); const assin = [c.tipo, c.tit, c.txt, c.img.length, c.por].join('|');
+    if (!n || n.dataset.a !== assin) {
+      const novo = el('div', null, 'qc ' + c.tipo + (c.img ? ' foto' : '')); novo.dataset.id = c.id; novo.dataset.a = assin;
+      const pino = el('span', null, 'pino'); pino.title = 'Puxar fio'; novo.append(pino);
+      if (c.img) { const im = new Image(); im.src = c.img; im.alt = c.tit; im.draggable = false; novo.append(im); }
+      if (c.tipo === 'nota') novo.append(el('p', c.txt, 'mao'));
+      else { novo.append(el('strong', c.tit)); if (c.txt && !c.img) novo.append(el('p', c.txt.length > 180 ? c.txt.slice(0,180) + '…' : c.txt)); }
+      novo.append(el('small', (c.tipo === 'nota' ? 'Anotação de ' : 'Pista · Sessão ' + c.ses + ' · ') + (c.tipo === 'nota' ? c.por : 'pôs ' + c.por)));
+      if (n) n.replaceWith(novo); else P.append(novo); n = novo;
+    }
+    n.style.left = c.x + 'px'; n.style.top = c.y + 'px'; n.style.setProperty('--r', c.r + 'deg'); n.style.zIndex = i + 1;
+    n.classList.toggle('ligando', qdLigando === c.id);
+    if (P.children[i] !== n) P.insertBefore(n, P.children[i] || null);
+  });
+  $('qdVazio').hidden = cs.length > 0; $('qdDica').textContent = qdLigando ? 'Agora toque na pista que vai receber o fio. Toque no fundo para desistir.' : 'Arraste as pistas. Puxe o alfinete até outra pista para ligar com fio. Toque no fio para cortar.';
+  qdAcordar();
+}
+
+/* ---------- fio: uma corda de verdade, que balança e assenta ---------- */
+const qdCordas = new Map(); let qdAcordadoAte = 0, qdLoopVivo = false;
+const qdPino = id => { const c = QD.c.get(id), n = $('qdP').querySelector(`[data-id="${CSS.escape(id)}"]`); return c && n ? [c.x, c.y - n.offsetHeight/2 + 14] : null; };
+function qdAcordar(ms = 2600) { qdAcordadoAte = Math.max(qdAcordadoAte, performance.now() + ms); qdLoop(); }
+function qdLoop() { if (qdLoopVivo || !qdAberto) return; qdLoopVivo = true; requestAnimationFrame(qdPasso); }
+function qdPasso() {
+  if (!qdAberto) { qdLoopVivo = false; return; }
+  const leve = document.documentElement.classList.contains('fraco'), fs = qdFiosVivos(), vivos = new Set(fs.map(f => f.id)), G = 0.55, N = 12;
+  for (const k of qdCordas.keys()) if (!vivos.has(k)) qdCordas.delete(k);
+  let d = '';
+  for (const f of fs) {
+    const A = qdPino(f.a), B = qdPino(f.b); if (!A || !B) continue;
+    let k = qdCordas.get(f.id); const L = Math.hypot(B[0]-A[0], B[1]-A[1]) * 1.06 / N;
+    if (!k) { k = []; for (let i = 0; i <= N; i++) { const p = [A[0]+(B[0]-A[0])*i/N, A[1]+(B[1]-A[1])*i/N]; k.push([p[0], p[1], p[0], p[1]]); } qdCordas.set(f.id, k); }
+    if (leve) { const mx = (A[0]+B[0])/2, my = (A[1]+B[1])/2 + Math.hypot(B[0]-A[0], B[1]-A[1])*.12; d += `M${A[0]} ${A[1]}Q${mx} ${my} ${B[0]} ${B[1]}`; continue; }
+    for (const p of k) { const vx = (p[0]-p[2])*.97, vy = (p[1]-p[3])*.97; p[2] = p[0]; p[3] = p[1]; p[0] += vx; p[1] += vy + G; }
+    for (let it = 0; it < 14; it++) {
+      k[0][0] = A[0]; k[0][1] = A[1]; k[N][0] = B[0]; k[N][1] = B[1];
+      for (let i = 0; i < N; i++) { const p = k[i], q = k[i+1], dx = q[0]-p[0], dy = q[1]-p[1], dd = Math.hypot(dx,dy) || 1, e = (dd - L)/dd/2; if (dd <= L) continue; if (i) { p[0] += dx*e; p[1] += dy*e; } if (i+1 < N) { q[0] -= dx*e; q[1] -= dy*e; } }
+    }
+    k[0][0] = A[0]; k[0][1] = A[1]; k[N][0] = B[0]; k[N][1] = B[1];
+    d += `M${k[0][0].toFixed(1)} ${k[0][1].toFixed(1)}`; for (let i = 1; i < N; i++) { const mx = (k[i][0]+k[i+1][0])/2, my = (k[i][1]+k[i+1][1])/2; d += `Q${k[i][0].toFixed(1)} ${k[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; } d += `L${B[0]} ${B[1]}`;
+  }
+  for (const id of ['qdSombra','qdLinha','qdBrilho']) $(id).setAttribute('d', d);
+  const toques = $('qdToques'); if (toques.childElementCount !== fs.length || toques.dataset.d !== d) { toques.dataset.d = d; toques.replaceChildren(...fs.map(f => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), k = qdCordas.get(f.id), A = qdPino(f.a), B = qdPino(f.b); if (!A || !B) return p; p.setAttribute('d', k && !leve ? 'M' + k.map(q => q[0].toFixed(0) + ' ' + q[1].toFixed(0)).join('L') : `M${A[0]} ${A[1]}Q${(A[0]+B[0])/2} ${(A[1]+B[1])/2 + Math.hypot(B[0]-A[0], B[1]-A[1])*.12} ${B[0]} ${B[1]}`); p.dataset.f = f.id; return p; })); }
+  if (qdPuxa) { const A = qdPino(qdPuxa.id); if (A) $('qdPuxa').setAttribute('d', `M${A[0]} ${A[1]}Q${(A[0]+qdPuxa.x)/2} ${Math.max(A[1], qdPuxa.y) + 40} ${qdPuxa.x} ${qdPuxa.y}`); } else $('qdPuxa').setAttribute('d', '');
+  if (performance.now() < qdAcordadoAte || qdArrasta || qdPuxa) requestAnimationFrame(qdPasso); else qdLoopVivo = false;
+}
+
+/* ---------- mexer: arrastar carta, puxar fio, mover e aproximar o quadro ---------- */
+let qdArrasta = null, qdPuxa = null, qdPan = null; const qdDedos = new Map();
+const qdNoQuadro = e => { const v = $('qdV').getBoundingClientRect(); return [(e.clientX - v.left - qdVista.x)/qdVista.s, (e.clientY - v.top - qdVista.y)/qdVista.s]; };
+function qdOutroMexe(id, de, vivo) {
+  const n = $('qdP').querySelector(`[data-id="${CSS.escape(id)}"]`); if (!n) return qdPintar(); const c = QD.c.get(id);
+  n.classList.add('outro'); n.style.left = c.x + 'px'; n.style.top = c.y + 'px'; const g = gente.get(de); n.dataset.quem = g?.f?.p?.split(' ')[0] || g?.nome || ''; clearTimeout(n.solta); n.solta = setTimeout(() => n.classList.remove('outro'), vivo ? 1200 : 300);
+  if (!vivo) qdPintar(); qdAcordar(1800);
+}
+function qdBaixa(e) {
+  if (e.button > 0) return; qdDedos.set(e.pointerId, [e.clientX, e.clientY]); $('qdV').setPointerCapture(e.pointerId);
+  if (qdDedos.size === 2) { qdArrasta = qdPuxa = null; const [a,b] = [...qdDedos.values()]; qdPan = { pinca: Math.hypot(a[0]-b[0], a[1]-b[1]), s: qdVista.s, x: qdVista.x, y: qdVista.y, mx: (a[0]+b[0])/2, my: (a[1]+b[1])/2 }; return; }
+  const fio = e.target.closest?.('#qdToques path'); if (fio) { qdMenuFio(fio.dataset.f, e); return; }
+  const n = e.target.closest?.('.qc'); $('qdMenu').hidden = true;
+  if (!n) { if (qdLigando) { qdLigando = null; qdPintar(); } qdPan = { x0: e.clientX, y0: e.clientY, x: qdVista.x, y: qdVista.y }; return; }
+  const id = n.dataset.id, c = QD.c.get(id), [x, y] = qdNoQuadro(e);
+  if (qdLigando && qdLigando !== id) { qdLigar(qdLigando, id); qdLigando = null; qdPintar(); return; }
+  if (e.target.classList.contains('pino')) { qdPuxa = { id, x, y, x0: e.clientX, y0: e.clientY, longe: false }; n.classList.add('ligando'); qdAcordar(); return; }
+  qdArrasta = { id, n, dx: c.x - x, dy: c.y - y, x0: e.clientX, y0: e.clientY, longe: false, ult: 0 }; c.t = Date.now(); n.style.zIndex = 9999; n.classList.add('pega');
+}
+function qdMove(e) {
+  if (!qdDedos.has(e.pointerId)) return; qdDedos.set(e.pointerId, [e.clientX, e.clientY]);
+  if (qdPan?.pinca && qdDedos.size === 2) { const [a,b] = [...qdDedos.values()], v = $('qdV').getBoundingClientRect(), s = Math.max(.2, Math.min(2.4, qdPan.s * Math.hypot(a[0]-b[0], a[1]-b[1]) / qdPan.pinca)), mx = (a[0]+b[0])/2 - v.left, my = (a[1]+b[1])/2 - v.top, ox = qdPan.mx - v.left, oy = qdPan.my - v.top;
+    qdVista.s = s; qdVista.x = mx - (ox - qdPan.x) * s/qdPan.s; qdVista.y = my - (oy - qdPan.y) * s/qdPan.s; qdAplicar(); return; }
+  if (qdArrasta) {
+    const a = qdArrasta, c = QD.c.get(a.id); if (!c) return; if (Math.hypot(e.clientX-a.x0, e.clientY-a.y0) > 5) a.longe = true; if (!a.longe) return;
+    const [x, y] = qdNoQuadro(e); c.x = Math.max(0, Math.min(QW, x + a.dx)); c.y = Math.max(0, Math.min(QH, y + a.dy)); a.n.style.left = c.x + 'px'; a.n.style.top = c.y + 'px';
+    a.n.style.setProperty('--inc', Math.max(-9, Math.min(9, (e.movementX || 0) * .8)) + 'deg'); qdAcordar(1800);
+    const t = performance.now(); if (t - a.ult > 70) { a.ult = t; enviar({ k:'qm', de: eu.id, id: a.id, x: Math.round(c.x), y: Math.round(c.y), t: c.t = Date.now(), vivo: true }); }
+    return;
+  }
+  if (qdPuxa) { [qdPuxa.x, qdPuxa.y] = qdNoQuadro(e); if (Math.hypot(e.clientX-qdPuxa.x0, e.clientY-qdPuxa.y0) > 8) qdPuxa.longe = true; const alvo = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList?.contains('qc') && x.dataset.id !== qdPuxa.id); $('qdP').querySelectorAll('.alvo').forEach(x => x !== alvo && x.classList.remove('alvo')); alvo?.classList.add('alvo'); return; }
+  if (qdPan && !qdPan.pinca) { qdVista.x = qdPan.x + e.clientX - qdPan.x0; qdVista.y = qdPan.y + e.clientY - qdPan.y0; qdAplicar(); }
+}
+function qdSobe(e) {
+  qdDedos.delete(e.pointerId); if (qdDedos.size) { if (qdPan?.pinca) qdPan = null; return; }
+  if (qdArrasta) { const a = qdArrasta, c = QD.c.get(a.id); qdArrasta = null; a.n.classList.remove('pega'); a.n.style.removeProperty('--inc');
+    if (!a.longe) { qdPintar(); qdVer(a.id); return; } c.t = Date.now(); qdGuardar(); qdPintar(); enviar({ k:'qm', de: eu.id, id: a.id, x: Math.round(c.x), y: Math.round(c.y), t: c.t }, 1); return; }
+  if (qdPuxa) { const p = qdPuxa; qdPuxa = null; const alvo = $('qdP').querySelector('.alvo'); $('qdP').querySelectorAll('.alvo,.ligando').forEach(x => x.classList.remove('alvo','ligando'));
+    if (alvo) qdLigar(p.id, alvo.dataset.id); else if (!p.longe) { qdLigando = p.id; } qdPintar(); return; }
+  qdPan = null;
+}
+function qdRoda(e) { e.preventDefault(); const v = $('qdV').getBoundingClientRect(), mx = e.clientX - v.left, my = e.clientY - v.top, s = Math.max(.2, Math.min(2.4, qdVista.s * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)))); qdVista.x = mx - (mx - qdVista.x) * s/qdVista.s; qdVista.y = my - (my - qdVista.y) * s/qdVista.s; qdVista.s = s; qdAplicar(); }
+function qdMenuFio(id, e) {
+  const m = $('qdMenu'), v = $('quadro').getBoundingClientRect(), f = QD.f.get(id); if (!f) return; const a = QD.c.get(f.a), b = QD.c.get(f.b), nome = c => c?.tipo === 'nota' ? 'anotação' : (c?.tit || 'pista');
+  m.replaceChildren(el('span', nome(a) + ' ↔ ' + nome(b), 'fraco'), bt('Cortar fio', () => { m.hidden = true; qdCortar(id); }, 'forte'), bt('Deixar', () => m.hidden = true));
+  m.style.left = Math.min(v.width - 220, Math.max(8, e.clientX - v.left - 100)) + 'px'; m.style.top = Math.max(8, e.clientY - v.top - 120) + 'px'; m.hidden = false;
+}
+
+/* ---------- ver uma carta de perto ---------- */
+function qdVer(id) {
+  const c = QD.c.get(id); if (!c || c.morto) return; const w = $('qdVer'), b = $('qdVerC'), ligadas = qdFiosVivos().filter(f => f.a === id || f.b === id).map(f => QD.c.get(f.a === id ? f.b : f.a));
+  const t = el('h2', c.tipo === 'nota' ? 'Anotação' : c.tit); t.id = 'qdVerT'; b.replaceChildren(t, el('p', c.tipo === 'nota' ? 'Escrita por ' + c.por : 'Pista da Sessão ' + c.ses + ', posta por ' + c.por, 'fraco'));
+  if (c.img) { const im = new Image(); im.src = c.img; im.alt = c.tit; b.append(im); }
+  if (c.tipo === 'nota') { const tx = el('textarea'); tx.value = c.txt; tx.maxLength = 1200; tx.setAttribute('aria-label', 'Texto da anotação'); b.append(tx); }
+  else if (c.txt) b.append(el('p', c.txt, 'txt'));
+  const minhaRef = c.ref && recados.find(r => r.id === c.ref); if (minhaRef && (minhaRef.bytes || minhaRef.mime)) b.append(bt('Abrir o arquivo original', () => { qdFechar(); verPista(minhaRef.id); }));
+  if (ligadas.length) b.append(el('p', 'Ligada a: ' + ligadas.map(x => x?.tipo === 'nota' ? '“' + (x.txt || '').slice(0,40) + '”' : x?.tit).join(', '), 'fraco'));
+  const rod = el('div', null, 'chips'), tira = bt('Tirar do quadro', () => { if (!tira.dataset.certo) { tira.dataset.certo = 1; tira.textContent = 'Confirmar: tirar para todos'; return; } w.hidden = true; qdTirar(id); });
+  const ligar = bt('Ligar com fio', () => { w.hidden = true; qdLigando = id; qdPintar(); });
+  const fe = bt(c.tipo === 'nota' ? 'Salvar e fechar' : 'Fechar', () => { const tx = b.querySelector('textarea'); if (tx && tx.value.trim() && tx.value !== c.txt) qdNota(tx.value.trim().slice(0,1200), id); w.hidden = true; }, 'forte'); fe.style.flex = '1';
+  rod.append(tira, ligar, fe); b.append(rod); w.hidden = false; (b.querySelector('textarea') || fe).focus({ preventScroll: true });
+}
+function qdEscolherPista() {
+  const w = $('qdVer'), b = $('qdVerC'), t = el('h2', 'Pôr uma pista no quadro'); t.id = 'qdVerT';
+  const minhas = recados.filter(r => !r.msg && !r.aviso), u = el('div', null, 'qdLista');
+  for (const r of minhas) { const ja = qdVivas().some(c => c.ref === r.id), x = bt(null, async () => { if (r.so && !x.dataset.certo && !ja) { x.dataset.certo = 1; x.querySelector('small').textContent = 'Toque de novo: todo mundo vai ver esta pista'; return; } w.hidden = true; await qdPorPista(r); }); x.append(el('b', r.tit || (r.txt ? r.txt.slice(0,50) : r.arq)), el('small', ja ? 'Já está no quadro: toque para achar' : 'Sessão ' + (r.ses || 1) + (r.so ? ' · só você tinha' : ''))); u.append(x); }
+  const fe = bt('Fechar', () => w.hidden = true, 'forte'); fe.style.width = '100%';
+  b.replaceChildren(t, minhas.length ? u : el('p', mestre ? 'Para pôr uma pista sua, libere ela para alguém ou mande pelo painel. Você também pode escrever uma anotação.' : 'Você ainda não recebeu pistas. As que o mestre liberar aparecem aqui.', 'fraco'), fe); w.hidden = false; fe.focus({ preventScroll: true });
+}
+function qdEscrever() {
+  const w = $('qdVer'), b = $('qdVerC'), t = el('h2', 'Nova anotação'), tx = el('textarea'); t.id = 'qdVerT'; tx.maxLength = 1200; tx.placeholder = 'Uma ideia, um nome, uma pergunta…'; tx.setAttribute('aria-label', 'Texto da anotação');
+  const ok = bt('Prender no quadro', () => { const v = tx.value.trim(); if (!v) return tx.focus(); w.hidden = true; qdNota(v.slice(0,1200)); }, 'forte'), rod = el('div', null, 'chips'); ok.style.flex = '1';
+  rod.append(bt('Cancelar', () => w.hidden = true), ok); b.replaceChildren(t, tx, rod); w.hidden = false; tx.focus();
+}
+{
+  const V = $('qdV');
+  V.addEventListener('pointerdown', qdBaixa); V.addEventListener('pointermove', qdMove); V.addEventListener('pointerup', qdSobe); V.addEventListener('pointercancel', qdSobe); V.addEventListener('wheel', qdRoda, { passive: false });
+  $('qdB').onclick = () => qdAbrir(); $('gQd').onclick = () => { gaveta(false); qdAbrir(); };
+  $('qdFecha').onclick = qdFechar; $('qdPista').onclick = qdEscolherPista; $('qdNota').onclick = qdEscrever; $('qdCentro').onclick = qdEnquadrar;
+  $('quadro').addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('qdVer').hidden) $('qdVer').hidden = true; else if (!$('qdMenu').hidden) $('qdMenu').hidden = true; else if (qdLigando) { qdLigando = null; qdPintar(); } else qdFechar(); });
+  $('qdVer').addEventListener('pointerdown', e => { if (e.target === $('qdVer')) $('qdVer').hidden = true; });
+  addEventListener('resize', () => { if (qdAberto) qdAcordar(); });
+  setInterval(() => { if (qdAberto && dentro) enviar({ k:'qv', de: eu.id, ab: true }); if (qdAberto) qdPintarGente(); }, 30000);
+}
 </script>
 </body>
 </html>
