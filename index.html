@@ -338,6 +338,7 @@ details.cx[open]::details-content{height:auto;opacity:1}
 details.cx>summary{transition:margin .3s}
 details.cx>summary{cursor:pointer;font-weight:700;min-height:28px}
 details.cx[open]>summary{margin-bottom:10px}
+details.pasta{border:1px solid var(--linha,#ffffff22);border-radius:10px;padding:10px 12px}details.pasta>summary{font-family:var(--titulo)}
 .itens{display:flex;flex-wrap:wrap;gap:6px}
 .itens span{background:var(--campo);border-radius:8px;padding:5px 10px;font-size:15.5px}
 .espera{display:grid;gap:8px;justify-items:center;text-align:center;padding:34px 12px}
@@ -493,8 +494,8 @@ details.cx[open]>summary{margin-bottom:10px}
 .jc .lv i{position:absolute;inset:0;transform-origin:left;background:var(--b)}
 .jc .lv span{position:relative;text-shadow:0 1px 3px #000}
 #limpaR{justify-self:end;font-size:15px;min-height:40px}#limpaR[data-certo]{background:#a80f22;border-color:#ff6072;font-weight:700}
-#recados li{position:relative}#recados li>strong{padding-right:38px}
-#recados .fora{position:absolute;right:4px;top:2px;width:40px;min-height:38px;padding:0;border:0;background:none;color:var(--fraco);font-size:17px}#recados .fora:hover{color:#fff}
+#recados li,#recP li{position:relative}#recados li>strong,#recP li>strong{padding-right:38px}
+#recados .fora,#recP .fora{position:absolute;right:4px;top:2px;width:40px;min-height:38px;padding:0;border:0;background:none;color:var(--fraco);font-size:17px}#recados .fora:hover,#recP .fora:hover{color:#fff}
 #msgF label{font:700 17px/1.2 var(--titulo)}#msgF .forte{flex:1}#msgS:empty{display:none}
 .linhas li.msg{border-color:#6a3fb5;background:linear-gradient(90deg,#1b1038,#110a18)}.linhas li.msg.eu{background:none;border-color:var(--linha)}
 .linhas .fala{margin:0;white-space:pre-wrap}
@@ -631,7 +632,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <div class="guias so-pc"><button type="button" data-a="log">Histórico</button><button type="button" data-a="rec">Recados</button><button type="button" data-a="mestre" hidden>Mestre</button></div>
   <div id="pLog"><div class="cab"><h2>Histórico</h2><div class="lado"><select id="filtro" aria-label="Mostrar rolagens de"></select><button id="limpar" type="button">Limpar</button></div></div>
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
-  <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><button type="button" id="limpaR" hidden>Limpar tudo</button><ul class="linhas" id="recados"></ul></div>
+  <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><button type="button" id="limpaR" hidden>Limpar tudo</button><ul class="linhas" id="recados"></ul><div id="recP" class="pilha"></div></div>
   <div id="pMestre" class="rola">
    <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sCar">Jogos</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
@@ -1477,12 +1478,14 @@ function guardarRecados() {
     for (const id of [...noBanco.keys()]) if (!vivo.has(id)) { noBanco.delete(id); st.delete(donoR + '|' + id); }
   } catch (e) { console.error(e); } }, 60);
 }
+/* a sessão em que a mesa está: pista e recado novos vão para a pasta dela */
+const SESSAO = 2, pastasVistas = new Set();
 const naoEMeu = new Set(), recados = [], enviadas = [], chegando = new Map(); let aberta = null, filaPistas = [];
 const PEDACO = 32000, LIMITE = 1500000;
 const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
 async function mandarPista(p, para) {          // para: null = todos, ou lista de ids
   const raw = crypto.getRandomValues(new Uint8Array(32)), k = await aes(raw, ['encrypt']), bytes = p.bytes, n = bytes ? Math.ceil(bytes.length/PEDACO) : 0;
-  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, so: p.so ?? !!para, n: p.qtd ?? para?.length ?? 0, tem: p.tem || (para || p.tipo ? undefined : jogadores().map(([,g]) => g.nome)), ficha: p.ficha, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
+  const meta = { tipo: p.tipo || 'pista', tit: p.tit, txt: p.txt, mime: p.mime, arq: p.arq, perto: !!p.perto, so: p.so ?? !!para, n: p.qtd ?? para?.length ?? 0, tem: p.tem || (para || p.tipo ? undefined : jogadores().map(([,g]) => g.nome)), ficha: p.ficha, ses: p.ses || SESSAO, tam: bytes?.length || 0, sha: bytes ? b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) : '' };
   const h = { id: p.id, n, pub: minhaPub, meta: await cifrar(k, te.encode(JSON.stringify(meta))) };
   if (para) { h.para = []; for (const id of para) { const g = gente.get(id); if (g?.pk) h.para.push({ id, w: await cifrar(await combinar(g.pk), raw) }); } } else h.k = b64(raw);
   if (mestre) await mandar({ a:'pista', h }); else await enviar({ k:'p', de: eu.id, h }, 1);
@@ -1511,7 +1514,7 @@ async function montarPista(id) {
     if (!mestre || c.oficial) return; const g = gente.get(c.de);
     recados.unshift({ id, msg: true, de: c.de, quem: g?.nome || 'Alguém', pers: g?.f?.p?.split(' ')[0] || '', txt: String(m.txt || '').slice(0,2000), so: true, quando: Date.now() }); guardarAvisos(); pintarRecados(); return;
   }
-  const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, varios: m.n > 1, tem: new Set([...(Array.isArray(m.tem) ? m.tem.slice(0,60).map(x => String(x).slice(0,24)) : []), ...(c.oficial ? [] : [gente.get(c.de)?.nome])].filter(x => x && x !== eu.nome)), quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', quando: Date.now() };
+  const r = { id, tit: String(m.tit || '').slice(0,80), txt: String(m.txt || '').slice(0,4000), mime: String(m.mime || ''), arq: String(m.arq || 'arquivo').slice(0,80), perto: !!m.perto, bytes, so: c.so, varios: m.n > 1, tem: new Set([...(Array.isArray(m.tem) ? m.tem.slice(0,60).map(x => String(x).slice(0,24)) : []), ...(c.oficial ? [] : [gente.get(c.de)?.nome])].filter(x => x && x !== eu.nome)), quem: c.oficial ? 'Mestre' : gente.get(c.de)?.nome || 'Alguém', ses: int(m.ses, 1, 99, 1), quando: Date.now() };
   recados.unshift(r); pintarRecados(); if (aberta) filaPistas.push(id); else verPista(id);
 }
 const avisar = t => { $('faixa').className = ''; $('faixa').replaceChildren(el('span', t)); };
@@ -1578,8 +1581,14 @@ function pintarRecados() {
   pintarMsg(); if ($('pRec').offsetParent && dentro) for (const r of recados) if (r.msg || r.aviso) r.visto = true;
   $('semRec').hidden = recados.length > 0; const novo = recados.some(r => !r.visto);
   document.querySelectorAll('[data-a=rec],#menu').forEach(b => b.classList.toggle('novo', novo));
-  $('recados').replaceChildren(...recados.map(r => { if (r.msg) return linhaMsg(r); const li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? (r.varios ? 'Só para alguns, ' : 'Só para você, ') : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), (() => { const b = el('div', null, 'chips'); b.append(bt('Ver de novo', () => verPista(r.id))); if (!mestre && !r.aviso) b.append(bt('Mostrar aos outros', () => { verPista(r.id); escolherPerto(r); })); for (const x of b.children) x.style.flex = '1'; return b; })()); return li; }));
-  [...$('recados').children].forEach((li,k) => { const r = recados[k], x = bt('✕', () => apagar([r]), 'fora'); x.setAttribute('aria-label', 'Apagar ' + (r.tit || 'mensagem')); li.append(x); });
+  const linha = r => { let li; if (r.msg) li = linhaMsg(r); else { li = el('li'); li.append(el('strong', r.tit || (r.txt ? r.txt.slice(0,60) : r.arq)), el('span', (r.so ? (r.varios ? 'Só para alguns, ' : 'Só para você, ') : 'Para todos, ') + (r.quem === 'Mestre' ? 'do mestre' : 'de ' + r.quem), 'fraco'), (() => { const b = el('div', null, 'chips'); b.append(bt('Ver de novo', () => verPista(r.id))); if (!mestre && !r.aviso) b.append(bt('Mostrar aos outros', () => { verPista(r.id); escolherPerto(r); })); for (const x of b.children) x.style.flex = '1'; return b; })()); }
+    const x = bt('✕', () => apagar([r]), 'fora'); x.setAttribute('aria-label', 'Apagar ' + (r.tit || 'mensagem')); li.append(x); return li; };
+  /* mensagens e avisos em cima; as pistas guardadas em pastas, uma por sessão, a mais nova aberta */
+  $('recados').replaceChildren(...recados.filter(r => r.msg || r.aviso).map(linha));
+  const pastas = new Map(); for (const r of recados) if (!r.msg && !r.aviso) { const k = r.ses || 1; if (!pastas.has(k)) pastas.set(k, []); pastas.get(k).push(r); }
+  const abertas = new Set([...$('recP').querySelectorAll('details')].filter(d => d.open).map(d => +d.dataset.ses)), nova = Math.max(0, ...pastas.keys());
+  if (!pastasVistas.has(nova)) { abertas.clear(); abertas.add(nova); } for (const k of pastas.keys()) pastasVistas.add(k);
+  $('recP').replaceChildren(...[...pastas].sort((a,b) => b[0]-a[0]).map(([k, l]) => { const d = el('details', null, 'cx pasta'), u = el('ul', null, 'linhas'); d.dataset.ses = k; d.open = abertas.has(k); u.append(...l.map(linha)); d.append(el('summary', 'Pistas da Sessão ' + k + ' · ' + l.length), u); return d; }));
 }
 
 /* ---------- botões que aparecem sobre a mesa: dano do ataque e teste pedido ---------- */
@@ -1817,7 +1826,11 @@ async function carregarPistas() {
   if (pediuPistas || !mestre) return; pediuPistas = true; saiu = lerLocal('pistas') || {}; $('pSit').textContent = 'Abrindo as pistas…';
   try {
     const l = JSON.parse(td.decode(await abrirPacote('m-00')));
-    $('pistas').replaceChildren(...l.flatMap(g => { const u = el('ul', null, 'linhas'); for (const p of g.ps) u.append(linhaPista(p)); return [el('h2', g.cena), u]; }));
+    /* as pistas do mestre também ficam em pastas, uma por sessão */
+    for (const g of l) for (const p of g.ps) p.ses = g.ses || 1;
+    const ses = [...new Set(l.map(g => g.ses || 1))].sort((a,b) => b-a);
+    $('pistas').replaceChildren(...ses.map(k => { const d = el('details', null, 'cx pasta'); d.open = k === ses[0]; d.append(el('summary', 'Pistas da Sessão ' + k)); for (const g of l.filter(g => (g.ses || 1) === k)) { const u = el('ul', null, 'linhas'); for (const p of g.ps) u.append(linhaPista(p)); d.append(el('h2', g.cena), u); } return d; }));
+    if (!ses.includes(SESSAO)) { const d = el('details', null, 'cx pasta'); d.open = true; d.append(el('summary', 'Pistas da Sessão ' + SESSAO), el('p', 'As pistas desta sessão ainda não foram montadas.', 'fraco')); $('pistas').prepend(d); }
     /* pista que mudou depois de liberada: sai da tela deles, para ninguém ficar com a versão velha */
     for (const g of l) for (const p of g.ps) if (p.rev && saiu[p.id] && saiu[p.id].rev !== p.rev) { tirarDeles(saiu[p.id].u); delete saiu[p.id]; salvar('pistas', saiu); }
     $('pSit').textContent = ''; pintarPistas(); (async () => { for (const g of l) for (const p of g.ps) await bytesDe(p.id).catch(() => {}); })();
@@ -1842,7 +1855,7 @@ async function liberar(p, ids) {
   let bytes; try { bytes = await bytesDe(p.id); } catch { avisar('Não consegui abrir a pista. Veja a internet e tente de novo.'); return; }
   const s = saiu[p.id] ??= { u: uid(), nomes: [], rev: p.rev }; for (const a of alvo) if (!s.nomes.includes(a.nome)) s.nomes.push(a.nome); salvar('pistas', saiu);
   const antes = enviadas.findIndex(x => x.pista === p.id); if (antes >= 0) enviadas.splice(antes, 1);
-  const v = { id: s.u, pista: p.id, tit: p.tit, txt: '', bytes, mime: 'image/webp', arq: p.tit, perto: !!ids, ids, alvo, ok: new Set() }; enviadas.unshift(v); await despachar(v);
+  const v = { id: s.u, pista: p.id, ses: p.ses, tit: p.tit, txt: '', bytes, mime: 'image/webp', arq: p.tit, perto: !!ids, ids, alvo, ok: new Set() }; enviadas.unshift(v); await despachar(v);
 }
 function recolher(p) { const s = saiu[p.id]; if (!s) return; tirarDeles(s.u); delete saiu[p.id]; salvar('pistas', saiu); const i = enviadas.findIndex(x => x.pista === p.id); if (i >= 0) enviadas.splice(i, 1); pintarPistas(); }
 async function espiar(p) {
