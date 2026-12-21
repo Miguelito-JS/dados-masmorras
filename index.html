@@ -227,7 +227,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--campo);border:1p
 .arq input{position:absolute;opacity:0;width:1px;height:1px}
 .arq span.bt{border:1px solid var(--linha);background:var(--campo);border-radius:8px;padding:10px 14px;cursor:pointer;flex:none}
 .arq input:focus-visible+span.bt{outline:3px solid #fff}
-#subs{grid-template-columns:1.25fr 1fr 1fr 1fr}#subs button{font-size:16px;padding-inline:4px}#truco{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:10px;background:#030106e8;overflow:hidden auto}
+#subs{grid-template-columns:1.15fr .95fr .9fr 1.3fr;container-type:inline-size}#subs button{font-size:16px;padding-inline:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#truco{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:10px;background:#030106e8;overflow:hidden auto}
 #trC{width:min(720px,100%);display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:14px;border:1px solid #6a3fb5;border-radius:16px;background:linear-gradient(160deg,#25070f,#12081d 45%,#0a1130)}
 .trT{display:flex;align-items:center;gap:10px;justify-content:space-between}.trT h2{margin:0;font-size:24px}
 .trP{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
@@ -643,6 +643,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .qdLista{display:grid;gap:8px}.qdLista button{display:grid;gap:2px;text-align:left;padding:10px 12px}.qdLista small{color:var(--fraco)}
 .fraco .qc,.fraco .qc.pega{transition:none;box-shadow:2px 5px 0 #0007}.fraco #qdSombra{display:none}
 @media(max-width:600px){#qdTopo{padding:8px 10px}#qdTopo>.chips{width:100%}#qdTopo>.chips button{flex:1;padding-inline:4px;font-size:15px;white-space:nowrap}#qdDica{font-size:13px}}
+#subs button{font-size:min(16px,4.6cqw)}
 </style>
 </head>
 <body>
