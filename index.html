@@ -1085,7 +1085,7 @@ async function chegou(buf) {
     const novo = !gente.has(m.de);
     if (m.k === 'oi') for (const [id,g] of gente) if (id !== m.de && g.nome === String(m.nome||'?').slice(0,24)) gente.delete(id);
     if (gente.size < 60 || !novo) gente.set(String(m.de), { nome: String(m.nome||'?').slice(0,24), pele: validarPele(m.pele), pk: typeof m.pk === 'string' ? m.pk.slice(0,120) : '', f: vitalCerto(validarVitais(m.f)), visto: Date.now() });
-    mostrarGente();
+    mostrarGente(); if (mestre) pistasDoPersonagem(String(m.de));
     if (m.k === 'oi' && dentro) {
       if (mestre) { trSentar(m.de); snSentar(m.de); mandarSou(); if (ini) mandar(publica()); mgReenviar(); }
       if (novo) presenca('aqui');
@@ -2094,23 +2094,47 @@ async function carregarPistas() {
   } catch { pediuPistas = false; $('pSit').replaceChildren('Não consegui abrir as pistas. ', bt('Tentar de novo', carregarPistas)); }
 }
 function linhaPista(p) {
-  const li = el('li'), m = bt('', () => espiar(p), 'mini'), i = el('img'), com = el('p', null, 'com'), ch = el('div', null, 'chips fim'), ir = seletor('Liberar', ids => { liberar(p, ids); }, () => saiu[p.id]?.nomes || []), ti = bt('Tirar', () => recolher(p));
+  const li = el('li'), m = bt('', () => espiar(p), 'mini'), i = el('img'), com = el('p', null, 'com'), ch = el('div', null, 'chips fim'), ir = seletor('Liberar', ids => { liberar(p, ids); }, () => quemTem(saiu[p.id])), ti = bt('Tirar', () => recolher(p));
   i.src = 'data:image/webp;base64,' + p.mini; i.alt = ''; m.append(i); m.setAttribute('aria-label', 'Ver ' + p.tit); ti.setAttribute('aria-label', 'Tirar ' + p.tit + ' da tela deles');
   ch.append(ir.d, ti); li.append(m, el('strong', p.tit), el('span', p.quando, 'fraco'), com, ch); linhaP.set(p.id, { p, com, ir, ti }); return li;
 }
 function pintarPistas() {
   const js = jogadores();
   for (const [id, { p, com, ir, ti }] of linhaP) {
-    const s = saiu[id], v = enviadas.find(x => x.pista === id), tem = s?.nomes || [], falta = v ? v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.nome) : [];
+    const s = saiu[id], v = enviadas.find(x => x.pista === id), tem = nomesDe(s), falta = v ? v.alvo.filter(a => !v.ok.has(a.nome) && gente.has(a.i)).map(a => a.nome) : [];
     com.hidden = !tem.length; com.textContent = v?.vai != null ? 'Enviando… ' + v.vai + '%' : 'Com ' + tem.join(', ') + (falta.length ? '. Ainda não chegou para ' + falta.join(', ') : '');
     ir.ab.classList.toggle('forte', !tem.length); ir.ab.textContent = tem.length ? 'Liberar para mais alguém…' : 'Liberar para…'; ir.atual(); if (v?.vai != null) ir.ab.disabled = true; ti.hidden = !tem.length;
   }
   if (linhaP.size) $('pSit').textContent = js.length ? '' : 'Ninguém na mesa ainda. Os botões acendem quando alguém entrar.';
 }
+/* a pista fica com o personagem: quem entrar com a ficha dele recebe de novo */
+const nomeFicha = fid => { const f = fichaDe(fid); return (f?.nome || f?.p || fid).split(' ')[0]; };
+function nomesDe(s) { if (!s) return []; return [...new Set([...(s.fichas || []).map(nomeFicha), ...(s.semF || []), ...(s.fichas ? s.porNome || [] : s.nomes || [])])]; }
+function quemTem(s) { if (!s) return []; return jogadores().filter(([, g]) => (g.f?.id ? (s.fichas || []).includes(g.f.id) : (s.semF || []).includes(g.nome)) || (s.fichas ? s.porNome || [] : s.nomes || []).includes(g.nome)).map(([, g]) => g.nome); }
+const entregues = new Set(); let vaiEntregar = new Map();
+function pistasDoPersonagem(conn) {
+  if (!mestre || !dentro) return; clearTimeout(vaiEntregar.get(conn)); vaiEntregar.set(conn, setTimeout(async () => {
+    vaiEntregar.delete(conn); const g = gente.get(conn); if (!g || conn === mestreId || conn === eu.id) return;
+    if (!pediuPistas) { saiu = lerLocal('pistas') || {}; }
+    for (const [pid, s] of Object.entries(saiu)) {
+      if (!s.fichas && !s.porNome) s.porNome = [...(s.nomes || [])];   // pista liberada antes desta versão: era por nome
+      const velha = (s.porNome || []).includes(g.nome), dele = (g.f?.id ? (s.fichas || []).includes(g.f.id) : (s.semF || []).includes(g.nome)) || velha; if (!dele) continue;
+      if (velha && g.f?.id) { s.fichas ||= []; if (!s.fichas.includes(g.f.id)) s.fichas.push(g.f.id); s.porNome = s.porNome.filter(n => n !== g.nome); salvar('pistas', saiu); }
+      const chave = pid + '|' + conn + '|' + (g.f?.id || g.nome); if (entregues.has(chave)) continue; entregues.add(chave);
+      let v = enviadas.find(x => x.pista === pid); if (v?.ok.has(g.nome) || v?.vai != null) continue;
+      let bytes; try { bytes = await bytesDe(pid); } catch { entregues.delete(chave); continue; }
+      const p = linhaP.get(pid)?.p || { id: pid, tit: s.tit || 'Pista', ses: s.ses };
+      if (!v) { v = { id: s.u, pista: pid, ses: p.ses, tit: p.tit, txt: '', bytes, mime: 'image/webp', arq: p.tit, perto: false, ids: [], alvo: [], ok: new Set() }; enviadas.unshift(v); }
+      if (!v.alvo.some(a => a.i === conn)) v.alvo.push({ i: conn, nome: g.nome }); v.ids = [conn];
+      await despachar(v); await new Promise(k => setTimeout(k, 400));
+    }
+    pintarPistas();
+  }, 2500));
+}
 async function liberar(p, ids) {
   const alvo = (ids || jogadores().map(([i]) => i)).map(i => ({ i, nome: gente.get(i)?.nome })); if (!alvo.length) return;
   let bytes; try { bytes = await bytesDe(p.id); } catch { avisar('Não consegui abrir a pista. Veja a internet e tente de novo.'); return; }
-  const s = saiu[p.id] ??= { u: uid(), nomes: [], rev: p.rev }; for (const a of alvo) if (!s.nomes.includes(a.nome)) s.nomes.push(a.nome); salvar('pistas', saiu);
+  const s = saiu[p.id] ??= { u: uid(), nomes: [], rev: p.rev }; s.fichas ||= []; s.semF ||= []; s.tit = p.tit; s.ses = p.ses; for (const a of alvo) { const f = gente.get(a.i)?.f?.id; if (!s.nomes.includes(a.nome)) s.nomes.push(a.nome); if (f) { if (!s.fichas.includes(f)) s.fichas.push(f); entregues.add(p.id + '|' + a.i + '|' + f); } else if (!s.semF.includes(a.nome)) s.semF.push(a.nome); } salvar('pistas', saiu);
   const antes = enviadas.findIndex(x => x.pista === p.id); if (antes >= 0) enviadas.splice(antes, 1);
   const v = { id: s.u, pista: p.id, ses: p.ses, tit: p.tit, txt: '', bytes, mime: 'image/webp', arq: p.tit, perto: !!ids, ids, alvo, ok: new Set() }; enviadas.unshift(v); await despachar(v);
 }
