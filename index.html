@@ -2077,7 +2077,7 @@ function pintarJogadores() {
 $('jogadores').addEventListener('focusout', () => setTimeout(() => jogPendente && pintarJogadores(), 0));
 /* ---------- pistas prontas: cifradas no site, só abrem com o login do mestre ---------- */
 let saiu = {}, pediuPistas = false; const linhaP = new Map(), bytesP = new Map();   // saiu: id -> { u: id do envio, nomes: [quem já tem] }
-async function abrirPacote(id) { const r = await fetch('p/' + id + '.bin?v=4'); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.subarray(0,12) }, chavePistas, b.subarray(12))); }
+async function abrirPacote(id) { const r = await fetch('p/' + id + '.bin?v=5'); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.subarray(0,12) }, chavePistas, b.subarray(12))); }
 async function bytesDe(id) { if (!bytesP.has(id)) bytesP.set(id, await abrirPacote(id)); return bytesP.get(id); }
 async function carregarPistas() {
   if (pediuPistas || !mestre) return; pediuPistas = true; saiu = lerLocal('pistas') || {}; $('pSit').textContent = 'Abrindo as pistas…';
@@ -3112,7 +3112,16 @@ async function mgComecar(p, dono) {
 function mgEncerrar() { mg = null; salvar('mini', null); mandar({ a:'mini', t: null }); mgChega(null, true); pintarMestreTr(); }
 function mgDarDica(motivo) { if (!mestre || !mg || mg.fim || !mg.comecou) return false; const P = PUZZLES[mg.p], d = P.dica(mg.e, P.tab(mg.seed)); if (!d) return false; mg.dicas++; mg.ultDica = { ...d, motivo: motivo || '', t: Date.now() }; mgConferir(); return true; }
 function mgDica(motivo) { if (mgDarDica(motivo)) mgMudou(true); }
-function mgConferir() { const P = PUZZLES[mg.p]; if (!mg.fim && P.ok(mg.e, P.tab(mg.seed))) { mg.fim = true; mg.fimEm = Date.now(); } }
+function mgConferir() { const P = PUZZLES[mg.p]; if (!mg.fim && P.ok(mg.e, P.tab(mg.seed))) { mg.fim = true; mg.fimEm = Date.now(); mgPremio(mg.p); } }
+/* terminou o minigame: as pistas que ele dá vão sozinhas para todo mundo da mesa, e ficam com os personagens */
+const PREMIO = { armario: ['m2-37', 'm2-mg-carta'], corrego: ['m2-48', 'm2-13'], foto: ['m2-09', 'm2-mg-verso'], caderno: ['m2-mg-caderno'], selos: ['m2-mg-arquivo'], tarjas: ['m2-mg-rel1', 'm2-mg-rel2', 'm2-mg-rel3'] };
+async function mgPremio(qual) {
+  if (!mestre || !PREMIO[qual]) return; await new Promise(k => setTimeout(k, 7000)); carregarPistas();
+  for (let i = 0; i < 40 && !PREMIO[qual].every(id => linhaP.has(id)); i++) await new Promise(k => setTimeout(k, 500));
+  const ids = jogadores().map(([id]) => id); if (!ids.length) return;
+  for (const id of PREMIO[qual]) { const l = linhaP.get(id); if (!l) continue; const ja = quemTem(saiu[id]), falta = ids.filter(i => !ja.includes(gente.get(i)?.nome)); if (falta.length) { await liberar(l.p, falta); await new Promise(k => setTimeout(k, 600)); } }
+  avisar('As pistas do minigame foram para a mesa.');
+}
 /* a rolagem da dica: só o aparelho do mestre rola, com a ficha de quem joga */
 function mgRolarDica() {
   if (!mestre || !mg || mg.fim || !mg.comecou || (mg.tent || 0) >= MAX_DICAS) return; const ag = Date.now(); if (mg.ultDado && !mg.ultDado.ok && ag - mg.ultDado.t < ESPERA_DADO) return;
