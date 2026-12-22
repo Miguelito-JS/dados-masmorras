@@ -2077,7 +2077,7 @@ function pintarJogadores() {
 $('jogadores').addEventListener('focusout', () => setTimeout(() => jogPendente && pintarJogadores(), 0));
 /* ---------- pistas prontas: cifradas no site, só abrem com o login do mestre ---------- */
 let saiu = {}, pediuPistas = false; const linhaP = new Map(), bytesP = new Map();   // saiu: id -> { u: id do envio, nomes: [quem já tem] }
-async function abrirPacote(id) { const r = await fetch('p/' + id + '.bin?v=3'); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.subarray(0,12) }, chavePistas, b.subarray(12))); }
+async function abrirPacote(id) { const r = await fetch('p/' + id + '.bin?v=4'); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b.subarray(0,12) }, chavePistas, b.subarray(12))); }
 async function bytesDe(id) { if (!bytesP.has(id)) bytesP.set(id, await abrirPacote(id)); return bytesP.get(id); }
 async function carregarPistas() {
   if (pediuPistas || !mestre) return; pediuPistas = true; saiu = lerLocal('pistas') || {}; $('pSit').textContent = 'Abrindo as pistas…';
