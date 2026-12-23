@@ -817,6 +817,34 @@ button:active:not(:disabled){transform:scale(.96)}
 .slSus{margin:4px 0 0;text-align:center;font:italic 600 18px Georgia,serif;color:#c9a0ff;text-shadow:0 0 12px #8a3ff0;animation:slEntra 2s 4s both}
 .slMestre{margin:0;padding:8px 10px;border-radius:8px;background:#ffffff0d;color:var(--fraco);font-size:14px}
 .slP{position:relative}
+/* ---------- armário e caderno no computador: ocupam a tela inteira ---------- */
+.cdRoda{user-select:none;-webkit-user-select:none}
+@media(min-width:900px) and (min-aspect-ratio:5/4){
+.arM{container-type:size;width:min(100%,calc((100dvh - 135px)*1.75));min-height:440px;background:linear-gradient(#0d0b0e 0 66%,#2a1d14 66%,#1a120c)}
+.arPorta,.arDentro{left:1.5%;right:1.5%;top:1.5%;height:64%}
+.arPorta::before{display:none}
+.arFita{left:3%;top:6%;font-size:4cqh;padding:.4cqh 2.4cqh}
+.arEtq{left:3%;top:17%;max-width:52%;font-size:5.4cqh;padding:.8cqh 2cqh;rotate:1deg}
+.arCad{right:3%;top:3%;width:auto;display:grid;grid-template-columns:auto auto;column-gap:2.4cqh;align-items:center}
+.arArco{grid-column:1;width:22cqh;height:5.4cqh;border-width:1.3cqh;border-bottom:0;margin:0 auto -.8cqh}
+.arCorpo{grid-column:1;gap:.8cqh;padding:1.2cqh}
+.arRoda{width:8cqh}.arRoda,.arNums span{height:9.4cqh}.arNums{transform:translateY(calc((var(--d) + 1) * -9.4cqh))}.arNums span{font-size:5.4cqh}
+.arRoda.dica::after{top:0}
+.arPuxa{grid-column:2;grid-row:2;width:auto;margin:0;min-height:7cqh;padding:0 2.4cqh;font-size:max(16px,2.6cqh)}
+.arVagas{left:3%;right:3%;bottom:6.5%;height:59%;gap:2%}
+.arVaga span{font-size:2.6cqh;line-height:1;margin-bottom:-3.4cqh}
+.arPrat{top:66%;height:4%}
+.arFoto{width:29cqh}.arFoto[data-f="2"]{width:38cqh}
+.arCarta{font-size:3.4cqh;padding:2.4cqh}.arM.aberto .arFoto{opacity:0;pointer-events:none}.arDentro{padding:2.4% 3%}.arBilhete{max-height:56cqh;object-fit:contain}
+#mgM.cdFundo{align-items:safe center;padding:12px 20px}
+.cdCaixa{--f:clamp(18px,min(1.72vw,3.7dvh),40px);width:min(100%,calc((100dvh - 150px)*2.1));grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:3vw}
+.cdPag{padding:calc(var(--f)*1.2) calc(var(--f)*1.1) calc(var(--f)*1.4) calc(var(--f)*2.3);background-image:none}
+.cdPag::before{left:calc(var(--f)*1.5)}
+.cdTopo{font-size:calc(var(--f)*1.4);margin-bottom:calc(var(--f)*.8)}
+.cdL{font-size:var(--f);line-height:2.5;letter-spacing:.03em}
+.cdSvg{width:min(100%,calc(100dvh - 270px))}
+.cdBs button{width:64px;min-height:52px;font-size:28px}.cdLbl{font-size:24px;min-width:120px}
+}
 </style>
 </head>
 <body>
@@ -2978,7 +3006,7 @@ function regua(T, rot) {
 const mgCache = new Map(); let mgChave = null;
 async function mgArquivo(k, tipo = 'image/webp') {
   if (mgCache.has(k)) return mgCache.get(k);
-  const p = (async () => { mgChave ||= new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('masmorras-mini'))); const b = new Uint8Array(await (await fetch('p/mg-' + k + '.bin?v=3')).arrayBuffer()); for (let i = 0; i < b.length; i++) b[i] ^= mgChave[i % 32];
+  const p = (async () => { mgChave ||= new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('masmorras-mini'))); const b = new Uint8Array(await (await fetch('p/mg-' + k + '.bin?v=4')).arrayBuffer()); for (let i = 0; i < b.length; i++) b[i] ^= mgChave[i % 32];
     return tipo === 'json' ? JSON.parse(td.decode(b)) : URL.createObjectURL(new Blob([b], { type: tipo })); })();
   mgCache.set(k, p); p.catch(() => mgCache.delete(k)); return p;
 }
