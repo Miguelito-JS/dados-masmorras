@@ -601,7 +601,7 @@ button:active:not(:disabled){transform:scale(.96)}
 #qdTopo h2{font-size:20px}#qdGente{display:block;font-size:14px}
 #qdV{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#050506}
 #qdV:active{cursor:grabbing}
-#qdP{position:absolute;left:0;top:0;width:2400px;height:1500px;transform-origin:0 0}
+#qdP{position:absolute;left:0;top:0;width:4800px;height:3000px;transform-origin:0 0}
 #qdP::before{content:"";position:absolute;inset:0;border:22px solid #141015;border-radius:6px;pointer-events:none;
  background:radial-gradient(ellipse 40% 30% at 22% 30%,#ffffff0d,#0000 70%),radial-gradient(ellipse 35% 25% at 70% 62%,#ffffff0a,#0000 70%),radial-gradient(ellipse 60% 20% at 50% 90%,#ffffff07,#0000 70%),radial-gradient(ellipse at 50% 50%,#1b1d1e,#0e0f10 75%);
  box-shadow:inset 0 0 0 2px #2a252c,inset 0 0 80px #000,0 0 0 2px #000,0 20px 60px #000c}
@@ -632,7 +632,8 @@ button:active:not(:disabled){transform:scale(.96)}
 .qc.alvo{outline:3px solid #e0182f;outline-offset:5px;transform:translate(-50%,-50%) rotate(var(--r)) scale(1.04)}
 .qc.pisca{animation:qdPisca 1.2s 2}
 @keyframes qdPisca{50%{outline:4px solid #ffd24a;outline-offset:8px}}
-#qdVazio{position:absolute;inset:auto 0 45% 0;text-align:center;font:600 30px/1.2 Caveat,cursive;color:#e9e6dfcc;padding:0 20px;pointer-events:none;text-shadow:0 2px 6px #000}
+#qdVazio{position:absolute;inset:0;display:grid;place-items:center;margin:0;text-align:center;font:600 clamp(20px,3.4vw,32px)/1.25 Caveat,cursive;color:#e9e6dfcc;padding:0 20px;pointer-events:none;text-shadow:0 2px 6px #000}
+#qdVazio[hidden]{display:none}
 #qdDica{position:absolute;left:12px;bottom:10px;margin:0;padding:6px 10px;border-radius:8px;background:#07040acc;font-size:14px;pointer-events:none;max-width:calc(100% - 24px)}
 #qdMenu{position:absolute;z-index:3;display:grid;gap:6px;width:210px;padding:10px;border-radius:10px;background:var(--painel);border:1px solid var(--linha);box-shadow:0 10px 30px #000a}
 #qdVer{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:14px;background:#030106d0}
@@ -885,8 +886,8 @@ button:active:not(:disabled){transform:scale(.96)}
 <div id="quadro" hidden role="dialog" aria-modal="true" aria-labelledby="qdT">
  <div id="qdTopo"><div><h2 id="qdT">Quadro da investigação</h2><span id="qdGente" class="fraco" aria-live="polite"></span></div>
   <div class="chips"><button type="button" id="qdPista" class="forte">Pôr pista</button><button type="button" id="qdNota">Anotação</button><button type="button" id="qdCentro">Ver tudo</button><button type="button" id="qdFecha">Fechar</button></div></div>
- <div id="qdV"><div id="qdP"><svg id="qdFiosT" viewBox="0 0 2400 1500" width="2400" height="1500" aria-hidden="true"><g id="qdToques"></g></svg><div id="qdCartas"></div>
-  <svg id="qdFios" viewBox="0 0 2400 1500" width="2400" height="1500" aria-hidden="true"><path id="qdSombra"/><path id="qdLinha"/><path id="qdBrilho"/><path id="qdPuxa"/></svg></div>
+ <div id="qdV"><div id="qdP"><svg id="qdFiosT" viewBox="0 0 4800 3000" width="4800" height="3000" aria-hidden="true"><g id="qdToques"></g></svg><div id="qdCartas"></div>
+  <svg id="qdFios" viewBox="0 0 4800 3000" width="4800" height="3000" aria-hidden="true"><path id="qdSombra"/><path id="qdLinha"/><path id="qdBrilho"/><path id="qdPuxa"/></svg></div>
   <p id="qdVazio">O quadro está vazio. Toque em “Pôr pista” para prender a primeira.</p>
   <p id="qdDica" class="fraco"></p><div id="qdMenu" hidden></div></div>
  <div id="qdVer" hidden><div id="qdVerC" role="dialog" aria-labelledby="qdVerT"></div></div>
@@ -2691,7 +2692,7 @@ criarCena().then(async c => {
    Pistas e anotações presas com alfinete, ligadas por fio vermelho.
    Cada carta e cada fio guarda a hora da última mudança: vale a mais nova.
    Quem chega pede o que falta; o mestre responde (sem mestre, responde quem tem o menor número). */
-const QW = 2400, QH = 1500, QD = { c: new Map(), f: new Map() }, qdChave = 'quadro-' + mesa, qdVendo = new Map();
+const QW = 4800, QH = 3000, QD = { c: new Map(), f: new Map() }, qdChave = 'quadro-' + mesa, qdVendo = new Map();
 let qdAberto = false, qdVista = { x: 0, y: 0, s: 1 }, qdLigando = null, qdSalvarT, qdDevolvido = false, qdAnda = 0, qdNovo = false;
 { const s = lerLocal(qdChave); for (const x of s?.c || []) { const v = qdCarta(x); if (v) QD.c.set(v.id, v); } for (const x of s?.f || []) { const v = qdFio(x); if (v) QD.f.set(v.id, v); } }
 function qdCarta(x) {
@@ -2786,9 +2787,9 @@ function qdAbrir() {
 function qdFechar() { qdAberto = false; qdLigando = null; $('quadro').hidden = true; $('app').inert = !$('entrar').hidden; $('qdVer').hidden = true; enviar({ k:'qv', de: eu.id, ab: false }); }
 function qdEnquadrar() {
   const v = $('qdV').getBoundingClientRect(), cs = qdVivas(); if (!v.width) return;
-  let x0 = 0, y0 = 0, x1 = QW, y1 = QH;
+  let x0 = QW/2 - 900, y0 = QH/2 - 560, x1 = QW/2 + 900, y1 = QH/2 + 560;
   if (cs.length) { x0 = Math.min(...cs.map(c => c.x)) - 200; x1 = Math.max(...cs.map(c => c.x)) + 200; y0 = Math.min(...cs.map(c => c.y)) - 200; y1 = Math.max(...cs.map(c => c.y)) + 220; const mw = Math.min(900, v.width*1.25)/2, mh = Math.min(600, v.height*1.1)/2; if (x1-x0 < mw*2) { const m = (x0+x1)/2; x0 = m-mw; x1 = m+mw; } if (y1-y0 < mh*2) { const m = (y0+y1)/2; y0 = m-mh; y1 = m+mh; } }
-  const s = Math.max(.25, Math.min(1.3, Math.min(v.width/(x1-x0), v.height/(y1-y0))));
+  const s = Math.max(.12, Math.min(1.3, Math.min(v.width/(x1-x0), v.height/(y1-y0))));
   qdVista = { s, x: v.width/2 - (x0+x1)/2*s, y: v.height/2 - (y0+y1)/2*s, pronta: true }; qdAplicar();
 }
 const qdAplicar = () => { $('qdP').style.transform = `translate(${qdVista.x}px,${qdVista.y}px) scale(${qdVista.s})`; $('qdV').style.setProperty('--zs', qdVista.s); };
@@ -2870,7 +2871,7 @@ function qdBaixa(e) {
 }
 function qdMove(e) {
   if (!qdDedos.has(e.pointerId)) return; qdDedos.set(e.pointerId, [e.clientX, e.clientY]);
-  if (qdPan?.pinca && qdDedos.size === 2) { const [a,b] = [...qdDedos.values()], v = $('qdV').getBoundingClientRect(), s = Math.max(.2, Math.min(2.4, qdPan.s * Math.hypot(a[0]-b[0], a[1]-b[1]) / qdPan.pinca)), mx = (a[0]+b[0])/2 - v.left, my = (a[1]+b[1])/2 - v.top, ox = qdPan.mx - v.left, oy = qdPan.my - v.top;
+  if (qdPan?.pinca && qdDedos.size === 2) { const [a,b] = [...qdDedos.values()], v = $('qdV').getBoundingClientRect(), s = Math.max(.12, Math.min(2.4, qdPan.s * Math.hypot(a[0]-b[0], a[1]-b[1]) / qdPan.pinca)), mx = (a[0]+b[0])/2 - v.left, my = (a[1]+b[1])/2 - v.top, ox = qdPan.mx - v.left, oy = qdPan.my - v.top;
     qdVista.s = s; qdVista.x = mx - (ox - qdPan.x) * s/qdPan.s; qdVista.y = my - (oy - qdPan.y) * s/qdPan.s; qdAplicar(); return; }
   if (qdArrasta) {
     const a = qdArrasta, c = QD.c.get(a.id); if (!c) return; if (Math.hypot(e.clientX-a.x0, e.clientY-a.y0) > 5) a.longe = true; if (!a.longe) return;
@@ -2890,7 +2891,7 @@ function qdSobe(e) {
     if (alvo) qdLigar(p.id, alvo.dataset.id); else if (!p.longe) { qdLigando = p.id; } qdPintar(); return; }
   qdPan = null;
 }
-function qdRoda(e) { e.preventDefault(); const v = $('qdV').getBoundingClientRect(), mx = e.clientX - v.left, my = e.clientY - v.top, s = Math.max(.2, Math.min(2.4, qdVista.s * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)))); qdVista.x = mx - (mx - qdVista.x) * s/qdVista.s; qdVista.y = my - (my - qdVista.y) * s/qdVista.s; qdVista.s = s; qdAplicar(); }
+function qdRoda(e) { e.preventDefault(); const v = $('qdV').getBoundingClientRect(), mx = e.clientX - v.left, my = e.clientY - v.top, s = Math.max(.12, Math.min(2.4, qdVista.s * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)))); qdVista.x = mx - (mx - qdVista.x) * s/qdVista.s; qdVista.y = my - (my - qdVista.y) * s/qdVista.s; qdVista.s = s; qdAplicar(); }
 function qdMenuFio(id, e) {
   const m = $('qdMenu'), v = $('quadro').getBoundingClientRect(), f = QD.f.get(id); if (!f) return; const a = QD.c.get(f.a), b = QD.c.get(f.b), nome = c => c?.tipo === 'nota' ? 'anotação' : (c?.tit || 'pista');
   m.replaceChildren(el('span', nome(a) + ' ↔ ' + nome(b), 'fraco'), bt('Cortar fio', () => { m.hidden = true; qdCortar(id); }, 'forte'), bt('Deixar', () => m.hidden = true));
