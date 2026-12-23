@@ -3006,7 +3006,7 @@ function regua(T, rot) {
 const mgCache = new Map(); let mgChave = null;
 async function mgArquivo(k, tipo = 'image/webp') {
   if (mgCache.has(k)) return mgCache.get(k);
-  const p = (async () => { mgChave ||= new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('masmorras-mini'))); const b = new Uint8Array(await (await fetch('p/mg-' + k + '.bin?v=4')).arrayBuffer()); for (let i = 0; i < b.length; i++) b[i] ^= mgChave[i % 32];
+  const p = (async () => { mgChave ||= new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('masmorras-mini'))); const b = new Uint8Array(await (await fetch('p/mg-' + k + '.bin?v=5')).arrayBuffer()); for (let i = 0; i < b.length; i++) b[i] ^= mgChave[i % 32];
     return tipo === 'json' ? JSON.parse(td.decode(b)) : URL.createObjectURL(new Blob([b], { type: tipo })); })();
   mgCache.set(k, p); p.catch(() => mgCache.delete(k)); return p;
 }
