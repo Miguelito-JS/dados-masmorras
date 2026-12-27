@@ -10,12 +10,12 @@ const HORAS = [[0,0x0d111f,0x5a689c,2.3,0xa4b6ea,1.9,.011],[5,0x171a2c,0x5e699a,
 const ZEN = [[0,0x04060d],[5,0x0a1026],[6.5,0x3d4870],[9,0x3f76b0],[13,0x4584c4],[16.5,0x4d6f9c],[18.2,0x372f5c],[19.5,0x0b0f22],[24,0x04060d]];
 
 export class Cena {
-  constructor(tela, { alta = false, aviso = () => {} } = {}) {
-    this.tela = tela; this.alta = alta; this.aviso = aviso;
+  constructor(tela, { alta = false, modo = 'auto', aviso = () => {}, pesado = () => {} } = {}) {
+    this.tela = tela; this.alta = alta; this.modo = modo; this.aviso = aviso; this.pesado = pesado; this.ruim = 0;
     const r = this.r = new T.WebGLRenderer({ canvas: tela, antialias: alta, powerPreference: 'high-performance' });
     r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
     r.shadowMap.enabled = alta; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
-    this.prMax = Math.min(devicePixelRatio || 1, alta ? 1.75 : 1.25); this.pr = Math.min(this.prMax, alta ? 1.5 : 1);
+    this.prMax = Math.min(devicePixelRatio || 1, alta ? modo === 'alta' ? 2 : 1.75 : modo === 'baixa' ? 1 : 1.25); this.pr = Math.min(this.prMax, alta ? 1.5 : 1);
     this.s = new T.Scene(); this.s.background = new T.Color(); this.s.fog = new T.FogExp2(0, .01);
     this.cam = new T.PerspectiveCamera(48, 1, .15, 900); this.cam.position.set(12,14,16);
     const c = this.ctl = new OrbitControls(this.cam, tela); c.enableDamping = true; c.dampingFactor = .085; c.maxPolarAngle = 1.53; c.minDistance = 1.5; c.maxDistance = 160; c.zoomToCursor = true; c.screenSpacePanning = false;
@@ -31,12 +31,14 @@ export class Cena {
     this.marcas = new T.Group(); this.s.add(this.marcas); this.fantasma = new T.Group(); this.s.add(this.fantasma);
     this.lancador = new T.Raycaster(); this.vel = 1; this.viva = .5; this.calma = 1; this.andar = V(); this.ceu(); this.chuva(); this.velocidade(1); this.clima({ hora: 21, chuva: 0, nevoa: .3 });
     this.quadros = 5; this.t0 = performance.now(); this.media = 16; this.conta = 0;
-    this.medir(); addEventListener('resize', () => this.medir()); new ResizeObserver(() => this.medir()).observe(tela.parentElement);
+    this.medir(); addEventListener('resize', () => this.medir()); (this.olho = new ResizeObserver(() => this.medir())).observe(tela.parentElement);
     this.vivo = true; const volta = t => { if (!this.vivo) return; requestAnimationFrame(volta); if (!document.hidden) this.passo(t); }; requestAnimationFrame(volta);
   }
   velocidade(v) { this.vel = Math.max(.2, Math.min(4, v)); const c = this.ctl; c.rotateSpeed = .85*Math.pow(this.vel,.75); c.panSpeed = this.vel; c.zoomSpeed = .9*Math.pow(this.vel,.8); }
   acorda(n = 3) { this.quadros = Math.max(this.quadros, n); }
-  medir() { const p = this.tela.parentElement, w = p.clientWidth || 1, h = p.clientHeight || 1; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cam.aspect = w/h; this.cam.updateProjectionMatrix(); this.acorda(); }
+  modoQ(m) { this.modo = m; this.prMax = Math.min(devicePixelRatio || 1, this.alta ? m === 'alta' ? 2 : 1.75 : m === 'baixa' ? 1 : 1.25); this.pr = Math.min(this.pr, this.prMax); this.medir(); }
+  fechar() { this.vivo = false; this.morto = true; this.olho.disconnect(); this.ctl.dispose(); this.s.traverse(o => o.geometry?.dispose()); this.r.dispose(); this.r.forceContextLoss(); for (const t in CATALOGO) { delete CATALOGO[t].gs; delete CATALOGO[t].cx3; } }
+  medir() { if (this.morto) return; const p = this.tela.parentElement, w = p.clientWidth || 1, h = p.clientHeight || 1; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cam.aspect = w/h; this.cam.updateProjectionMatrix(); this.acorda(); }
 
   /* ---------- material único: todas as texturas numa pilha só ---------- */
   vetor(d, N, L) { const t = new T.DataArrayTexture(d, N, N, L); t.format = T.RGBAFormat; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = this.alta ? 4 : 1; t.needsUpdate = true; return t; }
@@ -281,6 +283,6 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
     const q = this.rumo, v = this.andar, c = this.cam, a = this.ctl.target, k = 1-Math.exp(-dt*7), alvo = V(); if (q && (q.f || q.l || q.s)) { const F = a.clone().sub(c.position).setY(0).normalize(), n = this.vel*Math.max(3.5, c.position.distanceTo(a)*.62); alvo.set(F.x*q.f-F.z*q.l, q.s*.7, F.z*q.f+F.x*q.l).multiplyScalar(n); } v.lerp(alvo, k); if (v.lengthSq() < 1e-4) { v.set(0,0,0); return; } const m = v.clone().multiplyScalar(dt); a.add(m); c.position.add(m); this.acorda();
   }
   /* se o aparelho não acompanha, baixa a nitidez sozinho; se sobra, sobe */
-  regular(ms) { if (ms > 95) return; this.media += (ms-this.media)*.08; if (++this.conta < 45) return; this.conta = 0; const meta = this.alta ? 23 : 27, a = this.pr; if (this.media > meta) this.pr = Math.max(.55, this.pr-.15); else if (this.media < (this.alta ? 18 : 20) && this.pr < this.prMax) this.pr = Math.min(this.prMax, this.pr+.05); if (this.pr !== a) this.medir(); }
+  regular(ms) { if (ms > 95) return; this.media += (ms-this.media)*.08; if (++this.conta < 45) return; this.conta = 0; const meta = this.alta ? 23 : 27, a = this.pr; const piso = this.modo === 'alta' ? Math.min(.9, this.prMax) : .55; if (this.media > meta) { if (this.pr <= piso+.01 && this.alta && this.modo === 'auto' && this.media > 34) { if (++this.ruim > 3) { this.ruim = 0; this.pesado(); return; } } this.pr = Math.max(piso, this.pr-.15); } else if (this.media < (this.alta ? 18 : 20) && this.pr < this.prMax) this.pr = Math.min(this.prMax, this.pr+.05); if (this.pr !== a) this.medir(); }
 }
 class OffscreenCanvasOuNao { constructor(N) { const c = document.createElement('canvas'); c.width = c.height = N; this.x = c.getContext('2d', { willReadFrequently: true }); } }
