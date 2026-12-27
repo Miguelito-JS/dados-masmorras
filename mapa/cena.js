@@ -247,11 +247,11 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
     const chave = [d.g, src.length, d.v, verso.length, d.c, d.n, d.e, d.b, d.o && this.eMestre, d.f, d.ol].join('|'); if (b.chave !== chave) { b.chave = chave; this.vestir(b, d, src, verso); }
     b.d = { ...d }; b.alvo.set(d.x,d.y,d.z); b.rem = rede ? Math.max(.6, b.g.position.distanceTo(b.alvo)/.15) : 0; b.g.visible = d.y < this.u.uCorte.value && d.i !== this.pp?.i; this.acorda(30);
   }
-  /* boneco vivo: pés parados, peito e cabeça sobem e descem em 2 s e o tronco balança, igual à cena do Cellbit */
+  /* boneco vivo: pés parados, peito e cabeça sobem e descem em 3 s e o corpo inclina de leve */
   respira(m, h, id, ol) { let f = 0; for (const c of String(id)) f = (f*31+c.charCodeAt(0))%997; const F = { value:f/997*2 }; m.onBeforeCompile = s => { s.uniforms.uT = this.u.uT; s.uniforms.uF = F; s.uniforms.uH = { value:h }; if (ol) this.pisca(s, m, ol); s.vertexShader = 'uniform float uT, uF, uH;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-float tr = (uT+uF)*3.14159265, va = uv.y, alto = clamp((va-.42)/.52,0.,1.), peito = clamp((va-.28)/.64,0.,1.), braco = smoothstep(.3,.85,abs(uv.x*2.-1.))*smoothstep(.36,.56,va)*(1.-smoothstep(.74,.86,va));
-transformed.x += uH*2.6*(.0041*alto*cos(2.*tr-3.05)+.0009*peito*cos(tr+.14));
-transformed.y -= uH*2.6*(.0021*peito*cos(tr+2.84)+.0015*braco*cos(2.*tr));`); }; m.customProgramCacheKey = () => ol ? 'pisca' : 'respira'; if (ol) m.userData.uL = { value:1 }; return m; }
+float tr = (uT+uF*3.125)*2.0106193, va = uv.y; /* corpo firme: inclina inteiro a partir do pé, bem devagar, e só o peito sobe; nada de braço ou cabeça solta */
+transformed.x += uH*.0065*smoothstep(-.15,1.1,va)*smoothstep(.02,.2,va)*sin(tr*.5);
+transformed.y += uH*.0038*smoothstep(.36,.86,va)*sin(tr);`); }; m.customProgramCacheKey = () => ol ? 'pisca' : 'respira'; if (ol) m.userData.uL = { value:1 }; return m; }
   /* piscar: o próprio desenho do olho se achata até virar um risco e a pele de cima desce junto; 0,2 s, de tempos em tempos */
   pisca(s, m, ol) { s.uniforms.uL = m.userData.uL; s.uniforms.uO = { value: new T.Vector4(ol[0],ol[1],ol[2],ol[3]) }; s.uniforms.uR = { value: new T.Vector2(ol[4],ol[5]) }; s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uT, uF, uL; uniform vec4 uO; uniform vec2 uR;
 float fecha(float t) { float n = floor(t/3.6), d = t-n*3.6-.2-fract(sin(n*12.9898+uF*78.2)*4375.5)*2.7; return smoothstep(0.,.07,d)*(1.-smoothstep(.11,.24,d)); }
