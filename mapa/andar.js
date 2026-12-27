@@ -41,6 +41,12 @@ export class Chao {
   }
   /* deixa pronto o que está em volta, um pedaço por quadro, para nada travar na hora de pisar */
   adianta(x, z) { if (!this.trechos) return this.separar(); const i = Math.floor(x/LADO), j = Math.floor(z/LADO); for (const [a,b] of ANEL) if (!this.azul.has((i+a)*PORBASE+j+b)) return this.quadra(i+a, j+b); }
+  /* raio pelo mapa: caminha de quadra em quadra e só testa os triângulos que estão no caminho */
+  raio(o, d, max, vale) {
+    if (!this.trechos) this.separar(); const { B, q } = this.trechos; let i = Math.floor(o.x/LADO), j = Math.floor(o.z/LADO), t = 0, m = null; const si = d.x > 0 ? 1 : -1, sj = d.z > 0 ? 1 : -1, di = d.x ? Math.abs(LADO/d.x) : 1/0, dj = d.z ? Math.abs(LADO/d.z) : 1/0; let ti = d.x ? ((i+(si > 0 ? 1 : 0))*LADO-o.x)/d.x : 1/0, tj = d.z ? ((j+(sj > 0 ? 1 : 0))*LADO-o.z)/d.z : 1/0;
+    for (let n = 0; n < 900 && t <= max; n++) { const l = q.get(i*PORBASE+j), sai = Math.min(ti,tj); if (l) for (let k = 0; k < l.length; k += 2) { const { pos:P, idx:X } = B[l[k]], f = l[k+1], a = X[f]*3, b = X[f+1]*3, c = X[f+2]*3; if (a === b) continue; const e1x = P[b]-P[a], e1y = P[b+1]-P[a+1], e1z = P[b+2]-P[a+2], e2x = P[c]-P[a], e2y = P[c+1]-P[a+1], e2z = P[c+2]-P[a+2], px = d.y*e2z-d.z*e2y, py = d.z*e2x-d.x*e2z, pz = d.x*e2y-d.y*e2x, det = e1x*px+e1y*py+e1z*pz; if (det > -1e-12 && det < 1e-12) continue; const v = 1/det, sx = o.x-P[a], sy = o.y-P[a+1], sz = o.z-P[a+2], u = (sx*px+sy*py+sz*pz)*v; if (u < 0 || u > 1) continue; const qx = sy*e1z-sz*e1y, qy = sz*e1x-sx*e1z, qz = sx*e1y-sy*e1x, w = (d.x*qx+d.y*qy+d.z*qz)*v; if (w < 0 || u+w > 1) continue; const h = (e2x*qx+e2y*qy+e2z*qz)*v; if (h < 1e-4 || h > max || m && h >= m.t) continue; const x = o.x+d.x*h, y = o.y+d.y*h, z = o.z+d.z*h; if (vale && !vale(x,y,z)) continue; m = { t:h, x, y, z, bloco:l[k], face:f/3, nx:e1y*e2z-e1z*e2y, ny:e1z*e2x-e1x*e2z, nz:e1x*e2y-e1y*e2x }; }
+      if (m && m.t <= sai || sai === 1/0) break; t = sai; if (ti < tj) { i += si; ti += di; } else { j += sj; tj += dj; } } return m;
+  }
   casa(X, Z) { const i = Math.floor(X/L), j = Math.floor(Z/L); return [this.quadra(i,j), (Z-j*L)*L+X-i*L]; }
   /* o trecho onde se pisa vindo da altura y: índice, -1 (tem obstáculo ou beirada), -2 (vazio) */
   topo(q, c, y, desce = DESCE) { let r = -2; for (let k = q.ini[c]; k < q.ini[c+1]; k++) { if (q.s[k*2+1] <= y+SOBE) r = k; else { if (q.s[k*2] < (r < 0 ? y : q.s[r*2+1])+ALTO) return -1; break; } } return r >= 0 && q.s[r*2+1] < y-desce ? -1 : r; }

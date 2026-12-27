@@ -53,7 +53,7 @@ export function montarVao(p, Bl, S, mats, vizinhos = []) {
     let P = id.map(j => ({ p:[...A.position.array.subarray(j*3,j*3+3)], n:[...A.normal.array.subarray(j*4,j*4+4)], u:[...A.aUv.array.subarray(j*2,j*2+2)], c:[...A.aCor.array.subarray(j*4,j*4+4)], l:[...A.aLe.array.subarray(j*2,j*2+2)] })); const fora = fatia(P); if (!fora) continue; volta.push([k,t,...id]); fora.fora.forEach(q => { q.base = 1; poe(resto, mat, q); }); P = fora.dentro; poe(folha, mat, P); if (Math.abs(P[0].n[e]) > 90 && (!amostra || mat === mats[0] && amostra.mat !== mats[0])) amostra = { ...P[0], mat }; } });
   if (!folha.size || !amostra) return volta.length ? { m, volta, geos:[], resto:[], pol:resto, refaz() {} } : null; const s = v.s, pt = (u,w,f) => { const q = [0,0,0]; q[U] = u; q[V] = w; q[e] = f; return q; }, no = (i,x) => { const q = [0,0,0,0]; q[i] = 127*x; return q; }, face = (M, a, b, c, d, n, k) => poe(M, mats[0], [a,b,c,d].map(p => ({ p, n, u:k.u, c:k.c, l:k.l }))), igual = amostra.mat === mats[0] ? amostra : { u:[0,0], c:[150,150,150,255], l:[0,0] }, tinta = (r,g,b) => ({ u:[0,0], c:[r,g,b,255], l:[0,0] });
   const u0 = m[U], u1 = m[U+3], w0 = m[V], w1 = m[V+3], f = v.f, esp = .02;
-  if (v.k !== 'correr') {
+  if (v.k !== 'correr' && !v.jan) {
     const oco = v.oco;
     /* costas e borda da folha */
     for (const [mat,L] of [...folha]) for (const P of [...L]) if (Math.abs(P[0].n[e]) > 90 && Math.abs(P[0].p[e]-f) < .06 && P[0].l[0] >= 0 && !mat.transparent) poe(folha, mat, [...P].reverse().map(q => { const p2 = [...q.p]; p2[e] = f-s*esp; return { ...q, p:p2, n:q.n.map(x => -x) }; }));
@@ -74,6 +74,6 @@ export function movimento(p) {
   if (v.k === 'gaveta') anda.setComponent(e, s*Math.min(.45, v.d*.78)); else if (v.k === 'correr') { anda.setComponent(U, (v.dir ? 1 : -1)*(m[U+3]-m[U])*.96); anda.setComponent(e, s*.055); }
   else if (v.k === 'tampa') { const a = v.a, w = v.as > 0 ? m[a] : m[a+3]; por(a,w); por(1,v.f); const h = a === 0 ? 2 : 0; eixo.setComponent(h, 1); ang = 1.75*(a === 0 ? v.as : -v.as); }
   else if (v.k === 'gira') { por(U, v.h ? m[U+3] : m[U]); por(e, v.f); eixo.y = 1; /* a ponta livre sai para o lado de fora */ const livre = v.h ? -1 : 1; ang = 1.85*(e === 2 ? -livre*s : livre*s); }
-  else { const cima = v.k === 'levanta'; por(1, cima ? m[4] : m[1]); por(e, v.f); eixo.setComponent(U, 1); const l = cima ? -1 : 1; ang = (cima ? 1.75 : 1.5)*(e === 2 ? l*s : -l*s); }
+  else { const cima = v.k === 'levanta'; por(1, cima ? m[4] : m[1]); por(e, v.f); eixo.setComponent(U, 1); const l = cima ? -1 : 1; ang = (v.jan ? .85 : cima ? 1.75 : 1.5)*(e === 2 ? l*s : -l*s); }
   return { piv, eixo, ang, anda };
 }
