@@ -65,6 +65,7 @@ h1,h2{font-family:var(--titulo);line-height:1.15;margin:0;text-wrap:balance}p{ma
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .arco{position:relative;height:96px}.arco .cores{position:absolute;inset:0;clip-path:ellipse(58% 96% at 50% 100%);background:linear-gradient(90deg,#05070f,#1b1440 17%,#7a3a63 25%,#4b86d8 33%,#58a6f5 50%,#4b86d8 64%,#f0702c 74%,#5c2342 80%,#120e2c 88%,#05070f)}.arco i{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:#ffe08a;box-shadow:0 0 16px 4px #ffc24a99,0 0 0 2px #fff;pointer-events:none}.arco i.lua{background:#dfe6ff;box-shadow:0 0 14px 3px #9db4ff88,inset -6px -3px 0 #a9b6e0,0 0 0 2px #fff}.arco input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.arco:focus-within{outline:2px solid #fff;border-radius:12px}.horas{display:flex;justify-content:space-between;color:var(--fraco);font-size:14px;margin-top:-10px}#hora{font:700 24px/1 var(--titulo)}
 details{border:1px solid var(--linha);border-radius:10px;padding:8px 10px}summary{cursor:pointer;min-height:28px;font-weight:700}details[open]{display:grid;gap:10px}
+#altura{position:fixed;z-index:8;right:10px;top:36%;display:grid;gap:8px}#altura button{width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;background:#110a18d9;touch-action:none}.ed #altura{top:19%}
 #camP{right:10px;bottom:64px;width:290px;max-height:60vh}
 #prop{right:10px;top:62px;width:264px;max-height:calc(100% - 140px)}#prop .aba{gap:10px}
 .chk{display:flex;gap:8px;align-items:center;min-height:32px}.chk input{width:20px;height:20px;accent-color:var(--roxo);margin:0;flex:none}
@@ -99,6 +100,7 @@ dialog{background:var(--painel);color:var(--texto);border:1px solid var(--roxo);
 <section id="camP" class="painel" hidden aria-label="Câmera"><div class="aba"></div></section>
 <div id="gente" hidden></div><div id="dica" hidden></div>
 <div id="vista" hidden></div>
+<div id="altura" hidden><button type="button" id="sobe" aria-label="Subir a câmera"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" id="desce" aria-label="Descer a câmera"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
 <div id="menu" class="folha"></div>
 <div id="carga" hidden><div><b id="cargaT">Carregando o mapa…</b><i></i></div></div>
 <div id="aviso" role="status"></div>
@@ -109,7 +111,7 @@ window.COFRE = {"pub":"BNs7z6bOTZujbTOVZpE+ZViX0V699pBs7aUoKgyMla/E4hsAXp9J254NA
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="mapa/cena.js?v=5"><link rel="modulepreload" href="mapa/pecas.js?v=1"><link rel="modulepreload" href="mapa/prontos.js?v=3"><link rel="modulepreload" href="mapa/rede.js?v=1"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
-<script type="module" src="mapa/app.js?v=5"></script>
+<script type="module" src="mapa/app.js?v=6"></script>
 <script>setTimeout(() => { const v = document.getElementById('veu'); if (v && !document.querySelector('#menu .cx')) v.querySelector('i').insertAdjacentHTML('afterend', '<p style="position:absolute;left:0;right:0;top:60%;text-align:center">Demorando mais que o normal. Confira a internet ou recarregue.</p>'); }, 15000);</script>
 </body>
 </html>
