@@ -61,6 +61,8 @@ const arvore = (seca) => M(m => {
 
 /* luz: [cor, alcance em metros, força, altura] */
 export const CATALOGO = {
+  /* parte do mapa importado que o mestre soltou: porta que abre ou objeto que muda de lugar */
+  solto:    { n:'Objeto do mapa', c:'_' , f:() => new T.BufferGeometry() },
   /* construção */
   parede:   { n:'Parede', c:'casa', f:M(m=>m.cx(1,1,.16,0,0,0,RE,0xffffff,T1)), cor:'#9d978c', ac:RE, estica:1, s:[2,2.8,1] },
   piso:     { n:'Piso', c:'casa', f:M(m=>m.cx(1,.08,1,0,-.06,0,TA,0xffffff,T1)), cor:'#7b5a42', ac:TA, estica:1, s:[3,1,3] },

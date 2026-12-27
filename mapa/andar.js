@@ -10,6 +10,10 @@ export class Chao {
   constructor(fonte) { this.f = fonte; this.azul = new Map(); this.trechos = null; }
   limpar(base) { this.azul.clear(); if (base) this.trechos = null; }
 
+  /* algo mudou só nesta área */
+  limparArea(x0, z0, x1, z1) { for (let i = Math.floor((x0-.3)/LADO); i <= Math.floor((x1+.3)/LADO); i++) for (let j = Math.floor((z0-.3)/LADO); j <= Math.floor((z1+.3)/LADO); j++) this.azul.delete(i*PORBASE+j); }
+  /* triângulos do mapa perto de uma caixa: [bloco, triângulo, ...] sem repetir */
+  perto3(x0, z0, x1, z1) { if (!this.trechos) this.separar(); const S = this.trechos.B.map(() => new Set()); for (let i = Math.floor(x0/LADO); i <= Math.floor(x1/LADO); i++) for (let j = Math.floor(z0/LADO); j <= Math.floor(z1/LADO); j++) { const l = this.trechos.q.get(i*PORBASE+j) || []; for (let k = 0; k < l.length; k += 2) S[l[k]].add(l[k+1]); } return S; }
   /* separa os triângulos do mapa por quadra, uma vez só */
   separar() {
     const B = this.f.base(), T = this.trechos = { B, q: new Map() };
@@ -28,7 +32,7 @@ export class Chao {
         for (let x = a; x <= b; x++) { const G = a === b ? F : corta(corta(F, 0, X0+x*C, false), 0, X0+(x+1)*C, true); if (!G.length) continue; let l = 1e9, h = -1e9; for (const p of G) { l = Math.min(l,p[1]); h = Math.max(h,p[1]); } poe(z*L+x, l, h); } }
     };
     if (this.f.plano()) for (let c = 0; c < L*L; c++) col[c] = [-.1,0];
-    const l = this.trechos.q.get(n) || []; for (let k = 0; k < l.length; k += 2) { const { pos:P, idx:X } = this.trechos.B[l[k]], t = l[k+1], a = X[t]*3, b = X[t+1]*3, c = X[t+2]*3; tri(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2]); }
+    const l = this.trechos.q.get(n) || []; for (let k = 0; k < l.length; k += 2) { const { pos:P, idx:X } = this.trechos.B[l[k]], t = l[k+1], a = X[t]*3, b = X[t+1]*3, c = X[t+2]*3; if (a !== b) tri(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2]); }
     for (const { pos:P, idx:X, m:M, cx } of this.f.pecas()) { if (cx[0] > X0+LADO || cx[2] < X0 || cx[1] > Z0+LADO || cx[3] < Z0) continue; const V = new Float32Array(P.length); for (let k = 0; k < P.length; k += 3) { const x = P[k], y = P[k+1], z = P[k+2]; V[k] = M[0]*x+M[4]*y+M[8]*z+M[12]; V[k+1] = M[1]*x+M[5]*y+M[9]*z+M[13]; V[k+2] = M[2]*x+M[6]*y+M[10]*z+M[14]; } for (let t = 0; t < X.length; t += 3) { const a = X[t]*3, b = X[t+1]*3, c = X[t+2]*3; tri(V[a],V[a+1],V[a+2],V[b],V[b+1],V[b+2],V[c],V[c+1],V[c+2]); } }
     /* fresta de um palmo entre dois pisos não derruba ninguém: tapa */
     const novos = []; for (let z = 0; z < L; z++) for (let x = 0; x < L; x++) for (const [i,j,f,g] of [[-1,0,1,0],[-1,0,2,0],[-2,0,1,0],[0,-1,0,1],[0,-1,0,2],[0,-2,0,1]]) { if (x+i < 0 || z+j < 0 || x+f >= L || z+g >= L) continue; const A = col[(z+j)*L+x+i], D = col[(z+g)*L+x+f], c = z*L+x, s = col[c]; if (!A || !D) continue; for (let k = 1; k < A.length; k += 2) for (let m = 1; m < D.length; m += 2) if (Math.abs(A[k]-D[m]) <= .3) { const lo = Math.min(A[k],D[m])-.3, hi = Math.max(A[k],D[m]); let tem = false; if (s) for (let n = 0; n < s.length; n += 2) if (s[n+1] > lo && s[n] < hi+.5) { tem = true; break; } if (!tem) novos.push(c, Math.min(A[k],D[m])); } } for (let k = 0; k < novos.length; k += 2) poe(novos[k], novos[k+1]-.02, novos[k+1]);
@@ -42,7 +46,7 @@ export class Chao {
   topo(q, c, y, desce = DESCE) { let r = -2; for (let k = q.ini[c]; k < q.ini[c+1]; k++) { if (q.s[k*2+1] <= y+SOBE) r = k; else { if (q.s[k*2] < (r < 0 ? y : q.s[r*2+1])+ALTO) return -1; break; } } return r >= 0 && q.s[r*2+1] < y-desce ? -1 : r; }
   /* cabe uma pessoa em pé ali? */
   cabe(X, Z, q, k) { if (q.ok[k]) return q.ok[k] === 1; const h = q.s[k*2+1]; let r = 1; for (const [i,j] of VIZ) { const [p,c] = this.casa(X+i,Z+j); for (let m = p.ini[c]; m < p.ini[c+1]; m++) if (p.s[m*2+1] > h+.52 && p.s[m*2] < h+ALTO) { r = 2; break; } if (r === 2) break; } q.ok[k] = r; return r === 1; }
-  porta(x, z, y, P) { for (const p of P) { if (Math.abs(p.y-y) > 1.2) continue; const ux = Math.cos(p.r||0), uz = -Math.sin(p.r||0), l = .9*(p.s?.[0]||1), t = Math.max(0, Math.min(l, (x-p.x)*ux+(z-p.z)*uz)); if (Math.hypot(p.x+ux*t-x, p.z+uz*t-z) < .2) return true; } return false; }
+  porta(x, z, y, P) { for (const p of P) { if (Math.abs(p.y-y) > 1.2) continue; const ux = Math.cos(p.r||0), uz = -Math.sin(p.r||0), l = p.l || .9*(p.s?.[0]||1), t = Math.max(0, Math.min(l, (x-p.x)*ux+(z-p.z)*uz)); if (Math.hypot(p.x+ux*t-x, p.z+uz*t-z) < .2) return true; } return false; }
   /* altura do pé ao pisar em (x,z) vindo de y, ou null se não dá */
   pisa(x, z, y, P = this.f.portas()) { if (this.porta(x,z,y,P)) return null; const X = Math.floor(x/C), Z = Math.floor(z/C), [q,c] = this.casa(X,Z), k = this.topo(q,c,y); if (k === -2) return y; if (k < 0 || !this.cabe(X,Z,q,k)) return null; return q.s[k*2+1]; }
   /* altura do chão sem julgar se cabe */

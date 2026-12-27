@@ -1,8 +1,8 @@
 /* Motor 3D do mapa: junta tudo em poucos blocos de desenho para rodar em celular e PC fraco. */
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CATALOGO, pintarTexturas } from './pecas.js?v=1';
-import { Chao } from './andar.js?v=9';
+import { CATALOGO, pintarTexturas } from './pecas.js?v=2';
+import { Chao } from './andar.js?v=11';
 
 const NADA = new Set(['porta','sangue','ritual','mato','lampada','alarme','neon','batente','quadro','fita','vela','telhado','correntes']);
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z), TUDO = 1e6;
@@ -109,13 +109,13 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
       const X = g.index.array, NR = g.attributes.normal.array; for (let i = 0; i < X.length; i += 3) { const a = X[i]*3, b = X[i+1]*3, d = X[i+2]*3, ux = P3[b]-P3[a], uy = P3[b+1]-P3[a+1], uz = P3[b+2]-P3[a+2], vx = P3[d]-P3[a], vy = P3[d+1]-P3[a+1], vz = P3[d+2]-P3[a+2], na = X[i]*4, nb = X[i+1]*4, nd = X[i+2]*4; if ((uy*vz-uz*vy)*(NR[na]+NR[nb]+NR[nd])+(uz*vx-ux*vz)*(NR[na+1]+NR[nb+1]+NR[nd+1])+(ux*vy-uy*vx)*(NR[na+2]+NR[nb+2]+NR[nd+2]) < 0) { const t = X[i+1]; X[i+1] = X[i+2]; X[i+2] = t; } }
       g.computeBoundingSphere(); return { n: q.n, g: q.g, geo: g };
     });
-    prog(1); return { blocos, mats, arr, luzes: cab.luzes };
+    prog(1); return { blocos, mats, arr, luzes: cab.luzes, obj: cab.obj || [] };
   }
   async base(b, prog) {
     if (this.baseId === (b?.id || '')) return; this.baseId = b?.id || '';
-    for (const m of this.blocos) { this.s.remove(m); m.geometry.dispose(); } this.blocos = []; this.luzesBase = []; this.pacBase?.arr.dispose(); this.pacBase?.mats.forEach(m => m.dispose()); this.pacBase = null; this.chao.visible = !b; this.esquece('base'); this.mudou();
+    for (const q of this.partes?.values() || []) q.geos.forEach(g => g.geo.dispose()); this.partes?.clear(); for (const g of this.soltos?.values() || []) this.s.remove(g); this.soltos?.clear(); for (const m of this.blocos) { this.s.remove(m); m.geometry.dispose(); } this.blocos = []; this.objs = []; this.luzesBase = []; this.pacBase?.arr.dispose(); this.pacBase?.mats.forEach(m => m.dispose()); this.pacBase = null; this.chao.visible = !b; this.esquece('base'); this.mudou();
     if (!b) return; const id = b.id, p = await this.pacote(b.arq, prog); if (this.baseId !== id) { p.arr.dispose(); return; }
-    this.pacBase = p; for (const q of p.blocos) { const m = new T.Mesh(q.geo, p.mats[q.g]); m.castShadow = q.g !== 2 && q.n !== 'fundo'; m.receiveShadow = true; m.userData.base = 1; m.userData.longe = q.n === 'fundo'; m.renderOrder = q.g === 2 ? 2 : 0; m.matrixAutoUpdate = false; this.s.add(m); this.blocos.push(m); } this.esquece('base');
+    this.pacBase = p; for (const q of p.blocos) { const m = new T.Mesh(q.geo, p.mats[q.g]); m.castShadow = q.g !== 2 && q.n !== 'fundo'; m.receiveShadow = true; m.userData.base = 1; m.userData.longe = q.n === 'fundo'; m.renderOrder = q.g === 2 ? 2 : 0; m.matrixAutoUpdate = false; this.s.add(m); this.blocos.push(m); } this.objs = p.obj; this.esquece('base'); this.sujo('solto');
     /* junta luzes coladas e iguala a força */
     for (const l of p.luzes) if (!this.luzesBase.some(k => Math.hypot(k.x-l[0], k.y-l[1], k.z-l[2]) < 1.6)) this.luzesBase.push({ x:l[0], y:l[1], z:l[2], cor: new T.Color(l[3],l[4],l[5]), al: l[1] > 4 ? 13 : 7.5, f: l[1] > 4 ? 5 : 2.4, rua: l[1] > 4 });
     this.mudou();
@@ -125,12 +125,69 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
   /* ---------- peças ---------- */
   geos(t) { const c = CATALOGO[t]; if (!c) return null; if (c.modelo) { if (!this.pacPecas) { this.modelos(); return null; } return c.gs ||= this.pacPecas.blocos.filter(b => b.n === c.modelo).map(b => ({ geo: b.geo, mat: this.pacPecas.mats[b.g] })); } return c.gs ||= [{ geo: c.f(), mat: this.matP }]; }
   caixaTipo(t) { const g = this.geos(t); if (!g) return new T.Box3(V(-.5,0,-.5), V(.5,1,.5)); const c = CATALOGO[t]; if (!c.cx3) { c.cx3 = new T.Box3(); g.forEach(q => { q.geo.computeBoundingBox(); c.cx3.union(q.geo.boundingBox); }); } return c.cx3; }
-  matriz(p, m = new T.Matrix4()) { const s = p.s || [1,1,1]; return m.compose(V(p.x,p.y,p.z), new T.Quaternion().setFromAxisAngle(V(0,1,0), (p.r||0) + (p.ab ? -1.75 : 0)), V(...s)); }
-  trocar(pecas) { this.esquece('tudo'); const ts = new Set(Object.keys(this.tipos)); this.pecas = new Map(pecas.map(p => [p.i,p])); for (const p of pecas) ts.add(p.t); ts.forEach(t => this.sujo(t)); }
-  por(p) { const a = this.pecas.get(p.i); this.esquece(p.t); if (a && a.t !== p.t) this.sujo(a.t); this.pecas.set(p.i,p); this.sujo(p.t); }
-  tirar(i) { const a = this.pecas.get(i); if (a) { this.esquece(a.t); this.pecas.delete(i); this.sujo(a.t); } }
+  caixaP(p) { if (p.t !== 'solto') return this.caixaTipo(p.t); const m = p.m, o = p.o0; return new T.Box3(V(m[0]-o[0],m[1]-o[1],m[2]-o[2]), V(m[3]-o[0],m[4]-o[1],m[5]-o[2])); }
+  /* a folha de uma porta, de fábrica ou solta do mapa, no formato que o andar entende */
+  folha(p) { return p.t === 'porta' ? { x:p.x, y:p.y, z:p.z, r:p.r, s:p.s } : { x:p.x, y:p.y, z:p.z, l:p.d[2]*(p.s?.[0]||1), r:(p.r||0)+Math.atan2(-p.d[1],p.d[0]) }; }
+  meioPorta(p) { const f = this.folha(p), l = (f.l || .9)/2; return { x:p.x+Math.cos(f.r||0)*l, z:p.z-Math.sin(f.r||0)*l }; }
+  ehPorta(p) { return p.t === 'porta' || p.t === 'solto' && !!p.porta; }
+
+  /* ---------- partes soltas do mapa importado ---------- */
+  /* junta os triângulos perto da caixa em cascas (pedaços que não se encostam) */
+  cascas(b, folga) {
+    const S = this.pisos().perto3(b[0]-folga, b[2]-folga, b[3]+folga, b[5]+folga), B = this.pisos().trechos.B, pai = [], acha = i => { while (pai[i] !== i) i = pai[i] = pai[pai[i]]; return i; }, V3 = new Map(), T3 = [];
+    S.forEach((C,k) => { const { pos:P, idx:X } = B[k]; for (const t of C) { if (X[t] === X[t+1]) continue; const v = [0,1,2].map(n => { const a = X[t+n]*3, ch = Math.round(P[a]*250)+','+Math.round(P[a+1]*250)+','+Math.round(P[a+2]*250); let i = V3.get(ch); if (i === undefined) { V3.set(ch, i = pai.length); pai.push(i); } return i; }); const r = acha(v[0]); pai[acha(v[1])] = r; pai[acha(v[2])] = r; T3.push(k, t, v[0]); } });
+    const R = new Map(); for (let i = 0; i < T3.length; i += 3) { const n = acha(T3[i+2]); let c = R.get(n); if (!c) R.set(n, c = { t:[], b:[1e9,1e9,1e9,-1e9,-1e9,-1e9] }); c.t.push(T3[i], T3[i+1]); const { pos:P, idx:X } = B[T3[i]]; for (let m = 0; m < 3; m++) { const a = X[T3[i+1]+m]*3; for (let e = 0; e < 3; e++) { c.b[e] = Math.min(c.b[e], P[a+e]); c.b[e+3] = Math.max(c.b[e+3], P[a+e]); } } } return [...R.values()];
+  }
+  /* o que foi clicado: devolve a caixa da parte que dá para soltar, ou null se está grudada em coisa grande */
+  parteEm(h, porta) {
+    const p = h.ponto, L = this.cascas([p.x,p.y,p.z,p.x,p.y,p.z], 2.6), k = this.blocos.filter(b => !b.userData.longe).indexOf(h.obj), alvo = L.find(c => { for (let i = 0; i < c.t.length; i += 2) if (c.t[i] === k && c.t[i+1] === h.face*3) return true; return false; }); if (!alvo) return null;
+    const tam = b => [b[3]-b[0], b[4]-b[1], b[5]-b[2]], une = (a,b) => a.map((v,i) => i < 3 ? Math.min(v,b[i]) : Math.max(v,b[i])), dentro = (a,b,f) => [0,1,2].every(i => a[i] >= b[i]-f[i] && a[i+3] <= b[i+3]+f[i]), toca = (a,b,f) => [0,1,2].every(i => a[i] <= b[i+3]+f && a[i+3] >= b[i]-f); let b = alvo.b.slice(); const usadas = new Set([alvo]);
+    if (porta) {
+      /* clicou no trinco ou numa almofada: sobe para a folha que a contém */
+      let [x,y,z] = tam(b); if (y < 1.5) { const f = L.filter(c => { const [a,h2,d] = tam(c.b); return h2 > 1.5 && h2 < 3.4 && Math.max(a,d) < 2.6 && Math.max(a,d) > .4 && Math.min(a,d) < .3 && toca(c.b, b, .06); }).sort((a,c) => a.t.length-c.t.length)[0]; if (!f) return null; b = f.b.slice(); [x,y,z] = tam(b); usadas.add(f); }
+      if (y > 3.4 || Math.max(x,z) > 2.8 || Math.max(x,z) < .35 || Math.min(x,z) > .7) return null; const fo = x > z ? [.02,.03,.13] : [.13,.03,.02]; let trinco = null; const base = b.slice(); for (const c of L) if (!usadas.has(c) && dentro(c.b, base, fo)) { b = une(b, c.b); const w = tam(c.b); if (Math.max(...w) < .35 && c.b[1]-base[1] > .6 && c.b[1]-base[1] < 1.4) trinco = c.b; }
+      const e = x > z ? 0 : 2, meio = (base[e]+base[e+3])/2, naFrente = trinco ? (trinco[e]+trinco[e+3])/2 > meio : true; return { m:b.map(v => +v.toFixed(3)), e, inicio:naFrente };
+    }
+    if (tam(b).some((v,i) => v > (i === 1 ? 2.6 : 3.2))) return null;
+    /* móvel: leva as partes pequenas que encostam nele, sem puxar piso, parede, tapete nem o vizinho */
+    for (let volta = 0, mudou = true; mudou && volta < 6; volta++) { mudou = false; for (const c of L) { if (usadas.has(c) || !toca(c.b, b, .02)) continue; const [x,y,z] = tam(c.b), n = une(b, c.b), [a,h2,d] = tam(n), fino = y < .035 && Math.max(x,z) > .7, sobra = [0,2].reduce((s,i) => s+Math.max(0, b[i]-c.b[i])+Math.max(0, c.b[i+3]-b[i+3]), 0); if (fino || a > 3 || d > 3 || h2 > 2.4 || y > 2.45 || sobra > Math.max(.5, Math.min(tam(b)[0],tam(b)[2])*.7)) continue; b = n; usadas.add(c); mudou = true; } }
+    return { m:b.map(v => +v.toFixed(3)) };
+  }
+  /* objeto com nome no arquivo que contém o ponto clicado: o menor ganha */
+  objEm(p) { let m = null; (this.objs || []).forEach(([n,b,porta],i) => { if (porta || [p.x,p.y,p.z].some((v,k) => v < b[k]-.03 || v > b[k+3]+.03)) return; const V3 = (b[3]-b[0])*(b[4]-b[1])*(b[5]-b[2]); if (!m || V3 < m.v) m = { i, n, m:b, v:V3 }; }); return m; }
+  /* procura as folhas de porta do mapa inteiro: em pé, finas, do tamanho de porta e com lugar para pisar dos dois lados */
+  async acharPortas(prog = () => {}) {
+    const S = this.pisos(); if (!S.trechos) S.separar(); const Q = new Map(), LA = 3.2, G = 5; for (const n of S.trechos.q.keys()) { const i = Math.round(n/65536), j = n-i*65536; Q.set(Math.floor(i/G)+','+Math.floor(j/G), 1); }
+    const R = [], tam = b => [b[3]-b[0], b[4]-b[1], b[5]-b[2]], junto = (a,b) => [0,1,2].every(i => a[i] < b[i+3]+.05 && a[i+3] > b[i]-.05) && Math.abs(a[1]-b[1]) < .5, por = (b, tr) => { const [x,,z] = tam(b), e = x > z ? 0 : 2, cx = (b[0]+b[3])/2, cz = (b[2]+b[5])/2, y = b[1]+.1; for (const s of [-1,1]) if (![.4,.6].some(d => { const px = cx+(e ? s*d : 0), pz = cz+(e ? 0 : s*d), h = S.pisa(px,pz,y,[]); return h !== null && S.topo(...S.casa(Math.floor(px/.1),Math.floor(pz/.1)), y) >= 0; })) return; if (!R.some(q => junto(q.m,b))) R.push({ m:b, e, tr }); };
+    for (const [n,b,p] of this.objs || []) if (p) por(b.slice(), /trancad|fechad|lock/i.test(n) ? 1 : 0); let k = 0; const ini = performance.now();
+    for (const n of Q.keys()) { const [i,j] = n.split(',').map(Number), a = [i*G*LA,0,j*G*LA,(i+1)*G*LA,0,(j+1)*G*LA]; for (const c of this.cascas(a, 1.5)) { const b = c.b, [x,y,z] = tam(b), l = Math.max(x,z), f = Math.min(x,z), cx = (b[0]+b[3])/2, cz = (b[2]+b[5])/2; if (y < 1.75 || y > 2.6 || l < .55 || l > 1.4 || f < .015 || f > .16 || c.t.length > 6000 || cx < a[0] || cx >= a[3] || cz < a[2] || cz >= a[5]) continue; por(b); } if (++k % 6 === 0) { prog(k/Q.size); await new Promise(q => setTimeout(q)); } }
+    /* fecha a caixa com trinco e almofadas */
+    return R.map(({ m, e, tr:tranca }) => { const f = e ? [.13,.02,.02] : [.02,.02,.13]; let b = m.slice(), tr = null; for (const c of this.cascas(m, .3)) if ([0,1,2].every(i => c.b[i] >= m[i]-f[i] && c.b[i+3] <= m[i+3]+f[i])) { const w = tam(c.b); b = b.map((v,i) => i < 3 ? Math.min(v,c.b[i]) : Math.max(v,c.b[i])); if (Math.max(...w) < .35 && c.b[1]-m[1] > .6 && c.b[1]-m[1] < 1.4) tr = c.b; } return { m:b.map(v => +v.toFixed(3)), e, inicio: tr ? (tr[e]+tr[e+3])/2 > (m[e]+m[e+3])/2 : true, tr:tranca }; });
+  }
+  /* depois de abrir, dá para passar? se atrás tem parede, era enfeite */
+  vaza(p) { const m = p.m, x = (m[0]+m[3])/2, z = (m[2]+m[5])/2, S = this.pisos(), e = m[3]-m[0] >= m[5]-m[2], y = m[1]+.1; for (const s of [-1,1]) { const a = { x:x+(e ? 0 : s*.45), z:z+(e ? s*.45 : 0) }, h = S.pisa(a.x,a.z,y,[]); if (h === null) continue; let q = h, ok = true; for (let i = 1; i <= 11 && ok; i++) { q = S.pisa(a.x+(x*2-2*a.x)*i/11, a.z+(z*2-2*a.z)*i/11, q, []); ok = q !== null; } if (ok) return true; } return false; }
+  /* tira do mapa o que está solto e monta cada parte com vida própria */
+  refazerSoltos() {
+    const P = [...this.pecas.values()].filter(p => p.t === 'solto'), quer = new Map(P.map(p => [p.m.join(), p])), Bl = this.blocos.filter(b => !b.userData.longe); this.partes ||= new Map(); this.soltos ||= new Map(); if (!Bl.length) return false;
+    let mexeu = false; const sujos = new Set(); for (const [k,q] of this.partes) if (!quer.has(k)) { for (const [n,t,a,b,c] of q.volta) { const X = Bl[n].geometry.index; X.array[t] = a; X.array[t+1] = b; X.array[t+2] = c; sujos.add(X); } q.geos.forEach(g => g.geo.dispose()); this.partes.delete(k); this.pisos().limparArea(q.m[0],q.m[2],q.m[3],q.m[5]); mexeu = true; }
+    for (const [k,p] of quer) { if (this.partes.has(k)) continue; const m = p.m, q = { m, volta:[], geos:[] }, G = new Map(), o = p.o0; for (const c of this.cascas(m, .3)) if ([0,1,2].every(i => c.b[i] >= m[i]-.03 && c.b[i+3] <= m[i+3]+.03)) for (let i = 0; i < c.t.length; i += 2) { const n = c.t[i], t = c.t[i+1], X = Bl[n].geometry.index, v = [X.array[t],X.array[t+1],X.array[t+2]]; q.volta.push([n,t,...v]); X.array[t+1] = X.array[t+2] = X.array[t]; sujos.add(X); let g = G.get(Bl[n].material); if (!g) G.set(Bl[n].material, g = []); g.push([n,v]); }
+      for (const [mat,L] of G) { const N = L.length*3, geo = new T.BufferGeometry(), A = Bl[L[0][0]].geometry.attributes; for (const nome of ['position','normal','aUv','aCor','aLe']) { const z = A[nome].itemSize, d = new (nome === 'aLe' ? Uint16Array : A[nome].array.constructor)(N*z); let i = 0; for (const [n,v] of L) { const s = Bl[n].geometry.attributes[nome].array; for (const w of v) for (let e = 0; e < z; e++) d[i++] = s[w*z+e] - (nome === 'position' ? o[e] : 0); } geo.setAttribute(nome, new T.BufferAttribute(d, z, A[nome].normalized)); } geo.setIndex([...Array(N).keys()]); geo.computeBoundingSphere(); q.geos.push({ geo, mat }); }
+      this.partes.set(k, q); this.pisos().limparArea(m[0],m[2],m[3],m[5]); mexeu = true; }
+    sujos.forEach(X => X.needsUpdate = true);
+    const vivos = new Set(P.map(p => p.i)); for (const [i,g] of this.soltos) if (!vivos.has(i) || g.userData.k !== this.pecas.get(i).m.join()) { this.s.remove(g); this.soltos.delete(i); }
+    for (const p of P) { let g = this.soltos.get(p.i); const k = p.m.join(); if (!g) { g = new T.Group(); g.userData = { i:p.i, k }; for (const q of this.partes.get(k).geos) { const m = new T.Mesh(q.geo, q.mat); m.castShadow = m.receiveShadow = true; if (q.mat.transparent) m.renderOrder = 2; g.add(m); } this.soltos.set(p.i, g); this.s.add(g); g.userData.novo = true; } g.visible = !(p.fora || p.o && !this.eMestre); const u = g.userData; u.alvo = V(p.x,p.y,p.z); u.giro = (p.r||0)+(p.ab ? -1.75*(p.sg||1) : 0); g.scale.set(...(p.s||[1,1,1])); if (u.novo) { u.novo = false; g.position.copy(u.alvo); g.rotation.y = u.giro; } }
+    if (mexeu) this.listaP = null; this.acorda(30); return mexeu;
+  }
+  /* portas giram e objetos deslizam até o lugar */
+  andarSoltos(dt) { for (const g of this.soltos?.values() || []) { const u = g.userData, d = g.position.distanceToSquared(u.alvo), a = u.giro-g.rotation.y; if (d < 1e-6 && Math.abs(a) < 1e-3) continue; const k = 1-Math.exp(-dt*(this.naMao === u.i ? 22 : 9)); g.position.lerp(u.alvo, k); g.rotation.y += a*k; if (Math.abs(a) < 2e-3) g.rotation.y = u.giro; if (g.position.distanceToSquared(u.alvo) < 2e-6) g.position.copy(u.alvo); this.acorda(); if (this.alta) this.sombraV = true; } }
+  segurar(i) { const p = this.pecas.get(i || this.naMao); this.naMao = i || null; if (p) this.esquece('solto', p); }
+  matriz(p, m = new T.Matrix4()) { const s = p.s || [1,1,1]; return m.compose(V(p.x,p.y,p.z), new T.Quaternion().setFromAxisAngle(V(0,1,0), (p.r||0) + (p.ab ? -1.75*(p.sg||1) : 0)), V(...s)); }
+  trocar(pecas) { this.esquece('tudo'); const ts = new Set(Object.keys(this.tipos)); this.pecas = new Map(pecas.map(p => [p.i,p])); for (const p of pecas) ts.add(p.t); ts.add('solto'); ts.forEach(t => this.sujo(t)); }
+  por(p) { const a = this.pecas.get(p.i); this.esquece(p.t, a, p); if (a && a.t !== p.t) this.sujo(a.t); this.pecas.set(p.i,p); this.sujo(p.t); }
+  tirar(i) { const a = this.pecas.get(i); if (a) { this.esquece(a.t, a); this.pecas.delete(i); this.sujo(a.t); } }
   sujo(t) { (this.sujos ||= new Set()).add(t); this.acorda(); }
   refazer(t) {
+    if (t === 'solto') return this.refazerSoltos();
     const L = [...this.pecas.values()].filter(p => p.t === t), G = this.geos(t); if (!G) { this.tipos[t] ||= { ms: [], L }; return; }
     let q = this.tipos[t]; if (!q || !q.ms.length || q.cap < L.length || q.cap > L.length*4+32) { q?.ms.forEach(m => { this.s.remove(m); m.geometry.dispose(); m.dispose(); });
       const cap = Math.max(8, Math.ceil(L.length*1.5)); q = this.tipos[t] = { cap, ms: G.map(g => { const geo = new T.BufferGeometry(); for (const k in g.geo.attributes) geo.setAttribute(k, g.geo.attributes[k]); geo.setIndex(g.geo.index); geo.boundingSphere = g.geo.boundingSphere; geo.setAttribute('iCor', new T.InstancedBufferAttribute(new Float32Array(cap*3),3)); geo.setAttribute('iTex', new T.InstancedBufferAttribute(new Float32Array(cap),1)); const m = new T.InstancedMesh(geo, g.mat, cap); m.castShadow = m.receiveShadow = true; m.userData.t = t; this.s.add(m); return m; }) }; }
@@ -234,19 +291,21 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
     const L = this.mirar(x,y); let m = null; for (const i of meu || []) { const eu = this.bonecos.get(i); if (!eu?.g.visible) continue; const h = L.intersectObject(eu.g, true)[0]; if (h) return { d: h.distance, ponto: h.point, q: 'boneco', id: i }; } const olha = (h,f) => { for (const q of h) if (this.valem(q)) { if (!m || q.distance < m.d) m = { d: q.distance, ponto: q.point, normal: q.face?.normal, ...f(q) }; break; } };
     if (bonecos) olha(L.intersectObjects([...this.bonecos.values()].filter(b => b.g.visible).map(b => b.g), true), q => { let g = q.object; while (!g.userData.b) g = g.parent; return { q: 'boneco', id: g.userData.b }; });
     if (pecas) for (const t in this.tipos) for (const k of this.tipos[t].ms) if (k.visible && k.count) olha(L.intersectObject(k,false), q => ({ q: 'peca', id: this.tipos[t].L[q.instanceId]?.i }));
-    if (base && this.blocos.length) olha(L.intersectObjects(this.blocos.filter(b => !b.userData.longe), false), () => ({ q: 'base' }));
+    if (pecas && this.soltos?.size) olha(L.intersectObjects([...this.soltos.values()].filter(g => g.visible && g.userData.i !== this.naMao), true), q => ({ q: 'peca', id: q.object.parent.userData.i }));
+    if (base && this.blocos.length) olha(L.intersectObjects(this.blocos.filter(b => !b.userData.longe), false), q => ({ q: 'base', obj: q.object, face: q.faceIndex }));
     if (!m) { const p = L.ray.intersectPlane(new T.Plane(V(0,1,0), -plano), V()); if (p && p.distanceTo(this.cam.position) < 400) m = { d: 0, ponto: p, q: 'chao' }; } return m;
   }
   naTela(b) { const q = this.tela.getBoundingClientRect(), v = V(b.x,b.y,b.z).project(this.cam); return [q.left+(v.x+1)/2*q.width, q.top+(1-v.y)/2*q.height]; }
   noPlano(x, y, alt) { return this.mirar(x,y).ray.intersectPlane(new T.Plane(V(0,1,0), -alt), V()); }
-  chaoEm(x, z, y) { const L = this.lancador; L.set(V(x, Math.min(y+1.1, this.u.uCorte.value), z), V(0,-1,0)); L.far = 30; let m = this.blocos.length ? -1e9 : 0; const O = [...this.blocos.filter(b => !b.userData.longe)]; for (const t in this.tipos) if (['piso','laje','escada','tapete','caixa','altar'].includes(t)) O.push(...this.tipos[t].ms.filter(k => k.count)); for (const h of L.intersectObjects(O,false)) { m = Math.max(m, h.point.y); break; } L.far = Infinity; return m < -1e8 ? y : m; }
+  chaoEm(x, z, y) { const L = this.lancador; L.set(V(x, Math.min(y+1.1, this.u.uCorte.value), z), V(0,-1,0)); L.far = 30; let m = this.blocos.length ? -1e9 : 0; const O = [...this.blocos.filter(b => !b.userData.longe)]; for (const g of this.soltos?.values() || []) if (g.visible && g.userData.i !== this.naMao) O.push(...g.children); for (const t in this.tipos) if (['piso','laje','escada','tapete','caixa','altar'].includes(t)) O.push(...this.tipos[t].ms.filter(k => k.count)); for (const h of L.intersectObjects(O,false)) { m = Math.max(m, h.point.y); break; } L.far = Infinity; return m < -1e8 ? y : m; }
 
   /* quem não segura ninguém em pé nem barra a passagem */
   pisos() { return this.solo ||= new Chao({ plano: () => !this.blocos.length,
     base: () => this.blocos.filter(b => !b.userData.longe).map(b => ({ pos:b.geometry.attributes.position.array, idx:b.geometry.index.array })),
-    pecas: () => this.listaP ||= [...this.pecas.values()].flatMap(p => { if (NADA.has(p.t)) return []; const M = this.matriz(p), cx = this.caixaTipo(p.t).clone().applyMatrix4(M); return (this.geos(p.t) || []).map(({ geo:g }) => ({ pos:g.attributes.position.array, idx:g.index?.array || [...Array(g.attributes.position.count).keys()], m:M.elements, cx:[cx.min.x,cx.min.z,cx.max.x,cx.max.z] })); }),
-    portas: () => this.fechadas ||= [...this.pecas.values()].filter(p => p.t === 'porta' && !p.ab) }); }
-  esquece(t) { this.fechadas = null; if (t !== 'porta') { this.listaP = null; this.solo?.limpar(t === 'base'); } }
+    pecas: () => this.listaP ||= [...this.pecas.values()].flatMap(p => { if (NADA.has(p.t) || p.t === 'solto' && (p.porta || p.fora || p.i === this.naMao || !this.partes?.has(p.m.join()))) return []; const M = this.matriz(p), cx = this.caixaP(p).clone().applyMatrix4(M); return ((p.t === 'solto' ? this.partes.get(p.m.join()).geos : this.geos(p.t)) || []).map(({ geo:g }) => ({ pos:g.attributes.position.array, idx:g.index?.array || [...Array(g.attributes.position.count).keys()], m:M.elements, cx:[cx.min.x,cx.min.z,cx.max.x,cx.max.z] })); }),
+    portas: () => this.fechadas ||= [...this.pecas.values()].filter(p => this.ehPorta(p) && !p.ab && !p.fora).map(p => this.folha(p)) }); }
+  /* só a área das peças que mudaram é recalculada */
+  esquece(t, ...P) { this.fechadas = null; if (t === 'porta') return; this.listaP = null; if (t === 'base' || t === 'tudo') return this.solo?.limpar(t === 'base'); for (const p of P) if (p && !(p.t === 'solto' && p.i === this.naMao)) { const b = this.caixaP(p).clone().applyMatrix4(this.matriz(p)); this.solo?.limparArea(b.min.x, b.min.z, b.max.x, b.max.z); } }
   pisa(x, z, y) { return this.pisos().pisa(x, z, y); }
   piso(x, z, y) { return this.pisos().piso(x, z, y); }
   segue(a, x, z) { return this.pisos().segue(a, x, z); }
@@ -261,13 +320,13 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
   }
 
   /* ---------- caminho andando: portas = as que podem ser abertas ---------- */
-  caminho(a, b, portas = new Set(), limite) { if (Math.hypot(a.x-b.x,a.z-b.z) > 120) return null; return this.pisos().caminho(a, b, [...this.pecas.values()].filter(p => p.t === 'porta' && !p.ab && !portas.has(p.i)), limite); }
+  caminho(a, b, portas = new Set(), limite) { if (Math.hypot(a.x-b.x,a.z-b.z) > 120) return null; return this.pisos().caminho(a, b, [...this.pecas.values()].filter(p => this.ehPorta(p) && !p.ab && !p.fora && !portas.has(p.i)).map(p => this.folha(p)), limite); }
   trilha(L) { if (this.trilhaG) { this.s.remove(this.trilhaG); this.trilhaG.traverse(o => o.geometry?.dispose()); this.trilhaG = null; this.acorda(); } if (!L.length) return; const g = this.trilhaG = new T.Group(); this.matTr ||= new T.LineDashedMaterial({ color:0xffd27a, dashSize:.22, gapSize:.16, transparent:true, opacity:.85, depthTest:false }); for (const P of L) { const l = new T.Line(new T.BufferGeometry().setFromPoints(P.map(p => V(p.x,p.y+.06,p.z))), this.matTr); l.computeLineDistances(); l.renderOrder = 7; g.add(l); } this.s.add(g); this.acorda(); }
 
   /* ---------- marcas ---------- */
   contorno() {
     this.marcas.children.slice().forEach(m => { if (m.userData.sel) { this.marcas.remove(m); m.geometry.dispose(); } });
-    for (const i of this.selec) { const p = this.pecas.get(i); if (!p) continue; const b = this.caixaTipo(p.t), g = new T.BoxGeometry(...b.getSize(V()).addScalar(.03).toArray()), c = b.getCenter(V()), e = new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ color: 0xffd27a, depthTest: false })); e.geometry.translate(c.x,c.y,c.z); e.applyMatrix4(this.matriz(p)); e.renderOrder = 8; e.userData.sel = 1; this.marcas.add(e); }
+    for (const i of this.selec) { const p = this.pecas.get(i); if (!p) continue; const b = this.caixaP(p), g = new T.BoxGeometry(...b.getSize(V()).addScalar(.03).toArray()), c = b.getCenter(V()), e = new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ color: 0xffd27a, depthTest: false })); e.geometry.translate(c.x,c.y,c.z); e.applyMatrix4(this.matriz(p)); e.renderOrder = 8; e.userData.sel = 1; this.marcas.add(e); }
     for (const [i,b] of this.bonecos) if (b.an) b.an.material.color.set(this.selec.has(i) ? '#ffd27a' : b.d.c || '#8a3ff0'); this.acorda();
   }
   regua(a, b) { if (this.fita) { this.s.remove(this.fita); this.fita.geometry.dispose(); this.fita = null; this.acorda(); } if (!a) return; const g = new T.BufferGeometry().setFromPoints([a.clone().setY(a.y+.08), b.clone().setY(b.y+.08)]); this.fita = new T.Line(g, this.matR ||= new T.LineBasicMaterial({ color:0xffd27a, depthTest:false })); this.fita.renderOrder = 9; this.s.add(this.fita); this.acorda(); }
@@ -287,7 +346,7 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
 
   /* ---------- desenho ---------- */
   preparar() {
-    if (this.sujos?.size) { const s = this.sujos; this.sujos = null; s.forEach(t => this.refazer(t)); this.mudou(); if (this.selec.size) this.contorno(); }
+    if (this.sujos?.size) { const s = this.sujos; this.sujos = null; let m = false; s.forEach(t => { if (this.refazer(t) !== false) m = true; }); if (m) this.mudou(); if (this.selec.size) this.contorno(); }
     const a = this.ctl.target; this.u.uAlvo.value.copy(a); if (this.focosVelhos) this.juntarFocos(); this.luzes();
     if (!this.solEm || Math.hypot(this.solEm.x-a.x, this.solEm.z-a.z) > 12 || this.r.shadowMap.needsUpdate) { this.solEm = a.clone(); this.sol.target.position.copy(a); this.sol.position.copy(a).addScaledVector(this.dir, 80); this.sol.target.updateMatrixWorld(); if (this.alta) this.r.shadowMap.needsUpdate = true; }
     const g = this.gotas; if (g.visible || this.u.uNeve.value + this.u.uMolha.value > .01) { g.material.uniforms.uC.value.set(a.x*.6+this.cam.position.x*.4, a.y, a.z*.6+this.cam.position.z*.4); if (this.velhoTeto || Math.hypot(this.camTeto.position.x-a.x, this.camTeto.position.z-a.z) > 10) this.verTeto(); }
@@ -296,7 +355,7 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
     const dt = Math.min(.1, (t-this.t0)/1000), chove = this.gotas.visible; if (!this.alta && dt < .0145) return; if (this.seg) { const k = 1-Math.exp(-dt*5); this.cam.position.lerp(this.seg.p, k); this.ctl.target.lerp(this.seg.a, k); this.acorda(); } this.virar(dt); this.ctl.update(); this.passear(dt); this.andarClima(dt);
     if (this.quadros <= 0 && this.viva <= 0 && !chove && !this.sujos?.size) { this.t0 = t; return; } this.t0 = t; this.quadros--; this.u.uT.value = (this.u.uT.value + dt) % 1000;
     if (this.voo) { const v = this.voo, k = Math.min(1,(performance.now()-v.t0)/v.t), e = k*k*(3-2*k); this.ctl.target.lerpVectors(v.a0,v.a1,e); this.cam.position.lerpVectors(v.p0,v.p1,e); this.acorda(); if (k === 1) this.voo = null; }
-    if (this.redim) this.ajustar(); this.preparar(); const giro = Math.atan2(this.cam.position.x-this.ctl.target.x, this.cam.position.z-this.ctl.target.z);
+    if (this.redim) this.ajustar(); this.preparar(); this.andarSoltos(dt); const giro = Math.atan2(this.cam.position.x-this.ctl.target.x, this.cam.position.z-this.ctl.target.z);
     for (const b of this.bonecos.values()) { const p = b.g.position; if (p.distanceToSquared(b.alvo) > 1e-5) { const de = p.clone(), dd = p.distanceTo(b.alvo); if (b.rem && dd < 4) p.lerp(b.alvo, Math.min(1, b.rem*dt/dd)); else p.lerp(b.alvo, 1-Math.exp(-dt*16)); b.an2 = (b.an2||0)*.8+Math.hypot(p.x-de.x,p.z-de.z)/Math.max(dt,.004)*.2; this.acorda(); if (this.alta && b.g.visible) this.sombraV = true; } const az = Math.atan2(this.cam.position.x-p.x, this.cam.position.z-p.z), dr = b.d.r || 0; if (b.bico) b.bico.rotation.y = dr; if (b.an2 > .02 && p.distanceToSquared(b.alvo) <= 1e-5) b.an2 *= .8; if (b.fig) { b.fy ??= b.fig.position.y; const pa = Math.min(1,(b.an2||0)/1.6); b.fase = (b.fase||0)+Math.min(4,b.an2||0)*dt*3.1; b.fig.position.y = b.fy+Math.abs(Math.sin(b.fase))*.075*pa; b.fig.rotation.z = Math.sin(b.fase)*.04*pa; if (pa > .02) this.acorda(); b.fig.rotation.y = giro; const vira = b.tras && Math.cos(az-dr) < 0, q = vira ? b.tras : b.frente; if (b.fig.material.map !== q) { b.fig.material.map = q; b.fig.scale.x = vira ? b.wt : 1; if (b.fig.customDepthMaterial) b.fig.customDepthMaterial.map = q; } } }
     const n = performance.now(); if (this.sombraV && n-(this.sombraT||0) > 70) { this.sombraV = false; this.sombraT = n; this.r.shadowMap.needsUpdate = true; } if (this.sombraV) this.acorda(); for (const m of this.marcas.children.slice()) if (m.userData.ate) { const k = (m.userData.ate-n)/2600; if (k <= 0) { this.marcas.remove(m); m.geometry.dispose(); m.material.dispose(); } else { m.material.opacity = k; m.scale.setScalar(1 + ((1-k)*4 % 1)*1.4); } }
     let q = 0; if (this.clarao) { const s = n-this.clarao; q = s < 90 ? 1 : s < 170 ? .15 : s < 260 ? .8 : Math.max(0, .5-(s-260)/900); if (s > 750) this.clarao = 0; else this.acorda(); } this.sol.intensity = this.solF + q*7; this.r.toneMappingExposure = (this.expo = (this.expo ?? 1.15)+((this.clarear ? 2.6 : 1.15 + .5*(this.dia||0))-(this.expo ?? 1.15))*(1-Math.exp(-dt*6))) + q*.5;
