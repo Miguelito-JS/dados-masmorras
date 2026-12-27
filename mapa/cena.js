@@ -95,15 +95,17 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
     const b = new Uint8Array(await new Blob(P).arrayBuffer()), gz = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     if (String.fromCharCode(...b.subarray(0,4)) !== 'MASM') throw new Error('Arquivo de mapa estragado');
     let o = 8 + new DataView(b.buffer).getUint32(4, true); const cab = JSON.parse(new TextDecoder().decode(await gz(b.subarray(8,o)))), geo = await gz(b.subarray(o, o += cab.geo)); prog(.85);
-    const N = Math.min(cab.tam, this.alta ? 512 : 256), n = cab.tex.length + 1, d = new Uint8Array(N*N*4*n); d.fill(255, 0, N*N*4);
+    const N = Math.min(cab.tam, this.alta ? 512 : 256), teto = this.r.getContext().getParameter(0x88FF) || 256, n = Math.min(teto, cab.tex.length + 1), d = new Uint8Array(N*N*4*n); d.fill(255, 0, N*N*4);
     const c = new OffscreenCanvasOuNao(N), pos = []; for (const t of cab.tex) { pos.push([o,t]); o += t; }
-    for (let i = 0; i < pos.length; i++) { const bm = await createImageBitmap(new Blob([b.subarray(pos[i][0], pos[i][0]+pos[i][1])], { type: 'image/webp' })); c.x.clearRect(0,0,N,N); c.x.drawImage(bm,0,0,N,N); bm.close(); d.set(c.x.getImageData(0,0,N,N).data, (i+1)*N*N*4); if (i%12 === 0) { prog(.85 + i/pos.length*.15); await new Promise(k => setTimeout(k)); } }
+    for (let i = 0; i < pos.length && i+1 < n; i++) { const bm = await createImageBitmap(new Blob([b.subarray(pos[i][0], pos[i][0]+pos[i][1])], { type: 'image/webp' })); c.x.clearRect(0,0,N,N); c.x.drawImage(bm,0,0,N,N); bm.close(); d.set(c.x.getImageData(0,0,N,N).data, (i+1)*N*N*4); if (i%12 === 0) { prog(.85 + i/pos.length*.15); await new Promise(k => setTimeout(k)); } }
     const arr = this.vetor(d, N, n), mats = [0,1,2].map(g => this.material(false, g, arr)), B = geo.buffer;
     const blocos = cab.b.map(q => {
       const g = new T.BufferGeometry(), p = new Uint16Array(B, q.p[0], q.v*3), P3 = new Float32Array(q.v*3), uv = new Uint16Array(B, q.uv[0], q.v*2), U = new Float32Array(q.v*2);
       for (let i = 0; i < p.length; i++) { const k = i%3; P3[i] = q.mi[k] + p[i]/65535*(q.ma[k]-q.mi[k]); } for (let i = 0; i < uv.length; i++) U[i] = q.um + uv[i]/65535*q.us;
-      g.setAttribute('position', new T.BufferAttribute(P3,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(B, q.nr[0], q.v*4),4,true)); g.setAttribute('aUv', new T.BufferAttribute(U,2)); g.setAttribute('aCor', new T.BufferAttribute(new Uint8Array(B, q.c[0], q.v*4),4,true)); g.setAttribute('aLe', new T.BufferAttribute(new Uint8Array(B, q.l[0], q.v*2),2));
-      g.setIndex(new T.BufferAttribute(q.w === 2 ? new Uint16Array(B, q.ix[0], q.i) : new Uint32Array(B, q.ix[0], q.i),1)); g.computeBoundingSphere(); return { n: q.n, g: q.g, geo: g };
+      g.setAttribute('position', new T.BufferAttribute(P3,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(B, q.nr[0], q.v*4),4,true)); g.setAttribute('aUv', new T.BufferAttribute(U,2)); g.setAttribute('aCor', new T.BufferAttribute(new Uint8Array(B, q.c[0], q.v*4),4,true)); const l0 = new Uint8Array(B, q.l[0], q.v*2); if (cab.v >= 2) { const l = new Uint16Array(q.v*2); for (let i = 0; i < l0.length; i += 2) { const k = l0[i] | (l0[i+1] & 7) << 8; l[i] = k < n ? k : 0; l[i+1] = (l0[i+1] >> 3)*8.226; } g.setAttribute('aLe', new T.BufferAttribute(l,2)); } else g.setAttribute('aLe', new T.BufferAttribute(l0,2));
+      g.setIndex(new T.BufferAttribute(q.w === 2 ? new Uint16Array(B, q.ix[0], q.i) : new Uint32Array(B, q.ix[0], q.i),1)); /* triângulo virado ao contrário da própria luz fica preto: desvira */
+      const X = g.index.array, NR = g.attributes.normal.array; for (let i = 0; i < X.length; i += 3) { const a = X[i]*3, b = X[i+1]*3, d = X[i+2]*3, ux = P3[b]-P3[a], uy = P3[b+1]-P3[a+1], uz = P3[b+2]-P3[a+2], vx = P3[d]-P3[a], vy = P3[d+1]-P3[a+1], vz = P3[d+2]-P3[a+2], na = X[i]*4, nb = X[i+1]*4, nd = X[i+2]*4; if ((uy*vz-uz*vy)*(NR[na]+NR[nb]+NR[nd])+(uz*vx-ux*vz)*(NR[na+1]+NR[nb+1]+NR[nd+1])+(ux*vy-uy*vx)*(NR[na+2]+NR[nb+2]+NR[nd+2]) < 0) { const t = X[i+1]; X[i+1] = X[i+2]; X[i+2] = t; } }
+      g.computeBoundingSphere(); return { n: q.n, g: q.g, geo: g };
     });
     prog(1); return { blocos, mats, arr, luzes: cab.luzes };
   }
@@ -133,13 +135,13 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
     q.L = L; const m4 = new T.Matrix4(), c = new T.Color(), cat = CATALOGO[t];
     for (const m of q.ms) { m.count = L.length; const C = m.geometry.attributes.iCor, X = m.geometry.attributes.iTex; L.forEach((p,i) => { m.setMatrixAt(i, this.matriz(p,m4)); c.set(p.c || cat.cor || '#ffffff'); if (p.o && this.eMestre) c.lerp(new T.Color(.55,.12,1), .7); C.setXYZ(i,c.r,c.g,c.b); X.setX(i, p.a ?? cat.ac ?? -1); }); m.instanceMatrix.needsUpdate = C.needsUpdate = X.needsUpdate = true; m.boundingSphere = null; m.boundingBox = null; m.visible = L.length > 0; }
   }
-  mudou() { this.r.shadowMap.needsUpdate = true; this.velhoTeto = true; this.acorda(4); this.focosVelhos = true; }
+  mudou() { this.r.shadowMap.needsUpdate = true; this.velhoTeto = true; this.gradeP = null; this.acorda(4); this.focosVelhos = true; }
   juntarFocos() {
     this.focosVelhos = false; this.focos = [...this.luzesBase]; const v = V();
     for (const p of this.pecas.values()) { const l = CATALOGO[p.t]?.luz; if (!l || p.ap) continue; v.set(l[4]||0, l[3], 0).applyMatrix4(this.matriz(p)); this.focos.push({ x:v.x, y:v.y, z:v.z, cor: new T.Color(l[0]), al: l[1], f: l[2], pisca: p.pi, rua: p.t === 'poste' }); }
   }
   luzes() {
-    const a = this.ctl.target, b = V().lerpVectors(a, this.cam.position, .15), L = [...this.focos]; for (const t of this.bonecos.values()) if (t.d.l && t.g.visible) L.push({ b:'t'+t.d.i, x:t.g.position.x, y:t.g.position.y+1.5, z:t.g.position.z, cor: new T.Color('#ffe3b0'), al: 9, f: 3.6, d: -6 });
+    const a = this.ctl.target, b = V().lerpVectors(a, this.cam.position, .15), L = [...this.focos]; for (const t of this.bonecos.values()) if (t.d.l && (t.g.visible || t.d.i === this.pp?.i)) L.push({ b:'t'+t.d.i, x:t.g.position.x, y:t.g.position.y+1.5, z:t.g.position.z, cor: new T.Color('#ffe3b0'), al: 9, f: 3.6, d: -6 });
     for (const l of L) l.q = Math.hypot(l.x-b.x, (l.y-b.y)*1.5, l.z-b.z) + (l.d||0) + (l.y > this.u.uCorte.value + 1.5 ? 12 : 0); L.sort((x,y) => x.q-y.q); const quer = L.filter(l => l.q <= 60).slice(0, this.nLuz), ch = l => l.b || l.x.toFixed(1)+l.y.toFixed(1)+l.z.toFixed(1), tem = new Set(this.pontos.map(p => p.userData.k)), fila = quer.filter(l => !tem.has(ch(l))), vale = new Map(quer.map(l => [ch(l),l])), k = this.semPasso ? 1 : .14;
     this.pontos.forEach(p => { let l = vale.get(p.userData.k); if (!l && (p.intensity < .06 || k === 1) && fila.length) { l = fila.shift(); p.userData.k = ch(l); p.intensity = k === 1 ? 1 : 0; } p.userData.l = l || null; const f = l ? l.f*3.2*(l.rua ? this.noite : 1) : 0; if (l) { p.position.set(l.x,l.y,l.z); p.color.copy(l.cor); p.distance = l.al; } if (Math.abs(p.intensity-f) > .02) { p.intensity += (f-p.intensity)*k; this.acorda(); } else { p.intensity = f; if (!l) p.userData.k = null; } p.userData.f = p.intensity; });
   }
@@ -149,7 +151,7 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
     let b = this.bonecos.get(d.i); const img = g => this.imgs[g] || (g?.startsWith?.('p/') ? g : ''), src = img(d.g), verso = img(d.v);
     if (!b) { const g = new T.Group(); b = { g, d: {}, alvo: V(d.x,d.y,d.z) }; g.position.copy(b.alvo); g.userData.b = d.i; this.bonecos.set(d.i,b); this.s.add(g); }
     const chave = [d.g, src.length, d.v, verso.length, d.c, d.n, d.e, d.b, d.o && this.eMestre].join('|'); if (b.chave !== chave) { b.chave = chave; this.vestir(b, d, src, verso); }
-    b.d = { ...d }; b.alvo.set(d.x,d.y,d.z); b.rem = rede ? Math.max(.6, b.g.position.distanceTo(b.alvo)/.15) : 0; b.g.visible = d.y < this.u.uCorte.value; this.acorda(30);
+    b.d = { ...d }; b.alvo.set(d.x,d.y,d.z); b.rem = rede ? Math.max(.6, b.g.position.distanceTo(b.alvo)/.15) : 0; b.g.visible = d.y < this.u.uCorte.value && d.i !== this.pp?.i; this.acorda(30);
   }
   vestir(b, d, src, verso) {
     const g = b.g; g.children.slice().forEach(m => { g.remove(m); m.geometry?.dispose(); if (!m.userData.fixo) m.material?.map?.dispose(); m.material?.dispose(); });
@@ -236,10 +238,8 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
   noPlano(x, y, alt) { return this.mirar(x,y).ray.intersectPlane(new T.Plane(V(0,1,0), -alt), V()); }
   chaoEm(x, z, y) { const L = this.lancador; L.set(V(x, Math.min(y+1.1, this.u.uCorte.value), z), V(0,-1,0)); L.far = 30; let m = this.blocos.length ? -1e9 : 0; const O = [...this.blocos.filter(b => !b.userData.longe)]; for (const t in this.tipos) if (['piso','laje','escada','tapete','caixa','altar'].includes(t)) O.push(...this.tipos[t].ms.filter(k => k.count)); for (const h of L.intersectObjects(O,false)) { m = Math.max(m, h.point.y); break; } L.far = Infinity; return m < -1e8 ? y : m; }
 
-  /* ---------- caminho em volta das paredes ----------
-     Desenha de cima só a fatia entre o joelho e o ombro do boneco, inclinada para as paredes aparecerem; o que pinta é obstáculo. */
-  caminho(a, b, portas = new Set()) {
-    if (Math.abs(a.y-b.y) > 1) return [b]; const N = 192, dist = Math.hypot(a.x-b.x,a.z-b.z), lado = Math.min(90, Math.max(18, dist*1.35+12)), cel = lado/N, cx = (a.x+b.x)/2, cz = (a.z+b.z)/2, y0 = Math.min(a.y,b.y); if (dist > lado) return [b];
+  fatia(cx, cz, y0, lado, portas, raio) {
+    const N = 192, cel = lado/N;
     const rt = this.rtC ||= new T.WebGLRenderTarget(N,N,{ minFilter:T.NearestFilter, magFilter:T.NearestFilter }), cam = this.camC ||= new T.OrthographicCamera(), mat = this.matC ||= new T.MeshBasicMaterial({ color:0xffffff, side:T.DoubleSide, fog:false, toneMapped:false }), alto = 1.5, fundo = .4;
     cam.left = -lado/2; cam.right = lado/2; cam.top = lado/2; cam.bottom = -lado/2; cam.near = 0; cam.far = alto-fundo; cam.position.set(cx,y0+alto,cz); cam.up.set(0,0,-1); cam.lookAt(cx,y0,cz); cam.updateMatrixWorld(true);
     const some = [this.chao,this.domo,this.gotas,this.malha,this.marcas,this.fantasma,this.fita,this.trilhaG].filter(o => o?.visible), baixos = new Set(['piso','tapete','sangue','ritual','laje','telhado','mato','lampada','alarme','neon','batente','quadro','fita','vela']); for (const m of this.blocos) if (m.userData.longe && m.visible) some.push(m); for (const t in this.tipos) if (baixos.has(t)) this.tipos[t].ms.forEach(m => m.visible && some.push(m)); for (const q of this.bonecos.values()) if (q.g.visible) some.push(q.g); some.forEach(o => o.visible = false);
@@ -247,7 +247,23 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
     const bg = this.s.background, fg = this.s.fog, sm = this.r.shadowMap.needsUpdate, tm = this.r.toneMapping, G = new Uint8Array(N*N), px = new Uint8Array(N*N*4); this.s.background = null; this.s.fog = null; this.s.overrideMaterial = mat; this.r.shadowMap.needsUpdate = false; this.r.toneMapping = T.NoToneMapping; this.r.setRenderTarget(rt); this.r.setClearColor(0,1);
     for (const [sx,sy] of [[.16,0],[0,.16]]) { cam.updateProjectionMatrix(); cam.projectionMatrix.multiply(new T.Matrix4().set(1,0,sx,sx*.55, 0,1,sy,sy*.55, 0,0,1,0, 0,0,0,1)); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); this.r.clear(); this.r.render(this.s, cam); this.r.readRenderTargetPixels(rt,0,0,N,N,px); for (let i = 0; i < G.length; i++) if (px[i*4] > 40) G[i] = 1; }
     this.r.setRenderTarget(null); this.s.background = bg; this.s.fog = fg; this.s.overrideMaterial = null; this.r.shadowMap.needsUpdate = sm; this.r.toneMapping = tm; some.forEach(o => o.visible = true); tirei.forEach(([m,i,k]) => { m.setMatrixAt(i,k); m.instanceMatrix.needsUpdate = true; });
-    const R = Math.max(1, Math.round(.2/cel)), B = new Uint8Array(N*N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (G[y*N+x]) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i*i+j*j <= R*R+.5) { const X = x+i, Y = y+j; if (X >= 0 && Y >= 0 && X < N && Y < N) B[Y*N+X] = 1; }
+    const R = Math.max(1, Math.round(raio/cel)), B = new Uint8Array(N*N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (G[y*N+x]) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i*i+j*j <= R*R+.5) { const X = x+i, Y = y+j; if (X >= 0 && Y >= 0 && X < N && Y < N) B[Y*N+X] = 1; } return B;
+  }
+  /* primeira pessoa: o lugar está livre? a grade em volta é refeita só quando a pessoa sai dela, muda de altura ou algo no mapa muda */
+  livre(x, z, y) { let g = this.gradeP; if (!g || Math.abs(x-g.x) > 7 || Math.abs(z-g.z) > 7 || Math.abs(y-g.y) > .3) g = this.gradeP = { x, z, y, B: this.fatia(x, z, y, 22, new Set(), .17) }; const N = 192, e = 22/N, i = Math.floor((x-g.x)/e+N/2), j = Math.floor((g.z-z)/e+N/2); return !g.B[j*N+i]; }
+  olhos(i, mover) { /* entra (id) ou sai (null) da primeira pessoa */
+    const v = this.bonecos.get(this.pp?.i); if (v) v.g.visible = v.d.y < this.u.uCorte.value; this.pp = i ? { i, mover } : null; this.gradeP = null; this.voo = null; this.imp?.set(0,0,0); this.andar.set(0,0,0); this.oX = this.oY = 0; this.cam.fov = i ? 64 : 48; this.cam.near = i ? .07 : .15; this.cam.updateProjectionMatrix(); this.ctl.enabled = !i; if (i) { const b = this.bonecos.get(i), r = b.d.r || 0; b.g.visible = false; this.cam.position.copy(b.g.position); this.cam.position.y += 1.62*(b.d.e||1); this.ctl.target.copy(this.cam.position).add(V(Math.sin(r)*4,0,Math.cos(r)*4)); } this.acorda(20);
+  }
+  frente() { const a = this.ctl.target, c = this.cam.position; return Math.atan2(a.x-c.x, a.z-c.z); }
+  andarPP(dt) {
+    const p = this.pp, b = this.bonecos.get(p.i); if (!b) return; b.g.visible = false; const q = this.rumo, v = this.andar, alvo = V(), g = this.frente(); if (q && (q.f || q.l)) { const h = Math.hypot(q.f,q.l), k = (this.corre ? 5.2 : 2.7)*Math.min(1,h)/h; alvo.set(Math.sin(g)*q.f-Math.cos(g)*q.l, 0, Math.cos(g)*q.f+Math.sin(g)*q.l).multiplyScalar(k); } v.lerp(alvo, 1-Math.exp(-dt*10)); if (v.lengthSq() < 1e-3) v.set(0,0,0); p.mover(v.x*dt, v.z*dt, g);
+    const vel = v.length(), o = b.g.position; p.fase = (p.fase||0)+vel*dt*2.6; p.bal = (p.bal||0)+(Math.min(1,vel/2.5)-(p.bal||0))*(1-Math.exp(-dt*8)); const s = V(o.x, o.y+1.62*(b.d.e||1)+Math.sin(p.fase*2)*.028*p.bal*Math.min(1,this.viva), o.z), d = this.ctl.target.clone().sub(this.cam.position); this.cam.position.copy(s); this.ctl.target.copy(s).add(d); this.acorda();
+  }
+
+  /* ---------- caminho em volta das paredes ----------
+     Desenha de cima só a fatia entre o joelho e o ombro do boneco, inclinada para as paredes aparecerem; o que pinta é obstáculo. */
+  caminho(a, b, portas = new Set()) {
+    if (Math.abs(a.y-b.y) > 1) return [b]; const N = 192, dist = Math.hypot(a.x-b.x,a.z-b.z), lado = Math.min(90, Math.max(18, dist*1.35+12)), cel = lado/N, cx = (a.x+b.x)/2, cz = (a.z+b.z)/2, y0 = Math.min(a.y,b.y); if (dist > lado) return [b]; const B = this.fatia(cx,cz,y0,lado,portas,.2);
     const cl = p => [Math.max(0,Math.min(N-1,Math.floor((p.x-cx)/cel+N/2))), Math.max(0,Math.min(N-1,Math.floor((cz-p.z)/cel+N/2)))], solto = ([x,y],m) => { for (let k = 0; k <= m; k++) for (let j = -k; j <= k; j++) for (let i = -k; i <= k; i++) if (Math.max(Math.abs(i),Math.abs(j)) === k) { const X = x+i, Y = y+j; if (X >= 0 && Y >= 0 && X < N && Y < N && !B[Y*N+X]) return [X,Y]; } return null; }, S = solto(cl(a), Math.ceil(.9/cel)), E = solto(cl(b), Math.ceil(1.1/cel)); if (!S || !E) return null;
     const reta = (x,y,X,Y) => { const n = Math.max(Math.abs(X-x),Math.abs(Y-y))*2 || 1; for (let i = 0; i <= n; i++) if (B[Math.round(y+(Y-y)*i/n)*N+Math.round(x+(X-x)*i/n)]) return false; return true; }, mundo = (x,y) => ({ x:cx+(x+.5-N/2)*cel, y:y0, z:cz-(y+.5-N/2)*cel }), certo = cl(b)[0] === E[0] && cl(b)[1] === E[1];
     const fim = certo ? { x:b.x, y:b.y, z:b.z } : mundo(...E); if (reta(...S,...E)) return [fim];
@@ -309,10 +325,10 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
   /* rolar voa na direção do ponteiro, sem travar num ponto */
   voar(x, y, passos) { this.ancorar(); const d = Math.max(2.2, Math.min(50, this.cam.position.distanceTo(this.ctl.target))), v = this.mirar(x,y).ray.direction.clone().multiplyScalar(-passos*d*.13*this.vel); if (this.cam.position.y + v.y + (this.imp?.y||0) < -4) v.y = 0; (this.imp ||= V()).add(v); this.voo = null; this.acorda(20); }
   /* o ponto de apoio volta para o chão que está na frente, sem mudar a vista */
-  ancorar() { const c = this.cam.position, a = this.ctl.target, d = a.clone().sub(c).normalize(), n = d.y < -.06 ? (c.y-(this.nivel||0))/-d.y : 14; a.copy(c).addScaledVector(d, Math.max(2.5, Math.min(28, n > 0 ? n : 8))); }
+  ancorar() { if (this.pp) return; const c = this.cam.position, a = this.ctl.target, d = a.clone().sub(c).normalize(), n = d.y < -.06 ? (c.y-(this.nivel||0))/-d.y : 14; a.copy(c).addScaledVector(d, Math.max(2.5, Math.min(28, n > 0 ? n : 8))); }
   /* andar com o teclado: acelera e freia macio, igual em qualquer monitor */
   passear(dt) {
-    const q = this.rumo, v = this.andar, c = this.cam, a = this.ctl.target, k = 1-Math.exp(-dt*7), alvo = V(); if (q && (q.f || q.l || q.s)) { const F = a.clone().sub(c.position).setY(0).normalize(), n = this.vel*Math.max(3.5, c.position.distanceTo(a)*.62); alvo.set(F.x*q.f-F.z*q.l, q.s*.7, F.z*q.f+F.x*q.l).multiplyScalar(n); } v.lerp(alvo, k); if (v.lengthSq() < 1e-4) { v.set(0,0,0); return; } const m = v.clone().multiplyScalar(dt); a.add(m); c.position.add(m); this.acorda();
+    if (this.pp) return this.andarPP(dt); const q = this.rumo, v = this.andar, c = this.cam, a = this.ctl.target, k = 1-Math.exp(-dt*7), alvo = V(); if (q && (q.f || q.l || q.s)) { const F = a.clone().sub(c.position).setY(0).normalize(), n = this.vel*(this.corre ? 2.8 : 1)*Math.max(3.5, c.position.distanceTo(a)*.62); alvo.set(F.x*q.f-F.z*q.l, q.s*.7, F.z*q.f+F.x*q.l).multiplyScalar(n); } v.lerp(alvo, k); if (v.lengthSq() < 1e-4) { v.set(0,0,0); return; } const m = v.clone().multiplyScalar(dt); a.add(m); c.position.add(m); this.acorda();
   }
   /* se o aparelho não acompanha, baixa a nitidez sozinho; se sobra, sobe */
   regular(ms) { if (ms > 95) return; this.media += (ms-this.media)*.08; if (++this.conta < 45) return; this.conta = 0; const meta = this.alta ? 23 : 27, a = this.pr; const piso = this.modo === 'alta' ? Math.min(.9, this.prMax) : .55; if (this.media > meta) { if (this.pr <= piso+.01 && this.alta && this.modo === 'auto' && this.media > 34) { if (++this.ruim > 3) { this.ruim = 0; this.pesado(); return; } } this.pr = Math.max(piso, this.pr-.15); this.sobe = performance.now()+25000; } else if (this.media < (this.alta ? 18 : 20) && this.pr < this.prMax && performance.now() > (this.sobe || 0)) this.pr = Math.min(this.prMax, this.pr+.05); if (this.pr !== a) this.medir(); }
