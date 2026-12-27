@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CATALOGO, pintarTexturas } from './pecas.js?v=2';
 import { Chao } from './andar.js?v=13';
 import { acharAberturas, soltasNaRegiao, montarVao, movimento } from './aberturas.js?v=2';
-import { acharFolhas, acharJanelas, cabeNaFolha } from './folhas.js?v=1';
+import { acharFolhas, acharJanelas, cabeNaFolha } from './folhas.js?v=2';
 
 const NADA = new Set(['porta','sangue','ritual','mato','lampada','alarme','neon','batente','quadro','fita','vela','telhado','correntes']);
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z), TUDO = 1e6;
@@ -132,7 +132,7 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
   folha(p) { return p.t === 'porta' ? { x:p.x, y:p.y, z:p.z, r:p.r, s:p.s } : { x:p.x, y:p.y, z:p.z, l:p.d[2]*(p.s?.[0]||1), r:(p.r||0)+Math.atan2(-p.d[1],p.d[0])+(p.fe !== undefined ? p.ab === 2 ? 0 : p.fe : 0) }; }
   meioPorta(p) { const f = this.folha(p), l = (f.l || .9)/2; return { x:p.x+Math.cos(f.r||0)*l, z:p.z-Math.sin(f.r||0)*l }; }
   /* fe = quanto gira para fechar; 0 é como veio no arquivo (entreaberta), 1 é aberta de vez */
-  giroDe(p) { if (p.fe === undefined) return p.ab ? -1.75*(p.sg||1) : 0; if (p.desl) return p.ab === 2 ? 0 : p.fe; if (p.ab === 2) return 0; if (p.ab !== 1) return p.fe; const s = p.sg || (Math.abs(p.fe) < .035 ? 1 : -Math.sign(p.fe)); return !p.sg && Math.abs(p.fe) > 1.1 ? 0 : p.fe+s*1.75; }
+  giroDe(p) { if (p.esc) return p.ab === 1 ? 1.4*(p.sg||1) : 0; if (p.fe === undefined) return p.ab ? -1.75*(p.sg||1) : 0; if (p.desl) return p.ab === 2 ? 0 : p.fe; if (p.ab === 2) return 0; if (p.ab !== 1) return p.fe; const s = p.sg || (Math.abs(p.fe) < .035 ? 1 : -Math.sign(p.fe)); return !p.sg && Math.abs(p.fe) > 1.1 ? 0 : p.fe+s*1.75; }
   ehPorta(p) { return p.t === 'porta' || p.t === 'solto' && !!p.porta && !p.v; }
   /* o mesmo objeto tem sempre o mesmo nome, em qualquer aparelho e mesmo importando de novo */
   idObj(m) { let h = 7; for (const v of m) h = (h*31+Math.round(v*100)+100003)%2147483647; return 'o'+h.toString(36); }
@@ -182,9 +182,12 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
   /* metade clicada de uma janela: moldura fina em pé que contém o ponto */
   folhaJanela(h) { const p = h.ponto, L = this.cascas([p.x,p.y,p.z,p.x,p.y,p.z], 1.6).map(c => c.b), tam = b => [b[3]-b[0],b[4]-b[1],b[5]-b[2]], perto = L.filter(b => { const [x,y,z] = tam(b), w = Math.max(x,z), f = Math.min(x,z); return y > .35 && y < 2.6 && w > .4 && w < 3.4 && f < .13 && [p.x,p.y,p.z].every((v,i) => v > b[i]-.12 && v < b[i+3]+.12); }).sort((a,b) => tam(b)[1]*Math.max(tam(b)[0],tam(b)[2])-tam(a)[1]*Math.max(tam(a)[0],tam(a)[2]))[0]; if (!perto) return null; const b = perto, e = tam(b)[0] > tam(b)[2] ? 2 : 0, U = e ? 0 : 2, meio = (b[U]+b[U+3])/2, q = [p.x,p.y,p.z][U] > meio, m = b.slice(); if (q) m[U] = meio-.02; else m[U+3] = meio+.02; m[e] = b[e]-.02; m[e+3] = b[e+3]+.02; const s = this.cam.position.getComponent(e) > (b[e]+b[e+3])/2 ? 1 : -1; return { m:m.map(v => +v.toFixed(3)), v:{ e, s, f:+((b[e]+b[e+3])/2).toFixed(3), d:0, k:'correr', dir: q ? 0 : 1 } }; }
   /* tira do mapa o que está solto e monta cada parte com vida própria */
+  /* fundo escuro atrás das portas que no arquivo são coladas na parede */
+  vaosEscuros(P) { const L = P.filter(p => p.esc && p.x === p.o0[0] && p.z === p.o0[2] && !(p.r||0)), k = L.map(p => p.i).join(); if (k === this.escK) return; this.escK = k; if (this.escM) { this.s.remove(this.escM); this.escM.geometry.dispose(); this.escM.material.dispose(); this.escM = null; } if (!L.length) return;
+    const V3 = []; for (const { esc:[x,z,nx,nz,w,y0,y1] } of L) { const dx = nz*w/2, dz = -nx*w/2, a = [x-dx,y0,z-dz], b = [x+dx,y0,z+dz], c = [x+dx,y1,z+dz], d = [x-dx,y1,z-dz]; V3.push(...a,...b,...c,...a,...c,...d); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V3,3)); this.escM = new T.Mesh(g, new T.MeshBasicMaterial({ color:0x050407, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 })); this.escM.matrixAutoUpdate = false; this.s.add(this.escM); }
   refazerSoltos() {
     const P = this.inteiro ? [] : [...this.pecas.values()].filter(p => p.t === 'solto'), ch = p => (p.v ? 'v' : '')+p.m.join(), quer = new Map(P.map(p => [ch(p), p])), Bl = this.blocos.filter(b => !b.userData.longe); this.partes ||= new Map(); this.soltos ||= new Map(); if (!Bl.length) return false;
-    let mexeu = false; const sujos = new Set(), limpa = q => this.pisos().limparArea(q.m[0]-.7,q.m[2]-.7,q.m[3]+.7,q.m[5]+.7), novas = [...quer].filter(([k]) => !this.partes.has(k)), bate = (a,b) => [0,1,2].every(i => a[i] < b[i+3] && a[i+3] > b[i]);
+    let mexeu = false; const sujos = new Set(); this.vaosEscuros(P); const limpa = q => this.pisos().limparArea(q.m[0]-.7,q.m[2]-.7,q.m[3]+.7,q.m[5]+.7), novas = [...quer].filter(([k]) => !this.partes.has(k)), bate = (a,b) => [0,1,2].every(i => a[i] < b[i+3] && a[i+3] > b[i]);
     /* saiu alguma, ou entrou uma porta num móvel que já estava solto: monta tudo de novo, na ordem certa */
     if ([...this.partes.keys()].some(k => !quer.has(k)) || novas.some(([,p]) => p.v && [...this.partes.values()].some(q => !q.vao && bate(q.m,p.m)))) { for (const q of [...this.partes.values()].reverse()) { for (const [n,t,a,b,c] of q.volta) { const X = Bl[n].geometry.index; X.array[t] = a; X.array[t+1] = b; X.array[t+2] = c; sujos.add(X); } [...q.geos, ...(q.resto||[])].forEach(g => g.geo.dispose()); limpa(q); } this.partes.clear(); for (const g of this.soltos.values()) g.removeFromParent(); this.soltos.clear(); mexeu = true; }
     const falta = [...quer].filter(([k]) => !this.partes.has(k)).sort((a,b) => (b[1].v ? 1 : 0)-(a[1].v ? 1 : 0));
@@ -247,11 +250,11 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
     const chave = [d.g, src.length, d.v, verso.length, d.c, d.n, d.e, d.b, d.o && this.eMestre, d.f, d.ol].join('|'); if (b.chave !== chave) { b.chave = chave; this.vestir(b, d, src, verso); }
     b.d = { ...d }; b.alvo.set(d.x,d.y,d.z); b.rem = rede ? Math.max(.6, b.g.position.distanceTo(b.alvo)/.15) : 0; b.g.visible = d.y < this.u.uCorte.value && d.i !== this.pp?.i; this.acorda(30);
   }
-  /* boneco vivo: pés parados, peito e cabeça sobem e descem em 2,5 s e o corpo inclina de leve */
+  /* boneco vivo: pés parados, peito e cabeça sobem e descem em 2 s e o tronco balança */
   respira(m, h, id, ol) { let f = 0; for (const c of String(id)) f = (f*31+c.charCodeAt(0))%997; const F = { value:f/997*2 }; m.onBeforeCompile = s => { s.uniforms.uT = this.u.uT; s.uniforms.uF = F; s.uniforms.uH = { value:h }; if (ol) this.pisca(s, m, ol); s.vertexShader = 'uniform float uT, uF, uH;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-float tr = (uT+uF*2.5)*2.5132741, va = uv.y; /* corpo firme: inclina inteiro a partir do pé, devagar, e só o peito sobe; nada de braço ou cabeça solta */
-transformed.x += uH*.0125*smoothstep(-.15,1.1,va)*smoothstep(.02,.2,va)*sin(tr*.5);
-transformed.y += uH*.0085*smoothstep(.2,.9,va)*sin(tr);`); }; m.customProgramCacheKey = () => ol ? 'pisca' : 'respira'; if (ol) m.userData.uL = { value:1 }; return m; }
+float tr = (uT+uF)*3.14159265, va = uv.y, alto = clamp((va-.42)/.52,0.,1.), peito = clamp((va-.28)/.64,0.,1.), braco = smoothstep(.3,.85,abs(uv.x*2.-1.))*smoothstep(.36,.56,va)*(1.-smoothstep(.74,.86,va));
+transformed.x += uH*2.6*(.0041*alto*cos(2.*tr-3.05)+.0009*peito*cos(tr+.14));
+transformed.y -= uH*2.6*(.0021*peito*cos(tr+2.84)+.0015*braco*cos(2.*tr));`); }; m.customProgramCacheKey = () => ol ? 'pisca' : 'respira'; if (ol) m.userData.uL = { value:1 }; return m; }
   /* piscar: o próprio desenho do olho se achata até virar um risco e a pele de cima desce junto; 0,2 s, de tempos em tempos */
   pisca(s, m, ol) { s.uniforms.uL = m.userData.uL; s.uniforms.uO = { value: new T.Vector4(ol[0],ol[1],ol[2],ol[3]) }; s.uniforms.uR = { value: new T.Vector2(ol[4],ol[5]) }; s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uT, uF, uL; uniform vec4 uO; uniform vec2 uR;
 float fecha(float t) { float n = floor(t/3.6), d = t-n*3.6-.2-fract(sin(n*12.9898+uF*78.2)*4375.5)*2.7; return smoothstep(0.,.07,d)*(1.-smoothstep(.11,.24,d)); }

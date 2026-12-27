@@ -1,5 +1,5 @@
 /* Mapa 3D ao vivo: menu, editor do mestre, solo e sessão com os jogadores. */
-import { Cena } from './cena.js?v=16';
+import { Cena } from './cena.js?v=17';
 import { CATALOGO, GRUPOS, ACAB } from './pecas.js?v=2';
 import { BASES, PRONTOS } from './prontos.js?v=3';
 import { Rede, uid, de64 } from './rede.js?v=7';
@@ -279,7 +279,7 @@ function soltar(x, y, porta) {
   const h = cena.acha(x, y, { bonecos:false }); if (!h) return; if (h.q === 'peca') return escolher([h.id]); if (h.q !== 'base') return; const ob = !porta && cena.objEm(h.ponto), a = ob ? { obj:ob } : cena.parteEm(h, porta); if (!a) return avisar(porta ? 'Essa porta está grudada na parede dentro do arquivo do mapa. Tente clicar no meio dela, ou use uma porta da lista de peças.' : 'Isso faz parte da construção e não dá para soltar.', 6000);
   const p = porta ? novaPorta(a) : a.obj ? novoObj(a.obj) : { ...novoObj({ i:0, m:a.m }), i:novoId() }; marco(); fazer([['p', p]]); escolher([p.i]); avisar(porta ? 'Porta solta. Os jogadores abrem com um clique, ou andando até ela.' : 'Objeto solto. Com "Mover", arraste para mudar de lugar.', 5000);
 }
-const novaPorta = a => { if (a.q) return { i:novoId(), t:'solto', porta:1, n:a.n || 'Porta', m:a.m, q:a.q, o0:a.h, x:a.h[0], y:a.h[1], z:a.h[2], r:0, d:a.d, fe:a.fe, ab:a.ab, ...(a.desl && { desl:a.desl }), ...(a.tr && { tr:1 }) }; const m = a.m, p = { i:novoId(), t:'solto', m, o0:[(m[0]+m[3])/2, m[1], (m[2]+m[5])/2], r:0 }; [p.x,p.y,p.z] = p.o0; if (a.tr) p.tr = 1; viraPorta(p); if (p.o0[a.e] !== (a.inicio ? m[a.e] : m[a.e+3])) viraPorta(p, true); return p; };
+const novaPorta = a => { if (a.q) return { i:novoId(), t:'solto', porta:1, n:a.n || 'Porta', m:a.m, q:a.q, o0:a.h, x:a.h[0], y:a.h[1], z:a.h[2], r:0, d:a.d, fe:a.fe, ab:a.ab, ...(a.desl && { desl:a.desl }), ...(a.esc && { esc:a.esc, sg:a.sg }), ...(a.tr && { tr:1 }) }; const m = a.m, p = { i:novoId(), t:'solto', m, o0:[(m[0]+m[3])/2, m[1], (m[2]+m[5])/2], r:0 }; [p.x,p.y,p.z] = p.o0; if (a.tr) p.tr = 1; viraPorta(p); if (p.o0[a.e] !== (a.inicio ? m[a.e] : m[a.e+3])) viraPorta(p, true); return p; };
 const novoObj = o => { const m = o.m, c = [(m[0]+m[3])/2, m[1], (m[2]+m[5])/2].map(v => +v.toFixed(3)); return { i:'o'+o.i, t:'solto', n:o.n, m, o0:c, x:c[0], y:c[1], z:c[2], r:0 }; };
 /* um botão só: portas, gavetas, armários, geladeiras e tampas do mapa passam a abrir */
 async function darVida() {
