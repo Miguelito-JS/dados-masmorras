@@ -16,7 +16,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&family=Cinzel:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--fundo:#07040a;--painel:#110a18;--campo:#1d1329;--linha:#43305c;--texto:#f5f1fb;--fraco:#b9abd0;--sangue:#e0182f;--energia:#2f57e8;--roxo:#8a3ff0;--titulo:Cinzel,Georgia,serif;--marca:linear-gradient(135deg,#e0182f,#8a3ff0 55%,#2f57e8)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.38s}
+@media (hover:none){button,a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button:active{filter:brightness(1.35)}}
 html,body{height:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--fundo);color:var(--texto);font:400 17px/1.35 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow:hidden}
@@ -846,8 +849,9 @@ button:active:not(:disabled){transform:scale(.96)}
 .cdBs button{width:64px;min-height:52px;font-size:28px}.cdLbl{font-size:24px;min-width:120px}
 }
 /* ---- entrada dividida: tabuleiro de um lado, mapa do outro ---- */
-#porta{position:fixed;inset:0;z-index:60;isolation:isolate;background:linear-gradient(90deg,#2a040a,#0a0410 50%,#060b2c);overflow:hidden;transition:opacity .5s .15s}
+#porta{position:fixed;inset:0;z-index:60;isolation:isolate;background:linear-gradient(90deg,#2a040a,#0a0410 50%,#060b2c);overflow:hidden;opacity:1;transition:opacity .42s ease-out}
 #porta.sai{opacity:0;pointer-events:none}
+#porta img{view-transition-name:logo}
 #porta canvas{position:absolute;inset:0;width:100%;height:100%}
 #porta img{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));translate:-50% 0;width:min(440px,78vw);pointer-events:none;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
 #lados{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
@@ -855,7 +859,10 @@ button:active:not(:disabled){transform:scale(.96)}
 #lados b{font:700 clamp(23px,5.4vw,64px)/1.1 var(--titulo);text-shadow:0 0 26px var(--b),0 2px 10px #000;transition:scale .25s}
 #lados span{font-size:clamp(16px,1.6vw,21px);max-width:22ch;text-shadow:0 1px 6px #000}
 #ladoT{--b:#ff2a3c}#ladoM{--b:#4d7dff}
-#lados>:hover b,#lados>:focus-visible b{scale:1.07}#lados>:focus-visible{outline-offset:-8px}
+@media (hover:hover){#lados>:hover b{scale:1.07}}#lados>:focus-visible b{scale:1.07}#lados>:active b{scale:.95}#lados>:focus-visible{outline-offset:-8px}
+#lados>a{position:relative;overflow:hidden}
+#fitaB{position:absolute;right:-78px;top:58px;width:330px;rotate:38deg;padding:9px 0;text-align:center;font:700 25px/1 var(--titulo);letter-spacing:.22em;text-indent:.22em;color:#fff;background:linear-gradient(90deg,#b4122a,#7a2bd0 55%,#2f57e8);border-block:2px solid #fff9;box-shadow:0 6px 22px #000b;text-shadow:0 1px 4px #0009;max-width:none!important}
+@media (max-width:640px){#lados #fitaB{right:-82px;top:auto;bottom:76px;width:300px;rotate:-38deg;font-size:20px;padding:7px 0}}
 @media (max-width:640px){#lados>*{padding-left:22px;padding-right:22px}}
 @media (max-height:480px){#porta img{width:min(300px,50vw)}#lados>*{padding-top:52vh}}
 @media (prefers-reduced-motion:reduce){#porta,#lados b{transition:none}}
@@ -960,16 +967,22 @@ button:active:not(:disabled){transform:scale(.96)}
  <button type="button" class="inst" hidden>Instalar como app</button>
  <p class="comoInst" hidden></p>
 </form></div>
-<div id="porta" hidden><canvas aria-hidden="true"></canvas><img alt="Masmorras Paranormais" src="p/logo.webp"><nav id="lados" aria-label="Para onde você quer ir"><button type="button" id="ladoT"><b>Tabuleiro</b><span>Dados, fichas e pistas</span></button><a id="ladoM" href="mapa.html"><b>Mapa</b><span>Mapa 3D ao vivo</span></a></nav></div>
+<div id="porta" hidden><canvas aria-hidden="true"></canvas><img alt="Masmorras Paranormais" src="p/logo.webp"><nav id="lados" aria-label="Para onde você quer ir"><button type="button" id="ladoT"><b>Tabuleiro</b><span>Dados, fichas e pistas</span></button><a id="ladoM" href="mapa.html"><b>Mapa</b><span>Mapa 3D ao vivo</span><span id="fitaB">BETA</span></a></nav></div>
 <script>
 /* entrada: escolhe tabuleiro ou mapa. Quem recarrega a página ou vem do mapa cai direto no tabuleiro */
 (() => {
   const P = document.getElementById('porta'), T = document.getElementById('ladoT'), M = document.getElementById('ladoM'), E = document.getElementById('entrar'), C = P.querySelector('canvas'); M.href = 'mapa.html' + location.hash;
-  document.querySelectorAll('.irMenu').forEach(b => b.onclick = () => location.href = './?menu' + location.hash);
-  const q = new URLSearchParams(location.search), direto = q.has('tabuleiro'), menu = q.has('menu'); if (direto || menu) history.replaceState(null, '', location.pathname + location.hash); if (direto) return; if (!menu && performance.getEntriesByType('navigation')[0]?.type === 'reload') return;
-  P.hidden = false; E.inert = true; let vivo = true, puxa = 0, vai = 0; const fechar = () => { vai = 26; E.inert = false; P.classList.add('sai'); setTimeout(() => { vivo = false; P.remove(); }, 720); document.getElementById('nome')?.focus({ preventScroll: true }); }; T.onclick = fechar; M.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); vai = -26; P.classList.add('sai'); setTimeout(() => location.href = M.href, 480); };
-  for (const [e, v] of [[T, 1.6], [M, -1.6]]) { e.onpointerenter = e.onfocus = () => { if (Math.abs(vai) < 9) vai = v; }; e.onpointerleave = e.onblur = () => { if (Math.abs(vai) < 9) vai = 0; }; }
-  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    const q = new URLSearchParams(location.search), direto = q.has('tabuleiro'), menu = q.has('menu'); if (direto || menu) history.replaceState(null, '', location.pathname + location.hash); const inicioAberto = !direto && (menu || performance.getEntriesByType('navigation')[0]?.type !== 'reload');
+  let vivo = false, puxa = 0, vai = 0, tF, gira = () => {}; const A = document.getElementById('app');
+  /* o menu abre por cima do tabuleiro: não recarrega a página nem derruba a conexão */
+  const abrir = () => { clearTimeout(tF); vai = 0; P.classList.add('sai'); P.hidden = false; E.inert = true; A.dataset.i = A.inert ? 1 : ''; A.inert = true; if (!vivo) { vivo = true; gira(); } requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('sai'))); };
+  const fechar = () => { vai = 26; E.inert = false; A.inert = !E.hidden; P.classList.add('sai'); tF = setTimeout(() => { vivo = false; P.hidden = true; puxa = vai = 0; }, 520); if (!E.hidden && matchMedia('(hover:hover)').matches) document.getElementById('nome')?.focus({ preventScroll: true }); };
+  document.querySelectorAll('.irMenu').forEach(b => b.onclick = () => { const f = document.getElementById('gaveta'); if (f && !f.hidden) document.getElementById('fechaG').click(); abrir(); });
+  if (inicioAberto) { P.hidden = false; E.inert = true; vivo = true; } T.onclick = fechar; M.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); vai = -26; setTimeout(() => location.href = M.href, 300); };
+  /* deixa o mapa meio baixado enquanto a pessoa escolhe */
+  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=3','mapa/cena.js?v=3','mapa/pecas.js?v=1','mapa/prontos.js?v=3','mapa/rede.js?v=1']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
+  for (const [e, v] of [[T, 1.6], [M, -1.6]]) { e.onpointerenter = q => { if (q.pointerType === 'mouse' && Math.abs(vai) < 9) vai = v; }; e.onfocus = () => { if (e.matches(':focus-visible') && Math.abs(vai) < 9) vai = v; }; e.onpointerleave = e.onblur = () => { if (Math.abs(vai) < 9) vai = 0; }; }
+  addEventListener('pageshow', e => { if (e.persisted) { vai = puxa = 0; if (!vivo && !P.hidden) { vivo = true; gira(); } } });
   const g = C.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!g) return;
   /* fumaça sem emenda, feita uma vez só: a placa de vídeo só consulta, por isso roda liso */
   const N = 256, px = new Uint8Array(N*N*4), acaso = (() => { let a = 90210; return () => { a = a*16807 % 2147483647; return a/2147483647; }; })();
@@ -1011,7 +1024,7 @@ c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; g
     for (const f of F) { f.v += dt; if (f.v > f.dura || f.y > 1.12) nasce(f, tempo); const at = Math.exp(-dt*1.15); f.vx = f.vx*at+Math.sin(tempo*f.ve+f.fa+f.y*7)*.16*dt; f.vy += (.17-f.vy)*dt*.7+Math.cos(tempo*f.ve*.8+f.fa)*.10*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.h.unshift(f.x, f.y); f.h.length = Math.min(f.h.length, RAB*2);
       const vida = f.v/f.dura, br = Math.min(1, f.v*7)*Math.pow(1-vida, 1.3)*(.72+.28*Math.sin(tempo*(9+f.ve*3)+f.fa)); for (let j = 0; j < f.h.length/2; j++) { const q = 1-j/RAB; buf.set([(f.h[j*2]+des)*e/asp*2, f.h[j*2+1]*2-1, f.tam*(.45+q*.55)*a/250*(1-vida*.35), br*q*q*.95, ...(f.l < 0 ? [1,.36,.12] : [.32,.58,1])], n*7); n++; } }
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.useProgram(pS); g.bindBuffer(g.ARRAY_BUFFER, pts); g.bufferData(g.ARRAY_BUFFER, buf.subarray(0,n*7), g.DYNAMIC_DRAW); g.vertexAttribPointer(0,4,g.FLOAT,false,28,0); g.enableVertexAttribArray(aC); g.vertexAttribPointer(aC,3,g.FLOAT,false,28,16); g.drawArrays(g.POINTS,0,n); g.disableVertexAttribArray(aC); };
-  window.portaTeste = pinta; const volta = m => { if (!vivo) return; if (!calmo) requestAnimationFrame(volta); const cru = ant ? m-ant : 16; ant = m; pinta(calmo ? 0 : Math.min(cru, 50)/1000); if (cru < 200) med += (cru-med)*.06; if (++conta > 50 && med > 21 && nit > .28) { nit *= .8; conta = 0; med = 16; } }; requestAnimationFrame(volta); if (calmo) addEventListener('resize', () => vivo && pinta(0));
+  window.portaTeste = pinta; const volta = m => { if (!vivo) return; if (!calmo) requestAnimationFrame(volta); const cru = ant ? m-ant : 16; ant = m; pinta(calmo ? 0 : Math.min(cru, 50)/1000); if (cru < 200) med += (cru-med)*.06; if (++conta > 50 && med > 21 && nit > .28) { nit *= .8; conta = 0; med = 16; } }; gira = () => { ant = 0; requestAnimationFrame(volta); }; if (vivo) gira(); if (calmo) addEventListener('resize', () => vivo && pinta(0));
 })();
 </script>
 
