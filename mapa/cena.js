@@ -2,7 +2,9 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CATALOGO, pintarTexturas } from './pecas.js?v=1';
+import { Chao } from './andar.js?v=9';
 
+const NADA = new Set(['porta','sangue','ritual','mato','lampada','alarme','neon','batente','quadro','fita','vela','telhado','correntes']);
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z), TUDO = 1e6;
 /* hora: céu, luz do céu, força, sol ou lua, força, densidade da névoa */
 const HORAS = [[0,0x0d111f,0x5a689c,2.3,0xa4b6ea,1.9,.011],[5,0x171a2c,0x5e699a,2.2,0x9cace0,1.8,.011],[6.5,0x8a6a62,0x9a8790,1.7,0xffb27e,1.7,.009],[9,0xa9b6bd,0xaab8c4,1.7,0xffeacb,2.3,.005],[13,0xb4c2ca,0xb9c6d0,1.9,0xfff4e0,2.6,.004],[16.5,0xb3a48f,0xb0a596,1.6,0xffd9a0,2.3,.005],[18.2,0x7a4a42,0x80656e,1.7,0xff8a4c,1.6,.008],[19.5,0x1a1628,0x5f5f90,2.1,0xa0a8dc,1.7,.01],[24,0x0d111f,0x5a689c,2.3,0xa4b6ea,1.9,.011]];
@@ -111,9 +113,9 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
   }
   async base(b, prog) {
     if (this.baseId === (b?.id || '')) return; this.baseId = b?.id || '';
-    for (const m of this.blocos) { this.s.remove(m); m.geometry.dispose(); } this.blocos = []; this.luzesBase = []; this.pacBase?.arr.dispose(); this.pacBase?.mats.forEach(m => m.dispose()); this.pacBase = null; this.chao.visible = !b; this.mudou();
+    for (const m of this.blocos) { this.s.remove(m); m.geometry.dispose(); } this.blocos = []; this.luzesBase = []; this.pacBase?.arr.dispose(); this.pacBase?.mats.forEach(m => m.dispose()); this.pacBase = null; this.chao.visible = !b; this.esquece('base'); this.mudou();
     if (!b) return; const id = b.id, p = await this.pacote(b.arq, prog); if (this.baseId !== id) { p.arr.dispose(); return; }
-    this.pacBase = p; for (const q of p.blocos) { const m = new T.Mesh(q.geo, p.mats[q.g]); m.castShadow = q.g !== 2 && q.n !== 'fundo'; m.receiveShadow = true; m.userData.base = 1; m.userData.longe = q.n === 'fundo'; m.renderOrder = q.g === 2 ? 2 : 0; m.matrixAutoUpdate = false; this.s.add(m); this.blocos.push(m); }
+    this.pacBase = p; for (const q of p.blocos) { const m = new T.Mesh(q.geo, p.mats[q.g]); m.castShadow = q.g !== 2 && q.n !== 'fundo'; m.receiveShadow = true; m.userData.base = 1; m.userData.longe = q.n === 'fundo'; m.renderOrder = q.g === 2 ? 2 : 0; m.matrixAutoUpdate = false; this.s.add(m); this.blocos.push(m); } this.esquece('base');
     /* junta luzes coladas e iguala a força */
     for (const l of p.luzes) if (!this.luzesBase.some(k => Math.hypot(k.x-l[0], k.y-l[1], k.z-l[2]) < 1.6)) this.luzesBase.push({ x:l[0], y:l[1], z:l[2], cor: new T.Color(l[3],l[4],l[5]), al: l[1] > 4 ? 13 : 7.5, f: l[1] > 4 ? 5 : 2.4, rua: l[1] > 4 });
     this.mudou();
@@ -124,9 +126,9 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
   geos(t) { const c = CATALOGO[t]; if (!c) return null; if (c.modelo) { if (!this.pacPecas) { this.modelos(); return null; } return c.gs ||= this.pacPecas.blocos.filter(b => b.n === c.modelo).map(b => ({ geo: b.geo, mat: this.pacPecas.mats[b.g] })); } return c.gs ||= [{ geo: c.f(), mat: this.matP }]; }
   caixaTipo(t) { const g = this.geos(t); if (!g) return new T.Box3(V(-.5,0,-.5), V(.5,1,.5)); const c = CATALOGO[t]; if (!c.cx3) { c.cx3 = new T.Box3(); g.forEach(q => { q.geo.computeBoundingBox(); c.cx3.union(q.geo.boundingBox); }); } return c.cx3; }
   matriz(p, m = new T.Matrix4()) { const s = p.s || [1,1,1]; return m.compose(V(p.x,p.y,p.z), new T.Quaternion().setFromAxisAngle(V(0,1,0), (p.r||0) + (p.ab ? -1.75 : 0)), V(...s)); }
-  trocar(pecas) { const ts = new Set(Object.keys(this.tipos)); this.pecas = new Map(pecas.map(p => [p.i,p])); for (const p of pecas) ts.add(p.t); ts.forEach(t => this.sujo(t)); }
-  por(p) { const a = this.pecas.get(p.i); if (a && a.t !== p.t) this.sujo(a.t); this.pecas.set(p.i,p); this.sujo(p.t); }
-  tirar(i) { const a = this.pecas.get(i); if (a) { this.pecas.delete(i); this.sujo(a.t); } }
+  trocar(pecas) { this.esquece('tudo'); const ts = new Set(Object.keys(this.tipos)); this.pecas = new Map(pecas.map(p => [p.i,p])); for (const p of pecas) ts.add(p.t); ts.forEach(t => this.sujo(t)); }
+  por(p) { const a = this.pecas.get(p.i); this.esquece(p.t); if (a && a.t !== p.t) this.sujo(a.t); this.pecas.set(p.i,p); this.sujo(p.t); }
+  tirar(i) { const a = this.pecas.get(i); if (a) { this.esquece(a.t); this.pecas.delete(i); this.sujo(a.t); } }
   sujo(t) { (this.sujos ||= new Set()).add(t); this.acorda(); }
   refazer(t) {
     const L = [...this.pecas.values()].filter(p => p.t === t), G = this.geos(t); if (!G) { this.tipos[t] ||= { ms: [], L }; return; }
@@ -135,7 +137,7 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
     q.L = L; const m4 = new T.Matrix4(), c = new T.Color(), cat = CATALOGO[t];
     for (const m of q.ms) { m.count = L.length; const C = m.geometry.attributes.iCor, X = m.geometry.attributes.iTex; L.forEach((p,i) => { m.setMatrixAt(i, this.matriz(p,m4)); c.set(p.c || cat.cor || '#ffffff'); if (p.o && this.eMestre) c.lerp(new T.Color(.55,.12,1), .7); C.setXYZ(i,c.r,c.g,c.b); X.setX(i, p.a ?? cat.ac ?? -1); }); m.instanceMatrix.needsUpdate = C.needsUpdate = X.needsUpdate = true; m.boundingSphere = null; m.boundingBox = null; m.visible = L.length > 0; }
   }
-  mudou() { this.r.shadowMap.needsUpdate = true; this.velhoTeto = true; this.gradeP = null; this.acorda(4); this.focosVelhos = true; }
+  mudou() { this.r.shadowMap.needsUpdate = true; this.velhoTeto = true; this.acorda(4); this.focosVelhos = true; }
   juntarFocos() {
     this.focosVelhos = false; this.focos = [...this.luzesBase]; const v = V();
     for (const p of this.pecas.values()) { const l = CATALOGO[p.t]?.luz; if (!l || p.ap) continue; v.set(l[4]||0, l[3], 0).applyMatrix4(this.matriz(p)); this.focos.push({ x:v.x, y:v.y, z:v.z, cor: new T.Color(l[0]), al: l[1], f: l[2], pisca: p.pi, rua: p.t === 'poste' }); }
@@ -235,42 +237,31 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
     if (base && this.blocos.length) olha(L.intersectObjects(this.blocos.filter(b => !b.userData.longe), false), () => ({ q: 'base' }));
     if (!m) { const p = L.ray.intersectPlane(new T.Plane(V(0,1,0), -plano), V()); if (p && p.distanceTo(this.cam.position) < 400) m = { d: 0, ponto: p, q: 'chao' }; } return m;
   }
+  naTela(b) { const q = this.tela.getBoundingClientRect(), v = V(b.x,b.y,b.z).project(this.cam); return [q.left+(v.x+1)/2*q.width, q.top+(1-v.y)/2*q.height]; }
   noPlano(x, y, alt) { return this.mirar(x,y).ray.intersectPlane(new T.Plane(V(0,1,0), -alt), V()); }
   chaoEm(x, z, y) { const L = this.lancador; L.set(V(x, Math.min(y+1.1, this.u.uCorte.value), z), V(0,-1,0)); L.far = 30; let m = this.blocos.length ? -1e9 : 0; const O = [...this.blocos.filter(b => !b.userData.longe)]; for (const t in this.tipos) if (['piso','laje','escada','tapete','caixa','altar'].includes(t)) O.push(...this.tipos[t].ms.filter(k => k.count)); for (const h of L.intersectObjects(O,false)) { m = Math.max(m, h.point.y); break; } L.far = Infinity; return m < -1e8 ? y : m; }
 
-  fatia(cx, cz, y0, lado, portas, raio) {
-    const N = 192, cel = lado/N;
-    const rt = this.rtC ||= new T.WebGLRenderTarget(N,N,{ minFilter:T.NearestFilter, magFilter:T.NearestFilter }), cam = this.camC ||= new T.OrthographicCamera(), mat = this.matC ||= new T.MeshBasicMaterial({ color:0xffffff, side:T.DoubleSide, fog:false, toneMapped:false }), alto = 1.5, fundo = .4;
-    cam.left = -lado/2; cam.right = lado/2; cam.top = lado/2; cam.bottom = -lado/2; cam.near = 0; cam.far = alto-fundo; cam.position.set(cx,y0+alto,cz); cam.up.set(0,0,-1); cam.lookAt(cx,y0,cz); cam.updateMatrixWorld(true);
-    const some = [this.chao,this.domo,this.gotas,this.malha,this.marcas,this.fantasma,this.fita,this.trilhaG].filter(o => o?.visible), baixos = new Set(['piso','tapete','sangue','ritual','laje','telhado','mato','lampada','alarme','neon','batente','quadro','fita','vela']); for (const m of this.blocos) if (m.userData.longe && m.visible) some.push(m); for (const t in this.tipos) if (baixos.has(t)) this.tipos[t].ms.forEach(m => m.visible && some.push(m)); for (const q of this.bonecos.values()) if (q.g.visible) some.push(q.g); some.forEach(o => o.visible = false);
-    const tirei = []; for (const m of this.tipos.porta?.ms || []) this.tipos.porta.L.forEach((p,i) => { if (portas.has(p.i)) { const k = new T.Matrix4(); m.getMatrixAt(i,k); tirei.push([m,i,k]); m.setMatrixAt(i, new T.Matrix4().makeScale(0,0,0)); m.instanceMatrix.needsUpdate = true; } });
-    const bg = this.s.background, fg = this.s.fog, sm = this.r.shadowMap.needsUpdate, tm = this.r.toneMapping, G = new Uint8Array(N*N), px = new Uint8Array(N*N*4); this.s.background = null; this.s.fog = null; this.s.overrideMaterial = mat; this.r.shadowMap.needsUpdate = false; this.r.toneMapping = T.NoToneMapping; this.r.setRenderTarget(rt); this.r.setClearColor(0,1);
-    for (const [sx,sy] of [[.16,0],[0,.16]]) { cam.updateProjectionMatrix(); cam.projectionMatrix.multiply(new T.Matrix4().set(1,0,sx,sx*.55, 0,1,sy,sy*.55, 0,0,1,0, 0,0,0,1)); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); this.r.clear(); this.r.render(this.s, cam); this.r.readRenderTargetPixels(rt,0,0,N,N,px); for (let i = 0; i < G.length; i++) if (px[i*4] > 40) G[i] = 1; }
-    this.r.setRenderTarget(null); this.s.background = bg; this.s.fog = fg; this.s.overrideMaterial = null; this.r.shadowMap.needsUpdate = sm; this.r.toneMapping = tm; some.forEach(o => o.visible = true); tirei.forEach(([m,i,k]) => { m.setMatrixAt(i,k); m.instanceMatrix.needsUpdate = true; });
-    const R = Math.max(1, Math.round(raio/cel)), B = new Uint8Array(N*N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (G[y*N+x]) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i*i+j*j <= R*R+.5) { const X = x+i, Y = y+j; if (X >= 0 && Y >= 0 && X < N && Y < N) B[Y*N+X] = 1; } return B;
-  }
-  /* primeira pessoa: o lugar está livre? a grade em volta é refeita só quando a pessoa sai dela, muda de altura ou algo no mapa muda */
-  livre(x, z, y) { let g = this.gradeP; if (!g || Math.abs(x-g.x) > 7 || Math.abs(z-g.z) > 7 || Math.abs(y-g.y) > .3) g = this.gradeP = { x, z, y, B: this.fatia(x, z, y, 22, new Set(), .17) }; const N = 192, e = 22/N, i = Math.floor((x-g.x)/e+N/2), j = Math.floor((g.z-z)/e+N/2); return !g.B[j*N+i]; }
+  /* quem não segura ninguém em pé nem barra a passagem */
+  pisos() { return this.solo ||= new Chao({ plano: () => !this.blocos.length,
+    base: () => this.blocos.filter(b => !b.userData.longe).map(b => ({ pos:b.geometry.attributes.position.array, idx:b.geometry.index.array })),
+    pecas: () => this.listaP ||= [...this.pecas.values()].flatMap(p => { if (NADA.has(p.t)) return []; const M = this.matriz(p), cx = this.caixaTipo(p.t).clone().applyMatrix4(M); return (this.geos(p.t) || []).map(({ geo:g }) => ({ pos:g.attributes.position.array, idx:g.index?.array || [...Array(g.attributes.position.count).keys()], m:M.elements, cx:[cx.min.x,cx.min.z,cx.max.x,cx.max.z] })); }),
+    portas: () => this.fechadas ||= [...this.pecas.values()].filter(p => p.t === 'porta' && !p.ab) }); }
+  esquece(t) { this.fechadas = null; if (t !== 'porta') { this.listaP = null; this.solo?.limpar(t === 'base'); } }
+  pisa(x, z, y) { return this.pisos().pisa(x, z, y); }
+  piso(x, z, y) { return this.pisos().piso(x, z, y); }
+  segue(a, x, z) { return this.pisos().segue(a, x, z); }
+  passa(a, x, z) { return this.pisos().passa(a, x, z); }
   olhos(i, mover) { /* entra (id) ou sai (null) da primeira pessoa */
-    const v = this.bonecos.get(this.pp?.i); if (v) v.g.visible = v.d.y < this.u.uCorte.value; this.pp = i ? { i, mover } : null; this.gradeP = null; this.voo = null; this.imp?.set(0,0,0); this.andar.set(0,0,0); this.oX = this.oY = 0; this.cam.fov = i ? 64 : 48; this.cam.near = i ? .07 : .15; this.cam.updateProjectionMatrix(); this.ctl.enabled = !i; if (i) { const b = this.bonecos.get(i), r = b.d.r || 0; b.g.visible = false; this.cam.position.copy(b.g.position); this.cam.position.y += 1.62*(b.d.e||1); this.ctl.target.copy(this.cam.position).add(V(Math.sin(r)*4,0,Math.cos(r)*4)); } this.acorda(20);
+    const v = this.bonecos.get(this.pp?.i); if (v) v.g.visible = v.d.y < this.u.uCorte.value; this.pp = i ? { i, mover } : null; this.voo = null; this.imp?.set(0,0,0); this.andar.set(0,0,0); this.oX = this.oY = 0; this.cam.fov = i ? 64 : 48; this.cam.near = i ? .07 : .15; this.cam.updateProjectionMatrix(); this.ctl.enabled = !i; if (i) { const b = this.bonecos.get(i), r = b.d.r || 0; b.g.visible = false; this.cam.position.copy(b.g.position); this.cam.position.y += 1.62*(b.d.e||1); this.ctl.target.copy(this.cam.position).add(V(Math.sin(r)*4,0,Math.cos(r)*4)); } this.acorda(20);
   }
   frente() { const a = this.ctl.target, c = this.cam.position; return Math.atan2(a.x-c.x, a.z-c.z); }
   andarPP(dt) {
     const p = this.pp, b = this.bonecos.get(p.i); if (!b) return; b.g.visible = false; const q = this.rumo, v = this.andar, alvo = V(), g = this.frente(); if (q && (q.f || q.l)) { const h = Math.hypot(q.f,q.l), k = (this.corre ? 5.2 : 2.7)*Math.min(1,h)/h; alvo.set(Math.sin(g)*q.f-Math.cos(g)*q.l, 0, Math.cos(g)*q.f+Math.sin(g)*q.l).multiplyScalar(k); } v.lerp(alvo, 1-Math.exp(-dt*10)); if (v.lengthSq() < 1e-3) v.set(0,0,0); p.mover(v.x*dt, v.z*dt, g);
-    const vel = v.length(), o = b.g.position; p.fase = (p.fase||0)+vel*dt*2.6; p.bal = (p.bal||0)+(Math.min(1,vel/2.5)-(p.bal||0))*(1-Math.exp(-dt*8)); const s = V(o.x, o.y+1.62*(b.d.e||1)+Math.sin(p.fase*2)*.028*p.bal*Math.min(1,this.viva), o.z), d = this.ctl.target.clone().sub(this.cam.position); this.cam.position.copy(s); this.ctl.target.copy(s).add(d); this.acorda();
+    this.pisos().adianta(b.d.x, b.d.z); const vel = v.length(), o = b.g.position; p.fase = (p.fase||0)+vel*dt*2.6; p.bal = (p.bal||0)+(Math.min(1,vel/2.5)-(p.bal||0))*(1-Math.exp(-dt*8)); const sy = p.y = p.y === undefined || Math.abs(o.y-p.y) > 1.2 ? o.y : p.y+(o.y-p.y)*(1-Math.exp(-dt*11)), s = V(o.x, sy+1.62*(b.d.e||1)+Math.sin(p.fase*2)*.028*p.bal*Math.min(1,this.viva), o.z), d = this.ctl.target.clone().sub(this.cam.position); this.cam.position.copy(s); this.ctl.target.copy(s).add(d); this.acorda();
   }
 
-  /* ---------- caminho em volta das paredes ----------
-     Desenha de cima só a fatia entre o joelho e o ombro do boneco, inclinada para as paredes aparecerem; o que pinta é obstáculo. */
-  caminho(a, b, portas = new Set()) {
-    if (Math.abs(a.y-b.y) > 1) return [b]; const N = 192, dist = Math.hypot(a.x-b.x,a.z-b.z), lado = Math.min(90, Math.max(18, dist*1.35+12)), cel = lado/N, cx = (a.x+b.x)/2, cz = (a.z+b.z)/2, y0 = Math.min(a.y,b.y); if (dist > lado) return [b]; const B = this.fatia(cx,cz,y0,lado,portas,.2);
-    const cl = p => [Math.max(0,Math.min(N-1,Math.floor((p.x-cx)/cel+N/2))), Math.max(0,Math.min(N-1,Math.floor((cz-p.z)/cel+N/2)))], solto = ([x,y],m) => { for (let k = 0; k <= m; k++) for (let j = -k; j <= k; j++) for (let i = -k; i <= k; i++) if (Math.max(Math.abs(i),Math.abs(j)) === k) { const X = x+i, Y = y+j; if (X >= 0 && Y >= 0 && X < N && Y < N && !B[Y*N+X]) return [X,Y]; } return null; }, S = solto(cl(a), Math.ceil(.9/cel)), E = solto(cl(b), Math.ceil(1.1/cel)); if (!S || !E) return null;
-    const reta = (x,y,X,Y) => { const n = Math.max(Math.abs(X-x),Math.abs(Y-y))*2 || 1; for (let i = 0; i <= n; i++) if (B[Math.round(y+(Y-y)*i/n)*N+Math.round(x+(X-x)*i/n)]) return false; return true; }, mundo = (x,y) => ({ x:cx+(x+.5-N/2)*cel, y:y0, z:cz-(y+.5-N/2)*cel }), certo = cl(b)[0] === E[0] && cl(b)[1] === E[1];
-    const fim = certo ? { x:b.x, y:b.y, z:b.z } : mundo(...E); if (reta(...S,...E)) return [fim];
-    const cu = new Float32Array(N*N).fill(1e9), de = new Int32Array(N*N).fill(-1), H = [], h = (x,y) => Math.hypot(x-E[0],y-E[1]), poe = (f,i) => { H.push([f,i]); let k = H.length-1; while (k) { const p = k-1>>1; if (H[p][0] <= H[k][0]) break; [H[p],H[k]] = [H[k],H[p]]; k = p; } }, tira = () => { const t = H[0], u = H.pop(); if (H.length) { H[0] = u; let k = 0; for (;;) { let m = k*2+1; if (m >= H.length) break; if (m+1 < H.length && H[m+1][0] < H[m][0]) m++; if (H[k][0] <= H[m][0]) break; [H[m],H[k]] = [H[k],H[m]]; k = m; } } return t; }, s0 = S[1]*N+S[0], e0 = E[1]*N+E[0]; cu[s0] = 0; poe(h(...S), s0);
-    while (H.length) { const [f,i] = tira(), x = i%N, y = i/N|0; if (i === e0) break; if (f > cu[i]+h(x,y)+1e-3) continue; for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { if (!j && !k) continue; const X = x+k, Y = y+j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const q = Y*N+X; if (B[q] || j && k && (B[y*N+X] || B[Y*N+x])) continue; const g = cu[i]+(j && k ? 1.4142 : 1); if (g < cu[q]-1e-6) { cu[q] = g; de[q] = i; poe(g+h(X,Y), q); } } }
-    if (de[e0] < 0) return null; const P = []; for (let i = e0; i >= 0; i = de[i]) P.push([i%N, i/N|0]); P.reverse(); const O = []; let k = 0; while (k < P.length-1) { let m = P.length-1; while (m > k+1 && !reta(...P[k],...P[m])) m--; O.push(P[m]); k = m; } return [...O.slice(0,-1).map(q => mundo(...q)), fim];
-  }
+  /* ---------- caminho andando: portas = as que podem ser abertas ---------- */
+  caminho(a, b, portas = new Set(), limite) { if (Math.hypot(a.x-b.x,a.z-b.z) > 120) return null; return this.pisos().caminho(a, b, [...this.pecas.values()].filter(p => p.t === 'porta' && !p.ab && !portas.has(p.i)), limite); }
   trilha(L) { if (this.trilhaG) { this.s.remove(this.trilhaG); this.trilhaG.traverse(o => o.geometry?.dispose()); this.trilhaG = null; this.acorda(); } if (!L.length) return; const g = this.trilhaG = new T.Group(); this.matTr ||= new T.LineDashedMaterial({ color:0xffd27a, dashSize:.22, gapSize:.16, transparent:true, opacity:.85, depthTest:false }); for (const P of L) { const l = new T.Line(new T.BufferGeometry().setFromPoints(P.map(p => V(p.x,p.y+.06,p.z))), this.matTr); l.computeLineDistances(); l.renderOrder = 7; g.add(l); } this.s.add(g); this.acorda(); }
 
   /* ---------- marcas ---------- */
@@ -306,8 +297,8 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
     if (this.quadros <= 0 && this.viva <= 0 && !chove && !this.sujos?.size) { this.t0 = t; return; } this.t0 = t; this.quadros--; this.u.uT.value = (this.u.uT.value + dt) % 1000;
     if (this.voo) { const v = this.voo, k = Math.min(1,(performance.now()-v.t0)/v.t), e = k*k*(3-2*k); this.ctl.target.lerpVectors(v.a0,v.a1,e); this.cam.position.lerpVectors(v.p0,v.p1,e); this.acorda(); if (k === 1) this.voo = null; }
     if (this.redim) this.ajustar(); this.preparar(); const giro = Math.atan2(this.cam.position.x-this.ctl.target.x, this.cam.position.z-this.ctl.target.z);
-    for (const b of this.bonecos.values()) { const p = b.g.position; if (p.distanceToSquared(b.alvo) > 1e-5) { const de = p.clone(), dd = p.distanceTo(b.alvo); if (b.rem && dd < 4) p.lerp(b.alvo, Math.min(1, b.rem*dt/dd)); else p.lerp(b.alvo, 1-Math.exp(-dt*16)); b.an2 = (b.an2||0)*.8+Math.hypot(p.x-de.x,p.z-de.z)/Math.max(dt,.004)*.2; this.acorda(); if (this.alta) this.r.shadowMap.needsUpdate = true; } const az = Math.atan2(this.cam.position.x-p.x, this.cam.position.z-p.z), dr = b.d.r || 0; if (b.bico) b.bico.rotation.y = dr; if (b.an2 > .02 && p.distanceToSquared(b.alvo) <= 1e-5) b.an2 *= .8; if (b.fig) { b.fy ??= b.fig.position.y; const pa = Math.min(1,(b.an2||0)/1.6); b.fase = (b.fase||0)+Math.min(4,b.an2||0)*dt*3.1; b.fig.position.y = b.fy+Math.abs(Math.sin(b.fase))*.075*pa; b.fig.rotation.z = Math.sin(b.fase)*.04*pa; if (pa > .02) this.acorda(); b.fig.rotation.y = giro; const vira = b.tras && Math.cos(az-dr) < 0, q = vira ? b.tras : b.frente; if (b.fig.material.map !== q) { b.fig.material.map = q; b.fig.scale.x = vira ? b.wt : 1; if (b.fig.customDepthMaterial) b.fig.customDepthMaterial.map = q; } } }
-    const n = performance.now(); for (const m of this.marcas.children.slice()) if (m.userData.ate) { const k = (m.userData.ate-n)/2600; if (k <= 0) { this.marcas.remove(m); m.geometry.dispose(); m.material.dispose(); } else { m.material.opacity = k; m.scale.setScalar(1 + ((1-k)*4 % 1)*1.4); } }
+    for (const b of this.bonecos.values()) { const p = b.g.position; if (p.distanceToSquared(b.alvo) > 1e-5) { const de = p.clone(), dd = p.distanceTo(b.alvo); if (b.rem && dd < 4) p.lerp(b.alvo, Math.min(1, b.rem*dt/dd)); else p.lerp(b.alvo, 1-Math.exp(-dt*16)); b.an2 = (b.an2||0)*.8+Math.hypot(p.x-de.x,p.z-de.z)/Math.max(dt,.004)*.2; this.acorda(); if (this.alta && b.g.visible) this.sombraV = true; } const az = Math.atan2(this.cam.position.x-p.x, this.cam.position.z-p.z), dr = b.d.r || 0; if (b.bico) b.bico.rotation.y = dr; if (b.an2 > .02 && p.distanceToSquared(b.alvo) <= 1e-5) b.an2 *= .8; if (b.fig) { b.fy ??= b.fig.position.y; const pa = Math.min(1,(b.an2||0)/1.6); b.fase = (b.fase||0)+Math.min(4,b.an2||0)*dt*3.1; b.fig.position.y = b.fy+Math.abs(Math.sin(b.fase))*.075*pa; b.fig.rotation.z = Math.sin(b.fase)*.04*pa; if (pa > .02) this.acorda(); b.fig.rotation.y = giro; const vira = b.tras && Math.cos(az-dr) < 0, q = vira ? b.tras : b.frente; if (b.fig.material.map !== q) { b.fig.material.map = q; b.fig.scale.x = vira ? b.wt : 1; if (b.fig.customDepthMaterial) b.fig.customDepthMaterial.map = q; } } }
+    const n = performance.now(); if (this.sombraV && n-(this.sombraT||0) > 70) { this.sombraV = false; this.sombraT = n; this.r.shadowMap.needsUpdate = true; } if (this.sombraV) this.acorda(); for (const m of this.marcas.children.slice()) if (m.userData.ate) { const k = (m.userData.ate-n)/2600; if (k <= 0) { this.marcas.remove(m); m.geometry.dispose(); m.material.dispose(); } else { m.material.opacity = k; m.scale.setScalar(1 + ((1-k)*4 % 1)*1.4); } }
     let q = 0; if (this.clarao) { const s = n-this.clarao; q = s < 90 ? 1 : s < 170 ? .15 : s < 260 ? .8 : Math.max(0, .5-(s-260)/900); if (s > 750) this.clarao = 0; else this.acorda(); } this.sol.intensity = this.solF + q*7; this.r.toneMappingExposure = (this.clarear ? 2.6 : 1.15 + .5*(this.dia||0)) + q*.5;
     this.pontos.forEach((p,i) => { if (p.userData.l?.pisca) { p.intensity = (p.userData.f ?? 0)*(Math.sin(n*.013+i)*Math.sin(n*.031) > .45 ? .15 : 1); this.acorda(); } });
     this.domo.position.copy(this.cam.position); this.matCeu.uniforms.uTc.value = (this.matCeu.uniforms.uTc.value+dt)%3600; this.matCeu.uniforms.uRaio.value = q; const sai = this.balanco(dt); this.r.render(this.s, this.cam); sai?.(); this.regular(dt*1000);
