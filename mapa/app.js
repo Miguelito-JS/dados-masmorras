@@ -1,5 +1,5 @@
 /* Mapa 3D ao vivo: menu, editor do mestre, solo e sessão com os jogadores. */
-import { Cena } from './cena.js?v=22';
+import { Cena } from './cena.js?v=23';
 import { CATALOGO, GRUPOS, ACAB } from './pecas.js?v=4';
 import { BASES, PRONTOS } from './prontos.js?v=4';
 import { Rede, uid, de64 } from './rede.js?v=8';
