@@ -1,12 +1,12 @@
 /* Motor 3D do mapa: junta tudo em poucos blocos de desenho para rodar em celular e PC fraco. */
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CATALOGO, pintarTexturas } from './pecas.js?v=2';
+import { CATALOGO, pintarTexturas } from './pecas.js?v=3';
 import { Chao } from './andar.js?v=13';
 import { acharAberturas, soltasNaRegiao, montarVao, movimento } from './aberturas.js?v=2';
 import { acharFolhas, acharJanelas, cabeNaFolha } from './folhas.js?v=2';
 
-const NADA = new Set(['porta','sangue','ritual','mato','lampada','alarme','neon','batente','quadro','fita','vela','telhado','correntes']);
+const NADA = new Set(['porta','sangue','ritual','mato','lampada','alarme','neon','batente','quadro','fita','vela','telhado','correntes','som']);
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z), TUDO = 1e6;
 /* hora: céu, luz do céu, força, sol ou lua, força, densidade da névoa */
 const HORAS = [[0,0x0d111f,0x5a689c,2.3,0xa4b6ea,1.9,.011],[5,0x171a2c,0x5e699a,2.2,0x9cace0,1.8,.011],[6.5,0x8a6a62,0x9a8790,1.7,0xffb27e,1.7,.009],[9,0xa9b6bd,0xaab8c4,1.7,0xffeacb,2.3,.005],[13,0xb4c2ca,0xb9c6d0,1.9,0xfff4e0,2.6,.004],[16.5,0xb3a48f,0xb0a596,1.6,0xffd9a0,2.3,.005],[18.2,0x7a4a42,0x80656e,1.7,0xff8a4c,1.6,.008],[19.5,0x1a1628,0x5f5f90,2.1,0xa0a8dc,1.7,.01],[24,0x0d111f,0x5a689c,2.3,0xa4b6ea,1.9,.011]];
@@ -24,7 +24,7 @@ export class Cena {
     this.cam = new T.PerspectiveCamera(48, 1, .15, 900); this.cam.position.set(12,14,16);
     const c = this.ctl = new OrbitControls(this.cam, tela); c.enableDamping = true; c.dampingFactor = .085; c.maxPolarAngle = 3.02; c.minPolarAngle = .1; c.minDistance = 1.5; c.maxDistance = 160; c.zoomToCursor = true; c.screenSpacePanning = false;
     c.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.ROTATE, RIGHT: T.MOUSE.PAN }; c.addEventListener('change', () => this.acorda());
-    this.nada = new T.DataTexture(new Uint8Array([255,255,255,255]),1,1); this.nada.needsUpdate = true; this.u = { uCorte: { value: TUDO }, uAlvo: { value: V() }, uT: { value: 0 }, uNeve: { value: 0 }, uMolha: { value: 0 }, uTetoF: { value: this.nada }, uCT: { value: V(0,-999,0) } };
+    this.nada = new T.DataTexture(new Uint8Array([255,255,255,255]),1,1); this.nada.needsUpdate = true; this.u = { uCorte: { value: TUDO }, uAlvo: { value: V() }, uLz: { value: 1 }, uT: { value: 0 }, uNeve: { value: 0 }, uMolha: { value: 0 }, uTetoF: { value: this.nada }, uCT: { value: V(0,-999,0) } };
     this.hemi = new T.HemisphereLight(0xffffff, 0x2a2420, 1); this.sol = new T.DirectionalLight(0xffffff, 1); this.s.add(this.hemi, this.sol, this.sol.target);
     if (alta) { this.sol.castShadow = true; const q = this.sol.shadow; q.mapSize.set(2048,2048); Object.assign(q.camera, { left:-42, right:42, top:42, bottom:-42, near:1, far:170 }); q.bias = -.0006; q.normalBias = .05; }
     this.nLuz = alta ? 8 : 4; this.pontos = Array.from({ length: this.nLuz }, () => { const l = new T.PointLight(0xffffff, 0, 8, 1.6); this.s.add(l); return l; });
@@ -63,7 +63,7 @@ varying vec4 vC; varying vec2 vU; varying float vE; flat varying float vL; varyi
 vec4 w4 = vec4(transformed, 1.); vC = vec4(pow(aCor.rgb, vec3(2.2)), aCor.a); vL = aLe.x; vE = aLe.y / 255.;
 ${proc ? `vec3 esc = vec3(1.);
 #ifdef USE_INSTANCING
-esc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vC.rgb *= mix(vec3(1.), iCor, aCor.a); if (aCor.a > .5 && iTex >= 0. && vL > .5) vL = iTex;
+esc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vC.rgb *= mix(vec3(1.), iCor, aCor.a); if (iTex < -1.5) { vE *= .04; vC.rgb *= .5; } else if (aCor.a > .5 && iTex >= 0. && vL > .5) vL = iTex;
 #endif
 vec3 pp = position * esc, an = abs(normal); vU = (an.y > .6 ? pp.xz : an.x > an.z ? pp.zy : pp.xy) * .5; vC.a = 1.;` : `vU = aUv;
 #ifdef USE_INSTANCING
@@ -78,13 +78,13 @@ nW = mat3(instanceMatrix) * nW;
 #endif
 vCima = normalize(nW).y;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-precision highp sampler2DArray; uniform sampler2DArray tArr; uniform float uCorte, uNeve, uMolha; uniform vec3 uAlvo, uCT; uniform sampler2D uTetoF; varying float vCima;
+precision highp sampler2DArray; uniform sampler2DArray tArr; uniform float uCorte, uNeve, uMolha, uLz; uniform vec3 uAlvo, uCT; uniform sampler2D uTetoF; varying float vCima;
 varying vec4 vC; varying vec2 vU; varying float vE; flat varying float vL; varying vec3 vW;`)
       .replace('#include <map_fragment>', `if (vW.y > uCorte && distance(vW.xz, uAlvo.xz) < 70.) discard;
 vec4 tx = texture(tArr, vec3(vU, floor(vL + .5))); ${g === 1 ? 'if (tx.a < .45) discard;' : ''}
 diffuseColor.rgb = tx.rgb * vC.rgb; diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3,.59,.11))), diffuseColor.rgb, .74);
 ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-uCT.x)/64.+.5, .5-(vW.z-uCT.z)/64.); float fora = 1.; if (uCT.y > 0. && min(tt.x,tt.y) > 0. && max(tt.x,tt.y) < 1.) fora = smoothstep(uCT.y-texture2D(uTetoF,tt).r*60.-.75, uCT.y-texture2D(uTetoF,tt).r*60.-.25, vW.y); diffuseColor.rgb *= 1.-uMolha*fora*.38*smoothstep(-.2,.7,vCima); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80,.85,.92), clamp(uNeve*1.5,0.,1.)*fora*smoothstep(.35,.8,vCima+(tx.g-.6)*.6)); }`} ${g === 2 ? 'diffuseColor.a = tx.a * vC.a;' : ''}`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vE * 1.6;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vE * 1.6 * (vE > .97 ? uLz : 1.);');
       if (this.alta) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { float hh = tx.g * ${proc ? '.035' : '.012'}; vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition); vec3 R1 = cross(dy, normal), R2 = cross(normal, dx); float de = dot(dx, R1) * faceDirection; vec3 gr = sign(de) * (dFdx(hh) * R1 + dFdy(hh) * R2); normal = normalize(abs(de) * normal - gr * smoothstep(40., 8., length(vViewPosition))); }`);
     };
@@ -226,11 +226,11 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
   sujo(t) { (this.sujos ||= new Set()).add(t); this.acorda(); }
   refazer(t) {
     if (t === 'solto') return this.refazerSoltos();
-    const L = [...this.pecas.values()].filter(p => p.t === t), G = this.geos(t); if (!G) { this.tipos[t] ||= { ms: [], L }; return; }
+    const L = [...this.pecas.values()].filter(p => p.t === t && (t !== 'som' || this.eMestre && this.verSom)), G = this.geos(t); if (!G) { this.tipos[t] ||= { ms: [], L }; return; }
     let q = this.tipos[t]; if (!q || !q.ms.length || q.cap < L.length || q.cap > L.length*4+32) { q?.ms.forEach(m => { this.s.remove(m); m.geometry.dispose(); m.dispose(); });
       const cap = Math.max(8, Math.ceil(L.length*1.5)); q = this.tipos[t] = { cap, ms: G.map(g => { const geo = new T.BufferGeometry(); for (const k in g.geo.attributes) geo.setAttribute(k, g.geo.attributes[k]); geo.setIndex(g.geo.index); geo.boundingSphere = g.geo.boundingSphere; geo.setAttribute('iCor', new T.InstancedBufferAttribute(new Float32Array(cap*3),3)); geo.setAttribute('iTex', new T.InstancedBufferAttribute(new Float32Array(cap),1)); const m = new T.InstancedMesh(geo, g.mat, cap); m.castShadow = m.receiveShadow = true; m.userData.t = t; this.s.add(m); return m; }) }; }
     q.L = L; const m4 = new T.Matrix4(), c = new T.Color(), cat = CATALOGO[t];
-    for (const m of q.ms) { m.count = L.length; const C = m.geometry.attributes.iCor, X = m.geometry.attributes.iTex; L.forEach((p,i) => { m.setMatrixAt(i, this.matriz(p,m4)); c.set(p.c || cat.cor || '#ffffff'); if (p.o && this.eMestre) c.lerp(new T.Color(.55,.12,1), .7); C.setXYZ(i,c.r,c.g,c.b); X.setX(i, p.a ?? cat.ac ?? -1); }); m.instanceMatrix.needsUpdate = C.needsUpdate = X.needsUpdate = true; m.boundingSphere = null; m.boundingBox = null; m.visible = L.length > 0; }
+    for (const m of q.ms) { m.count = L.length; const C = m.geometry.attributes.iCor, X = m.geometry.attributes.iTex; L.forEach((p,i) => { m.setMatrixAt(i, this.matriz(p,m4)); c.set(p.c || cat.cor || '#ffffff'); if (p.o && this.eMestre) c.lerp(new T.Color(.55,.12,1), .7); C.setXYZ(i,c.r,c.g,c.b); X.setX(i, p.ap && cat.luz ? -2 : p.a ?? cat.ac ?? -1); }); m.instanceMatrix.needsUpdate = C.needsUpdate = X.needsUpdate = true; m.boundingSphere = null; m.boundingBox = null; m.visible = L.length > 0; }
   }
   mudou() { this.r.shadowMap.needsUpdate = true; this.velhoTeto = true; this.acorda(4); this.focosVelhos = true; }
   juntarFocos() {
@@ -240,7 +240,7 @@ ${g === 2 ? '' : `if (uNeve + uMolha > .01 && vE < .05) { vec2 tt = vec2((vW.x-u
   luzes() {
     const a = this.ctl.target, b = V().lerpVectors(a, this.cam.position, .15), L = [...this.focos]; for (const t of this.bonecos.values()) if (t.d.l && (t.g.visible || t.d.i === this.pp?.i)) L.push({ b:'t'+t.d.i, x:t.g.position.x, y:t.g.position.y+1.5, z:t.g.position.z, cor: new T.Color('#ffe3b0'), al: 9, f: 3.6, d: -6 });
     for (const l of L) l.q = Math.hypot(l.x-b.x, (l.y-b.y)*1.5, l.z-b.z) + (l.d||0) + (l.y > this.u.uCorte.value + 1.5 ? 12 : 0); L.sort((x,y) => x.q-y.q); const quer = L.filter(l => l.q <= 60).slice(0, this.nLuz), ch = l => l.b || l.x.toFixed(1)+l.y.toFixed(1)+l.z.toFixed(1), tem = new Set(this.pontos.map(p => p.userData.k)), fila = quer.filter(l => !tem.has(ch(l))), vale = new Map(quer.map(l => [ch(l),l])), k = this.semPasso ? 1 : .14;
-    this.pontos.forEach(p => { let l = vale.get(p.userData.k); if (!l && (p.intensity < .06 || k === 1) && fila.length) { l = fila.shift(); p.userData.k = ch(l); p.intensity = k === 1 ? 1 : 0; } p.userData.l = l || null; const f = l ? l.f*3.2*(l.rua ? this.noite : 1) : 0; if (l) { p.position.set(l.x,l.y,l.z); p.color.copy(l.cor); p.distance = l.al; } if (Math.abs(p.intensity-f) > .02) { p.intensity += (f-p.intensity)*k; this.acorda(); } else { p.intensity = f; if (!l) p.userData.k = null; } p.userData.f = p.intensity; });
+    this.pontos.forEach(p => { if (p.userData.f !== undefined) p.intensity = p.userData.f; let l = vale.get(p.userData.k); if (!l && (p.intensity < .06 || k === 1) && fila.length) { l = fila.shift(); p.userData.k = ch(l); p.intensity = k === 1 ? 1 : 0; } p.userData.l = l || null; const f = l ? l.f*3.2*(l.rua ? this.noite : 1) : 0; if (l) { p.position.set(l.x,l.y,l.z); p.color.copy(l.cor); p.distance = l.al; } if (Math.abs(p.intensity-f) > .02) { p.intensity += (f-p.intensity)*k; this.acorda(); } else { p.intensity = f; if (!l) p.userData.k = null; } p.userData.f = p.intensity; });
   }
 
   /* ---------- bonecos: PNG em pé, de corpo inteiro ou busto ---------- */
@@ -278,12 +278,12 @@ void main() {`).replace('#include <map_fragment>', `vec2 uvP = vMapUv; vec4 pele
   /* ---------- clima ---------- */
   /* o alvo é o que o mestre pediu; a cena chega nele aos poucos, sem salto */
   clima(c, ja) {
-    this.cl = c; this.clarear = !!c.claro; const n = (k, p = 0) => Number.isFinite(c[k]) ? c[k] : p; this.alvo = { hora: ((n('hora',21)%24)+24)%24, chuva: n('chuva'), nevoa: n('nevoa',.2), nuvem: n('nuvem', n('chuva')*.8), neve: n('neve'), areia: n('areia'), vento: n('vento',.2), tomF: n('tomF') }; this.passaH = n('vel');
-    if (c.tom) (this.tom ||= new T.Color()).set(c.tom); if (!this.at || ja) { this.at = { ...this.alvo }; this.u.uNeve.value = this.at.neve; this.u.uMolha.value = this.at.chuva; } this.mudando = true; this.aplicarClima(); this.acorda(4);
+    this.cl = c; this.clarear = !!c.claro; const n = (k, p = 0) => Number.isFinite(c[k]) ? c[k] : p; this.alvo = { hora: ((n('hora',21)%24)+24)%24, chuva: n('chuva'), nevoa: n('nevoa',.2), nuvem: n('nuvem', n('chuva')*.8), neve: n('neve'), areia: n('areia'), vento: n('vento',.2), tomF: n('tomF'), agua: n('agua') }; this.luzM = c.luz|0; this.passaH = n('vel');
+    if (c.tom) (this.tom ||= new T.Color()).set(c.tom); if (!this.at || ja) { this.at = { ...this.alvo }; this.u.uNeve.value = this.at.neve; this.u.uMolha.value = this.at.chuva; } this.at.agua ??= 0; this.mudando = true; this.aplicarClima(); this.acorda(4);
   }
   andarClima(dt) {
     if (this.passaH) this.alvo.hora = (this.alvo.hora + this.passaH*dt/60)%24; else if (!this.mudando) return; const k = 1-Math.exp(-dt*1.5); let resta = 0;
-    for (const q in this.alvo) { let d = this.alvo[q]-this.at[q]; if (q === 'hora') { if (d > 12) d -= 24; if (d < -12) d += 24; this.at.hora = (this.at.hora + d*(1-Math.exp(-dt*(Math.abs(d) > 1 ? 1.5 : 3))) + 24)%24; } else this.at[q] += d*k; resta = Math.max(resta, Math.abs(d)); }
+    for (const q in this.alvo) { let d = this.alvo[q]-this.at[q]; if (q === 'hora') { if (d > 12) d -= 24; if (d < -12) d += 24; this.at.hora = (this.at.hora + d*(1-Math.exp(-dt*(Math.abs(d) > 1 ? 1.5 : 3))) + 24)%24; } else if (q === 'agua') this.at.agua += Math.sign(d)*Math.min(Math.abs(d), dt*.045); else this.at[q] += d*k; resta = Math.max(resta, Math.abs(d)); }
     const U = this.u; U.uNeve.value += (this.at.neve-U.uNeve.value)*(1-Math.exp(-dt*.35)); U.uMolha.value += (this.at.chuva-U.uMolha.value)*(1-Math.exp(-dt*(this.at.chuva > U.uMolha.value ? .6 : .12))); this.mudando = resta > .002 || Math.abs(this.at.neve-U.uNeve.value) > .004 || Math.abs(this.at.chuva-U.uMolha.value) > .004; if (!this.mudando) { this.at = { ...this.alvo }; } this.aplicarClima(); this.acorda();
   }
   aplicarClima() {
@@ -291,11 +291,39 @@ void main() {`).replace('#include <map_fragment>', `vec2 uvP = vMapUv; vec4 pele
     this.dia = dia; this.noite = 1-Math.max(0, Math.min(1, dia*1.6-.35))*(1-fecha*.5); const ceu = mix(1), escuro = 1-dia; ceu.lerp(new T.Color(0x59636d).lerp(new T.Color(0x0e121b), escuro), fecha*.85); if (c.neve > 0) ceu.lerp(new T.Color(0xaab4c0).lerp(new T.Color(0x232a3a), escuro), c.neve*.5); if (c.areia > 0) ceu.lerp(new T.Color(0xa67844).lerp(new T.Color(0x2c1e12), escuro), c.areia*.9);
     if (this.tom && c.tomF > 0) ceu.lerp(this.tom.clone().multiplyScalar(.25+.6*dia), c.tomF*.6);
     this.s.background.copy(ceu); this.s.fog.color.copy(ceu); this.s.fog.density = num(6)*(.35 + c.nevoa*3.6) + c.chuva*.004 + c.neve*.009 + c.areia*.034;
-    this.hemi.color.copy(mix(2)); this.hemi.intensity = num(3)*(1-fecha*.15); this.sol.color.copy(mix(4)); this.sol.intensity = this.solF = num(5)*(1-fecha*.75); if (this.tom && c.tomF > 0) { this.hemi.color.lerp(this.tom, c.tomF*.55); this.sol.color.lerp(this.tom, c.tomF*.45); }
+    this.hemi.color.copy(mix(2)); this.hemi.intensity = this.hemiB = num(3)*(1-fecha*.15)*(this.cl.amb || 1); this.sol.color.copy(mix(4)); this.sol.intensity = this.solF = num(5)*(1-fecha*.75); if (this.tom && c.tomF > 0) { this.hemi.color.lerp(this.tom, c.tomF*.55); this.sol.color.lerp(this.tom, c.tomF*.45); }
     const eSol = h > 6 && h < 18.5, a = (eSol ? (h-6)/12.5 : ((h+5.5)%24)/11.5)*Math.PI; this.astro = V(Math.cos(a)*.95, Math.sin(a), .38).normalize(); this.dir = V(this.astro.x, Math.max(.32, this.astro.y), this.astro.z).normalize(); this.claro = num(3); this.corBonecos();
     if (!this.dirS || this.dirS.angleTo(this.dir) > .025) { this.dirS = this.dir.clone(); this.solEm = null; this.r.shadowMap.needsUpdate = true; }
     const Z = this.matCeu.uniforms, zi = ZEN.findIndex(x => x[0] > h) - 1, zA = ZEN[zi], zB = ZEN[zi+1]; Z.uZ.value.set(zA[1]).lerp(new T.Color(zB[1]), (h-zA[0])/(zB[0]-zA[0])).lerp(ceu, Math.max(fecha*.8, Math.min(1, c.areia*1.15))); Z.uH.value.copy(ceu); Z.uSol.value.copy(this.astro); Z.uDia.value = dia; Z.uLua.value = eSol ? 0 : 1; Z.uNuv.value = Math.min(1, Math.max(c.nuvem, c.chuva*.9, c.neve*.8))*(1-c.areia); Z.uLimpo.value = Math.max(0, 1-fecha*1.15-c.nevoa*.5); Z.uVento.value = .3+c.vento;
+    this.alagar(c.agua||0);
     const modo = c.neve > .02 && c.neve >= Math.max(c.chuva,c.areia) ? 1 : c.areia > .02 && c.areia >= c.chuva ? 2 : 0, f = [c.chuva,c.neve,c.areia][modo], G = this.gotas, W = G.material.uniforms; G.visible = f > .02; G.geometry.instanceCount = Math.floor(this.nGota*Math.min(1,f)*(modo === 1 ? .8 : 1)); W.uModo.value = modo; W.uVento.value = c.vento; W.uCor.value.copy(ceu).lerp(new T.Color([0xaebcd6,0xf4f7ff,0xd9a868][modo]), modo ? .75 : .4);
+  }
+  /* água subindo no chão: um espelho escuro que cobre o piso todo e acompanha a câmera */
+  alagar(h) {
+    if (h < .01) { if (this.lago) this.lago.visible = false; return; }
+    if (!this.lago) { const m = new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:{ uT:this.u.uT, uF:{ value:new T.Color() }, uD:{ value:0 }, uP:{ value:Array.from({ length:4 }, () => V(0,-99,0)) }, uQ:{ value:Array.from({ length:4 }, () => new T.Color(0)) } }, vertexShader:'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+      fragmentShader:`uniform float uT,uD; uniform vec3 uF; uniform vec3 uP[4]; uniform vec3 uQ[4]; varying vec3 vW;
+float h2(vec2 p){ p=fract(p*vec2(127.1,311.7)); p+=dot(p,p+34.2); return fract(p.x*p.y); } float no(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+float on(vec2 p){ return no(p*1.3+vec2(uT*.5,uT*.2))*.5+no(p*2.9-vec2(uT*.4,uT*.7))*.32+no(p*7.+uT*.9)*.18; }
+void main(){ vec2 p=vW.xz; float e=.06, a=on(p), hx=on(p+vec2(e,0.))-a, hz=on(p+vec2(0.,e))-a; vec3 n=normalize(vec3(-hx*3.2,1.,-hz*3.2)), v=normalize(cameraPosition-vW), r=reflect(-v,n); float fr=pow(1.-max(0.,dot(n,v)),3.);
+vec3 c=mix(vec3(.018,.03,.026),uF*.5+vec3(.02,.035,.035),.25+fr*.6);
+for(int i=0;i<4;i++){ vec3 l=uP[i]-vW; float d=length(l); l/=d; c+=uQ[i]*(pow(max(0.,dot(r,l)),70.)*1.6+max(0.,dot(n,l))*.035)/(1.+d*d*.09); }
+gl_FragColor=vec4(c,.74+fr*.2);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` }); this.lago = new T.Mesh(new T.PlaneGeometry(260,260).rotateX(-Math.PI/2), m); this.lago.renderOrder = 4; this.lago.raycast = () => {}; this.lago.frustumCulled = false; this.s.add(this.lago); }
+    this.lago.visible = true; this.lago.position.y = h; this.acorda();
+  }
+  /* de onde a pessoa escuta: os olhos dela, o boneco dela ou o ponto que está olhando */
+  ouvido(meu) { const o = V(); if (this.pp || this.cam.fov === 64) return o.copy(this.cam.position); const b = meu && this.bonecos.get(meu); if (b) return o.copy(b.g.position).setY(b.g.position.y+1.5); o.copy(this.ctl.target); if (this.cam.position.distanceTo(o) < 5) return o.copy(this.cam.position); o.y += 1.4; return o; }
+  /* bate em alguma coisa nesse caminho? */
+  tapa(o, d, max) { const n = d.clone().normalize(); if (this.blocos.length && this.pisos().raio(o, n, max)) return true; const L = this.lancadorS ||= new T.Raycaster(); L.set(o, n); L.far = max; for (const t of ['parede','laje','telhado','piso','muro','porta']) for (const m of this.tipos[t]?.ms || []) if (m.count && L.intersectObject(m,false).length) return true; if (this.soltos?.size && max < 30) { const S = [...this.soltos.values()].filter(g => g.visible && this.pecas.get(g.userData.i)?.porta); if (S.length && L.intersectObjects(S, true).length) return true; } return false; }
+  /* quanto do lado de fora chega ali, 0 a 1: sorteia caminhos para cima e para os lados, poucos por vez */
+  escuta(meu) {
+    const o = this.ouvido(meu), R = this.raiosS ||= (() => { const L = [[0,1,0,3]]; for (let i = 0; i < 6; i++) L.push([Math.cos(i*1.047)*.62,.78,Math.sin(i*1.047)*.62,1.2]); for (let i = 0; i < 8; i++) L.push([Math.cos(i*.785+.3)*.98,.17,Math.sin(i*.785+.3)*.98,.55]); return L.map(([x,y,z,p]) => ({ d:V(x,y,z), p, v:1 })); })();
+    const longe = !this.ouviu || this.ouviu.distanceTo(o) > 2.5, n = longe ? R.length : 3; this.ouviu = o.clone(); for (let i = 0; i < n; i++) { const r = R[this.iS = ((this.iS||0)+1)%R.length]; r.v = this.tapa(o, r.d, 26) ? 0 : 1; } let s = 0, t = 0; for (const r of R) { s += r.v*r.p; t += r.p; }
+    const L = []; for (const p of this.pecas.values()) { if (p.t !== 'som' || !p.so || p.ap) continue; const d = V(p.x-o.x, p.y+.4-o.y, p.z-o.z), q = d.length(), al = p.al || 9; if (q > al) continue; const k = this.tapasS ||= new Map(), c = k.get(p.i) || { n:0, b:0 }; if (--c.n <= 0) { c.n = 5; c.b = q > .6 && this.tapa(o, d, q-.35) ? 1 : 0; k.set(p.i, c); } const f = this.frente(), a = Math.atan2(d.x, d.z)-f; L.push({ i:p.i, id:p.so, v:(p.vo ?? .8)*Math.pow(1-q/al, 1.35)*(c.b ? .42 : 1), corte:c.b ? 750 : 20000, lado:-Math.sin(a)*Math.min(.75, q/4) }); }
+    return { aberto: s/t, chuva: this.at?.chuva || 0, agua: this.at?.agua || 0, lugares: L };
   }
   ceu() {
     this.matCeu = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uZ:{ value:new T.Color() }, uH:{ value:new T.Color() }, uSol:{ value:V(0,1,0) }, uDia:{ value:0 }, uLua:{ value:1 }, uNuv:{ value:0 }, uLimpo:{ value:1 }, uVento:{ value:.3 }, uRaio:{ value:0 }, uRA:{ value:0 }, uTc:{ value:0 } },
@@ -413,6 +441,9 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
     const n = performance.now(); if (this.sombraV && n-(this.sombraT||0) > 70) { this.sombraV = false; this.sombraT = n; this.r.shadowMap.needsUpdate = true; } if (this.sombraV) this.acorda(); for (const m of this.marcas.children.slice()) if (m.userData.ate) { const k = (m.userData.ate-n)/2600; if (k <= 0) { this.marcas.remove(m); m.geometry.dispose(); m.material.dispose(); } else { m.material.opacity = k; m.scale.setScalar(1 + ((1-k)*4 % 1)*1.4); } }
     let q = 0; if (this.clarao) { const s = n-this.clarao; q = s < 90 ? 1 : s < 170 ? .15 : s < 260 ? .8 : Math.max(0, .5-(s-260)/900); if (s > 750) this.clarao = 0; else this.acorda(); } this.sol.intensity = this.solF + q*7; this.r.toneMappingExposure = (this.expo = (this.expo ?? 1.15)+((this.clarear ? 2.6 : 1.15 + .5*(this.dia||0))-(this.expo ?? 1.15))*(1-Math.exp(-dt*6))) + q*.5;
     this.pontos.forEach((p,i) => { if (p.userData.l?.pisca) { p.intensity = (p.userData.f ?? 0)*(Math.sin(n*.013+i)*Math.sin(n*.031) > .45 ? .15 : 1); this.acorda(); } });
+    /* energia da base: 1 pisca, 2 apagada, 3 emergência vermelha */
+    if (this.luzM || this.lzA !== undefined) { const M = this.luzM, w = n*.001, z = M === 1 ? (Math.sin(w*2.1)*Math.sin(w*5.3+1) > .12 || Math.sin(w*23)*Math.sin(w*3.7) > .35 ? (Math.sin(w*47) > -.6 ? 1 : .45) : .03) : M === 2 ? 0 : M === 3 ? .12+.88*Math.pow(.5+.5*Math.sin(w*3.4),2) : 1; this.lzA = M ? z : undefined; this.u.uLz.value = z; const E = this.verm ||= new T.Color(1,.05,.03); for (const p of this.pontos) if (p.userData.l && !p.userData.l.b) { p.intensity = (p.userData.f ?? 0)*z; if (M === 3) p.color.copy(E); } this.hemi.intensity = this.hemiB*(M ? .3+.35*z : 1); this.acorda(); }
+    if (this.lago?.visible) { const L = this.pontos.filter(p => p.intensity > .05).slice(0,4), W = this.lago.material.uniforms; W.uF.value.copy(this.s.fog.color); for (let i = 0; i < 4; i++) { const p = L[i]; if (p) { W.uP.value[i].copy(p.position); W.uQ.value[i].copy(p.color).multiplyScalar(p.intensity*.16); } else W.uQ.value[i].setRGB(0,0,0); } this.lago.position.x = this.ctl.target.x; this.lago.position.z = this.ctl.target.z; this.acorda(2); }
     this.domo.position.copy(this.cam.position); this.matCeu.uniforms.uTc.value = (this.matCeu.uniforms.uTc.value+dt)%3600; this.matCeu.uniforms.uRaio.value = q; const sai = this.balanco(dt); this.r.render(this.s, this.cam); sai?.(); this.regular(dt*1000);
   }
   /* câmera viva: um respiro leve, como câmera na mão; para enquanto alguém arrasta alguma coisa */
