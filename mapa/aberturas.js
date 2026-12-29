@@ -15,6 +15,14 @@ function daBase(cena, poe) {
     if (!g || a[2] < g[0] || a[0] > g[3] || a[3] < g[1] || a[1] > g[4]) poe(nome, 0, 0, 2, 1, a, -8.915, .4, { k:'gaveta' }); poe(nome, 0, 0, 0, -1, b, 25.59, .36, { k:'gaveta' }); }
   for (let k = 0; k < 3; k++) for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { const z = -7.2-k*.62-.14+i*.28, y = .1+j*.24; poe('gaveta do fichário', dono('fichario'), 0, 0, 1, [z-.125,y,z+.125,y+.2], 2.265, .42, { k:'gaveta' }); }
   for (const x of [2.8,4]) for (const y of [.31,.51]) poe('gaveta da mesa', dono('mesa da dona odete'), 0, 2, 1, [x-.27,y-.085,x+.27,y+.085], -3.8, .5, { k:'gaveta' });
+  /* o que era caixa lisa ganhou portas: balcão e fogão da cozinha, mesas da comandante e do restrito, rádio, capela e quadros de fusível */
+  for (let k = 0; k < 5; k++) poe('balcão', 0, 0, 0, 1, [2.24+k*.868,.08,2.24+k*.868+.85,.88], 12.35, .55, { k:'gira', h:k%2, sp:1 });
+  for (let k = 0; k < 2; k++) poe('forno', 0, 0, 0, -1, [2.54+k*.68,.2,3.18+k*.68,.74], 12.85, .5, { k:'tomba', sp:1 });
+  for (let k = 0; k < 5; k++) poe('armário do rádio', 0, 0, 2, -1, [14.66+k*.9,.07,15.54+k*.9,.7], 7.825, .6, { k:'gira', h:k%2, sp:1 });
+  for (let k = 0; k < 3; k++) { const x = 20.74+k*.58; poe('gaveta', dono('mesa do restrito'), 0, 2, 1, [x,.63,x+.56,.82], -4.55, .6, { k:'gaveta', sp:1 }); poe('armário da mesa', dono('mesa do restrito'), 0, 2, 1, [x,.07,x+.56,.6], -4.55, .6, { k:'gira', h:k%2, sp:1 }); }
+  for (const z of [-.927,.353]) for (let j = 0; j < 3; j++) poe('gaveta da comandante', dono('mesa da comandante'), 0, 0, 1, [z,.053+j*.219,z+.571,.259+j*.219], 32.625, .6, { k:'gaveta', sp:1 });
+  for (let k = 0; k < 3; k++) poe('armário da capela', 0, 0, 0, 1, [-18.46+k*.58,.07,-17.9+k*.58,.84], -12.5, .6, { k:'gira', h:k%2, sp:1 });
+  for (let k = 0; k < 4; k++) poe('quadro de fusíveis', 0, 0, 2, 1, [2.79+k*1.5,.74,4.01+k*1.5,2.26], -21.79, .15, { k:'gira', h:0, g:1, sp:1 });
   poe('geladeira', dono('geladeira com cadeado'), 1, 0, 1, [-11.65,.05,-10.95,1.75], -12.51, .6, { k:'gira', h:0, g:1, fundo:.06 });
 }
 export function acharAberturas(cena, livre) {
