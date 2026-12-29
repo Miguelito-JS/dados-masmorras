@@ -30,7 +30,7 @@ const faixa = (min, max, step, value, f, fim) => { const i = el('input', null, n
 let tAv; const avisar = (t, ms = 3800) => { $('aviso').textContent = t; $('aviso').classList.add('on'); clearTimeout(tAv); tAv = setTimeout(() => $('aviso').classList.remove('on'), ms); };
 const carga = (t, p) => { $('carga').hidden = t == null; if (t != null) { $('cargaT').textContent = t; $('carga').style.setProperty('--p', (p*100 || 3)+'%'); } };
 
-import { lerConta, salvarConta, abrirComSenha, abrirLembrado, ligarUsuarios } from './conta.js?v=1';
+import { lerConta, salvarConta, abrirComSenha, abrirLembrado, ligarUsuarios } from './conta.js?v=2';
 /* ---------- guardar no aparelho ---------- */
 const banco = new Promise((ok, no) => { const r = indexedDB.open('masmorras-mapa', 2); r.onupgradeneeded = () => { for (const l of ['mapas','imgs','gente','bases']) if (!r.result.objectStoreNames.contains(l)) r.result.createObjectStore(l); }; r.onblocked = () => avisar('Feche as outras abas do mapa e recarregue esta.', 9000); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 banco.catch(() => avisar('Este navegador não deixa guardar mapas. Use "Baixar cópia" antes de sair.'));
