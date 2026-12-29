@@ -36,7 +36,7 @@ export class Cena {
     this.lancador = new T.Raycaster(); this.vel = 1; this.viva = .5; this.calma = 1; this.andar = V(); this.ceu(); this.chuva(); this.velocidade(1); this.clima({ hora: 21, chuva: 0, nevoa: .3 });
     this.quadros = 5; this.t0 = performance.now(); this.media = 16; this.conta = 0;
     this.ajustar(); addEventListener('resize', () => this.medir()); (this.olho = new ResizeObserver(() => this.medir())).observe(tela.parentElement);
-    this.vivo = true; const volta = t => { if (!this.vivo) return; requestAnimationFrame(volta); if (!document.hidden && !this.pausa) this.passo(t); }; requestAnimationFrame(volta);
+    this.vivo = true; const volta = t => { if (!this.vivo) return; requestAnimationFrame(volta); if (!document.hidden && !this.pausa && !window.foraDeVista) this.passo(t); }; requestAnimationFrame(volta);
   }
   velocidade(v) { this.vel = Math.max(.2, Math.min(4, v)); const c = this.ctl; c.rotateSpeed = .85*Math.pow(this.vel,.75); c.panSpeed = this.vel; c.zoomSpeed = .9*Math.pow(this.vel,.8); }
   girarPor(m) { this.modoGiro = m; this.ctl.mouseButtons.LEFT = m === 'olhar' ? null : T.MOUSE.ROTATE; }
@@ -482,11 +482,17 @@ vA=(y<topo-.05?0.:1.)*(uModo>.5?1.:1.-position.y*.7)*smoothstep(18.,8.,distance(
   }
   /* rolar voa na direção do ponteiro, sem travar num ponto */
   voar(x, y, passos) { this.ancorar(); const d = Math.max(2.2, Math.min(50, this.cam.position.distanceTo(this.ctl.target))), v = this.mirar(x,y).ray.direction.clone().multiplyScalar(-passos*d*.13*this.vel); if (this.cam.position.y + v.y + (this.imp?.y||0) < -4) v.y = 0; (this.imp ||= V()).add(v); this.voo = null; this.acorda(20); }
+  /* perto do chão (na rua ou dentro de casa) a câmera se comporta como uma cabeça: olha em volta e anda devagar */
+  verPerto() { const c = this.cam.position; return this.perto = c.y-this.chaoEm(c.x, c.z, c.y-1.1) < 3.2; }
+  /* pinça do celular: voa para onde os dedos estão, sem limite, atravessando porta e telhado */
+  pinca(x, y, r) { if (this.pp) return; this.ancorar(); const c = this.cam.position, alt = c.y-(this.nivel||0), d = this.perto ? 3.4 : Math.max(3.4, Math.min(90, Math.max(c.distanceTo(this.ctl.target), alt*1.1))), v = this.mirar(x,y).ray.direction.clone().multiplyScalar(Math.log(r)*d), y0 = c.y+(this.imp?.y||0), chao = (this.nivel||0)+1.3; if (v.y < 0 && y0+v.y < chao) { v.y = Math.min(0, chao-y0); /* chegou no chão: levanta o olhar aos poucos */ const i = this.ctl.target.clone().sub(c).normalize().y; if (i < -.1 && r > 1) this.oX = (this.oX||0)+Math.min(.09, -i*.2); } if (y0+v.y > 150) return; (this.imp ||= V()).add(v); this.voo = null; this.acorda(20); }
+  /* dois toques: a câmera vai até ali, na altura dos olhos, olhando para o mesmo lado */
+  chegar(p, n) { const c = this.cam.position, f = p.clone().sub(c).setY(0); if (f.lengthSq() < .01) f.copy(this.ctl.target).sub(c).setY(0); f.normalize(); const o = p.clone(), pe = !n || n.y > .5; if (!pe) { o.addScaledVector(f, -1.1); o.y = this.chaoEm(o.x, o.z, p.y-1); } this.imp?.set(0,0,0); this.oX = this.oY = 0; this.irPara([o.x+f.x*3, o.y+1.4, o.z+f.z*3], [o.x, o.y+1.6, o.z], 800); }
   /* o ponto de apoio volta para o chão que está na frente, sem mudar a vista */
   ancorar() { if (this.pp) return; const c = this.cam.position, a = this.ctl.target, d = a.clone().sub(c).normalize(), n = d.y < -.06 ? (c.y-(this.nivel||0))/-d.y : 14; a.copy(c).addScaledVector(d, Math.max(2.5, Math.min(28, n > 0 ? n : 8))); }
   /* andar com o teclado: acelera e freia macio, igual em qualquer monitor */
   passear(dt) {
-    if (this.pp) return this.andarPP(dt); const q = this.rumo, v = this.andar, c = this.cam, a = this.ctl.target, k = 1-Math.exp(-dt*7), alvo = V(); if (q && (q.f || q.l || q.s)) { const F = a.clone().sub(c.position).setY(0).normalize(), n = this.vel*(this.corre ? 2.8 : 1)*Math.max(3.5, c.position.distanceTo(a)*.62); alvo.set(F.x*q.f-F.z*q.l, q.s*.7, F.z*q.f+F.x*q.l).multiplyScalar(n); } v.lerp(alvo, k); if (v.lengthSq() < 1e-4) { v.set(0,0,0); return; } const m = v.clone().multiplyScalar(dt); a.add(m); c.position.add(m); this.acorda();
+    if (this.pp) return this.andarPP(dt); const q = this.rumo, v = this.andar, c = this.cam, a = this.ctl.target, k = 1-Math.exp(-dt*7), alvo = V(); if (q && (q.f || q.l || q.s)) { const F = a.clone().sub(c.position).setY(0).normalize(), n = this.vel*(this.corre ? 2.8 : 1)*(this.perto ? 2.6 : Math.max(3.5, c.position.distanceTo(a)*.62)); alvo.set(F.x*q.f-F.z*q.l, q.s*.7, F.z*q.f+F.x*q.l).multiplyScalar(n); } v.lerp(alvo, k); if (v.lengthSq() < 1e-4) { v.set(0,0,0); return; } const m = v.clone().multiplyScalar(dt); a.add(m); c.position.add(m); this.acorda();
   }
   /* se o aparelho não acompanha, baixa a nitidez sozinho; se sobra, sobe */
   regular(ms) { if (ms > 95) return; this.media += (ms-this.media)*.08; if (++this.conta < 45) return; this.conta = 0; const meta = this.alta ? 23 : 27, a = this.pr; const piso = this.modo === 'alta' ? Math.min(.9, this.prMax) : .55; if (this.media > meta) { if (this.pr <= piso+.01 && this.alta && this.modo === 'auto' && this.media > 34) { if (++this.ruim > 3) { this.ruim = 0; this.pesado(); return; } } this.pr = Math.max(piso, this.pr-.15); this.sobe = performance.now()+25000; } else if (this.media < (this.alta ? 18 : 20) && this.pr < this.prMax && performance.now() > (this.sobe || 0)) this.pr = Math.min(this.prMax, this.pr+.05); if (this.pr !== a) this.medir(); }

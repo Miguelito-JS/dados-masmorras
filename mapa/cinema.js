@@ -51,12 +51,14 @@ export class Cinema {
   agora() { const e = this.e; return !e ? 0 : e.toc ? e.t + (Date.now() - (this.priv ? 0 : this.dif) - e.em)/1000 : e.t; }
   async porVideo() { const id = this.e?.id; if (!id || this.posto === id || this.pondo === id) return; this.pondo = id; const b = await pegar(id).catch(() => null); this.pondo = null; if (this.e?.id !== id || !b) return; this.posto = id; if (this.url) URL.revokeObjectURL(this.url); this.v.src = this.url = URL.createObjectURL(b.blob); this.v.load(); this.aplicar(true); }
   aplicar(forca) {
-    const v = this.v, e = this.e; if (!e) return; this.abrirTela(); const ok = this.posto === e.id; this.esp.hidden = ok && v.readyState > 1; this.esp.style.display = this.esp.hidden ? 'none' : ''; if (!ok) { this.porVideo(); const r = this.rec?.id === e.id ? this.rec : null, p = r?.tot ? Math.floor(r.p.size/r.tot*100) : 0; this.espT.textContent = 'Carregando o vídeo… ' + p + '%'; this.esp.style.setProperty('--p', p+'%'); return; } if (v.readyState < 1) return;
+    const v = this.v, e = this.e; if (!e || window.foraDeVista && !this.priv) return; this.abrirTela(); const ok = this.posto === e.id; this.esp.hidden = ok && v.readyState > 1; this.esp.style.display = this.esp.hidden ? 'none' : ''; if (!ok) { this.porVideo(); const r = this.rec?.id === e.id ? this.rec : null, p = r?.tot ? Math.floor(r.p.size/r.tot*100) : 0; this.espT.textContent = 'Carregando o vídeo… ' + p + '%'; this.esp.style.setProperty('--p', p+'%'); return; } if (v.readyState < 1) return;
     const t = Math.max(0, this.agora()), dur = v.duration || 1e9, d = t - v.currentTime;
     if (e.toc && this.agora() >= 0 && t < dur-.05) { if (forca && Math.abs(d) > .08 || Math.abs(d) > .4) v.currentTime = Math.min(dur-.05, t + (forca ? 0 : .06)); else v.playbackRate = Math.abs(d) > .05 ? 1 + Math.max(-.06, Math.min(.06, d*.4)) : 1; if (v.paused && !this.dando) { this.dando = true; v.play().catch(x => { if (x.name !== 'NotAllowedError' || v.muted) return; v.muted = true; this.bSom.hidden = false; return v.play().catch(() => {}); }).finally(() => this.dando = false); } }
     else if (!e.toc || this.agora() < 0) { if (!v.paused) v.pause(); if (Math.abs(d) > .04) v.currentTime = Math.min(dur-.03, t); }
   }
   passo() {
+    /* Tabuleiro e Mesa abertos juntos: no jogador, só a tela que está na frente toca e baixa o vídeo */
+    if (window.foraDeVista && !this.priv) { this.coberto = true; if (this.e && Date.now()-this.visto > 25000) this.fecharTela(); return; } if (this.coberto) { this.coberto = false; this.tem = null; this.lendo = false; }
     const n = Date.now(); if (this.priv) { if (n - this.ult > (this.e ? 2500 : 6000) && (this.L.size || this.e)) this.contar(); this.pintar(); /* acabou: fecha sozinho para todos */ if (this.e?.toc && this.posto === this.e.id && this.v.duration && !this.segura && this.agora() > this.v.duration + 1.2) this.fechar(); } else if (this.e && n - this.visto > 25000) this.fecharTela(); if (this.e) this.aplicar(); this.esp && this.d.open && (this.esp.style.display = this.posto === this.e?.id && this.v.readyState > 1 ? 'none' : '');
     if (!this.priv) this.receber();
   }

@@ -882,12 +882,13 @@ button:active:not(:disabled){transform:scale(.96)}
   <button id="som" type="button" aria-pressed="true">Som</button>
   <button id="efe" type="button">Efeitos</button>
   <button id="copiar" type="button">Copiar link</button>
+  <span id="irMesa"></span>
   <button type="button" id="estender" aria-pressed="false" aria-label="Estender a tela"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M9 9 2 2M2 7.5V2h5.5"/></g><g><path d="M15 9l7-7M16.5 2H22v5.5"/></g><g><path d="M9 15l-7 7M2 16.5V22h5.5"/></g><g><path d="M15 15l7 7M22 16.5V22h-5.5"/></g></svg></button>
   <button id="menu" type="button" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
  </header>
  <main id="mesa"><div id="ini" hidden aria-live="polite"></div><div id="tela"><div id="d2" aria-hidden="true"></div></div><div id="doca" hidden><div class="pop" id="popTeste"></div><div class="pop" id="popLivre"></div><button type="button" data-p="popTeste" aria-expanded="false">Teste de perícia</button><button type="button" data-p="popLivre" aria-expanded="false">Dados livres</button></div><div id="faixa" aria-live="polite">Role nos botões ou puxe e solte os dados na mesa</div><div id="elenco" aria-label="Personagens"></div></main>
  <nav id="abas"><button type="button" data-a="teste">Teste de perícia</button><button type="button" data-a="livre">Dados livres</button></nav>
- <div id="topoF" hidden><strong></strong><button type="button" id="fechaF">Fechar</button></div>
+ <div id="topoF" hidden><strong></strong><span id="irMesa2"></span><button type="button" id="fechaF">Fechar</button></div>
  <div id="ctl">
   <div class="guias so-pc"><button type="button" data-a="ficha">Ficha</button><button type="button" data-a="teste">Rolar</button></div>
   <section id="fichaP"></section>
@@ -972,6 +973,8 @@ button:active:not(:disabled){transform:scale(.96)}
  <p class="comoInst" hidden></p>
 </form></div>
 <div id="porta" hidden><canvas aria-hidden="true"></canvas><img alt="Masmorras Paranormais" src="p/logo.webp"><nav id="lados" aria-label="Para onde você quer ir"><button type="button" id="ladoT"><b>Tabuleiro</b><span>Dados, fichas e pistas</span></button><button type="button" id="abreAdm" hidden><b>Mestre</b><span>Usuários e controles</span></button><a id="ladoM" href="mapa.html"><b>Mesa</b><span>Mesa 3D ao vivo</span></a></nav><div id="rodape"><button type="button" id="quemSou" hidden></button></div></div>
+<style>#irMesa,#irMesa2{flex:none}#irMesa2{margin:0 12px 0 auto}#irMesa .irLado,#irMesa2 .irLado{width:46px;height:46px}@media(max-width:600px){#irMesa .irLado{width:46px;height:46px}header{gap:9px!important}header img.logo{width:104px!important}header #estado{flex:0 1 auto;min-width:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}</style><script src="mapa/ponte.js?v=1"></script>
+<script>for (const i of ["irMesa","irMesa2"]) document.getElementById(i).append(Ponte.botao())</script>
 <script>
 /* entrada: na primeira vez a pessoa se cadastra; depois o aparelho lembra e ela só escolhe tabuleiro ou mesa. Quem recarrega a página ou vem do mapa cai direto no tabuleiro */
 (() => {
@@ -982,14 +985,14 @@ button:active:not(:disabled){transform:scale(.96)}
   const abrir = () => { clearTimeout(tF); vai = 0; P.classList.add('sai'); P.hidden = false; E.inert = true; A.dataset.i = A.inert ? 1 : ''; A.inert = true; if (!vivo) { vivo = true; gira(); } requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('sai'))); };
   const fechar = () => { vai = 26; E.inert = false; A.inert = !E.hidden; P.classList.add('sai'); tF = setTimeout(() => { vivo = false; P.hidden = true; puxa = vai = 0; }, 520); if (!E.hidden && matchMedia('(hover:hover)').matches) document.getElementById('nome')?.focus({ preventScroll: true }); };
   document.querySelectorAll('.irMenu').forEach(b => b.onclick = () => { const f = document.getElementById('gaveta'); if (f && !f.hidden) document.getElementById('fechaG').click(); abrir(); });
-  const Q = document.getElementById('quemSou'), Adm = document.getElementById('abreAdm'), dizer = () => { const c = conta(); Q.hidden = !c; Adm.hidden = !c?.m; Adm.parentNode.classList.toggle('tres', !!c?.m); querLarg = c?.m ? 1 : 0; if (c) Q.textContent = c.nome + (c.m ? ' (mestre)' : '') + ' · Trocar'; }; Q.onclick = () => location.href = './?trocar' + location.hash;
+  const Q = document.getElementById('quemSou'), Adm = document.getElementById('abreAdm'), dizer = () => { const c = conta(); Q.hidden = !c; Adm.hidden = !c?.m; Adm.parentNode.classList.toggle('tres', !!c?.m); querLarg = c?.m ? 1 : 0; if (c) Q.textContent = c.nome + (c.m ? ' (mestre)' : '') + ' · Trocar'; }; Q.onclick = () => Ponte.topo('./?trocar' + location.hash);
   const entra = () => { window.querEntrar = true; window.entrarSozinho?.(); };
   window.cadastro = cadastro; window.cadastrou = () => { window.cadastro = false; if (paraMesa) return location.href = M.href; E.hidden = true; E.classList.remove('noMenu'); P.classList.remove('cad'); P.inert = false; dizer(); adianta(); window.naPorta?.(); };
   if (cadastro) { P.hidden = false; P.inert = true; P.classList.add('cad'); E.classList.add('noMenu'); vivo = true; larg = querLarg = 1.25; }
   if (!cadastro) { E.hidden = true; dizer(); larg = querLarg; if (!inicioAberto) window.querEntrar = true; }
-  if (inicioAberto) { P.hidden = false; E.inert = true; vivo = true; } T.onclick = () => { entra(); fechar(); }; M.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); vai = -26; setTimeout(() => location.href = M.href, 300); };
+  if (inicioAberto) { P.hidden = false; E.inert = true; vivo = true; } T.onclick = () => { entra(); fechar(); }; M.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; if (Ponte.dentro || window.querEntrar) { e.preventDefault(); entra(); fechar(); return Ponte.ir(); } if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); vai = -26; setTimeout(() => location.href = M.href, 300); };
   /* deixa o mapa meio baixado enquanto a pessoa escolhe */
-  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=28','mapa/cena.js?v=24','mapa/andar.js?v=13','mapa/pecas.js?v=4','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=2','mapa/conta.js?v=2']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
+  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=29','mapa/cena.js?v=25','mapa/andar.js?v=13','mapa/pecas.js?v=4','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=3','mapa/conta.js?v=3']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
   Adm.onpointerenter = e => { if (e.pointerType === 'mouse') incha = .12; }; Adm.onfocus = () => { if (Adm.matches(':focus-visible')) incha = .12; }; Adm.onpointerleave = Adm.onblur = () => { incha = 0; };
   for (const [e, v] of [[T, 1.6], [M, -1.6]]) { e.onpointerenter = q => { if (q.pointerType === 'mouse' && Math.abs(vai) < 9) vai = v; }; e.onfocus = () => { if (e.matches(':focus-visible') && Math.abs(vai) < 9) vai = v; }; e.onpointerleave = e.onblur = () => { if (Math.abs(vai) < 9) vai = 0; }; }
   addEventListener('pageshow', e => { if (e.persisted) { vai = puxa = 0; if (!vivo && !P.hidden) { vivo = true; gira(); } } });
@@ -1156,13 +1159,13 @@ async function andar() {
   if (ocupado) return; ocupado = true;
   while (fila.length) {
     const r = fila.shift();
-    const pular = document.hidden || fila.length > 2;
+    const pular = document.hidden || window.foraDeVista || fila.length > 2;
     $('faixa').replaceChildren();
     if (!pular) {
       $('faixa').className = ''; $('faixa').append(el('span', r.nome + ' está rolando…'));
       try { if (cena) { $('d2').replaceChildren(); await cena.rolar(r, calcular(r).dados); } else await rolar2d(r, calcular(r).dados); } catch (e) { console.error(e); }
     }
-    faixa(r); anotar(r); if (!r.ini) iniRecebe(r); depoisDeRolar(r); if (!document.hidden) somFinal(calcular(r).classe);
+    faixa(r); anotar(r); if (!r.ini) iniRecebe(r); depoisDeRolar(r); if (!document.hidden && !window.foraDeVista) somFinal(calcular(r).classe);
     if (fila.length && !pular) await new Promise(k => setTimeout(k, 450));
   }
   ocupado = false;
@@ -1170,7 +1173,7 @@ async function andar() {
 
 /* ---------- vídeo do mestre para todos (o mesmo da Mesa) ---------- */
 let cine = null;
-async function ligarCine() { if (!window.mqtt || !crypto.subtle || cine && !!cine.priv === !!mestre) return; const { Cinema } = await import('./mapa/cinema.js?v=2'); if (cine && !!cine.priv === !!mestre) return; cine?.desligar(); cine = window.cineTeste = new Cinema({ mesa, pub: COFRE.pub, priv: mestre || null, nome: () => eu.nome, aviso: t => avisar(t) }); const deu = cine.ligar().catch(e => console.error(e)); conta.then(C => { if (cine?.r) C.ligarUsuarios(cine, () => dentro ? 'no Tabuleiro' : 'na entrada'); }); await deu; }
+async function ligarCine() { if (!window.mqtt || !crypto.subtle || cine && !!cine.priv === !!mestre) return; const { Cinema } = await import('./mapa/cinema.js?v=3'); if (cine && !!cine.priv === !!mestre) return; cine?.desligar(); cine = window.cineTeste = new Cinema({ mesa, pub: COFRE.pub, priv: mestre || null, nome: () => eu.nome, aviso: t => avisar(t) }); const deu = cine.ligar().catch(e => console.error(e)); conta.then(C => { if (cine?.r) C.ligarUsuarios(cine, () => dentro ? 'no Tabuleiro' : 'na entrada'); }); await deu; }
 $('abreCine').onclick = async () => { await ligarCine(); cine?.lista(); };
 addEventListener('cinema', e => { try { e.detail ? audio?.suspend() : audio?.resume(); } catch {} });
 
@@ -1249,7 +1252,7 @@ async function conectar() {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('topico|' + mesa)));
   topico = 'dadosmasmorras/' + [...h.slice(0,12)].map(b => b.toString(16).padStart(2,'0')).join('');
   chave = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chave|' + mesa)), 'AES-GCM', false, ['encrypt','decrypt']);
-  for (const url of SERVIDORES) {
+  for (const url of window.SERVIDORES_TESTE || SERVIDORES) {
     const c = mqtt.connect(url, { clientId: 'dm' + uid().slice(0,16), reconnectPeriod: 1500, connectTimeout: 9000, keepalive: 40 });
     clientes.push(c);
     c.on('connect', () => { estado(); c.subscribe(topico, { qos: 1 }, e => { if (e) return; presenca('oi'); if (mestre) { mandarSou(); if (ini) mandar(publica()); mgReenviar(); if (mg && !mgV) mgChega(JSON.parse(JSON.stringify(mg)), true); } setTimeout(qdPedir, 1200); }); });
@@ -1499,7 +1502,7 @@ const marcar = () => {
 };
 $('acab').onchange = e => { pele.f = e.target.value; marcar(); };
 const abrir = v => { alvoCor = null; pintarPaleta(); $('entrar').hidden = !v; $('app').inert = v; };
-let modoMestre = false, lembrado = false; const conta = import('./mapa/conta.js?v=2');
+let modoMestre = false, lembrado = false; const conta = import('./mapa/conta.js?v=3');
 function modoEntrada(m) {
   modoMestre = m && !mestre; $('mdJog').setAttribute('aria-pressed', !modoMestre); $('mdMes').setAttribute('aria-pressed', modoMestre); $('modo2').hidden = !!mestre || dentro;
   $('cxMestre').hidden = !modoMestre; $('visual').hidden = modoMestre; $('erroMestre').textContent = ''; $('cxMestre').classList.remove('erro');
@@ -1525,12 +1528,12 @@ $('login').onsubmit = async e => {
 async function lembrarMestre() { try { const g = sessionStorage.getItem('dados-mestre'), t = g && sessionStorage.getItem('dados-mestre-v') === COFRE.iv ? g : await (await conta).abrirLembrado(COFRE); if (!t) return false; await abrirCofre(JSON.parse(t)); return true; } catch (e) { console.error(e); return false; } }
 /* na tela de escolha: o jogador já aparece para o mestre, e o mestre ganha a administração */
 window.naPorta = async () => { const c = (await conta).lerConta(); if (!c || c.mestre && !mestre && !await lembrarMestre()) return; await ligarCine(); };
-$('abreAdm').onclick = async () => { if (!mestre && !await lembrarMestre()) return location.href = './?trocar' + location.hash; await ligarCine(); if (cine) (await conta).painelAdm(cine, [['Mapas e personagens', () => location.href = 'mapa.html' + location.hash], ['Vídeo para todos', d => { d.close(); cine.lista(); }], ['Copiar link do site', async d => { const u = location.origin + location.pathname + location.hash, b = d.querySelectorAll('.at button')[2]; try { await navigator.clipboard.writeText(u); b.textContent = 'Link copiado'; } catch { b.textContent = u; } }]]); };
+$('abreAdm').onclick = async () => { if (!mestre && !await lembrarMestre()) return Ponte.topo('./?trocar' + location.hash); await ligarCine(); if (cine) (await conta).painelAdm(cine, [['Mapas e personagens', d => { if (!Ponte.dentro && !window.querEntrar) return location.href = 'mapa.html' + location.hash; d?.close?.(); $('ladoM').click(); }], ['Vídeo para todos', d => { d.close(); cine.lista(); }], ['Copiar link do site', async d => { const u = location.origin + location.pathname + location.hash, b = d.querySelectorAll('.at button')[2]; try { await navigator.clipboard.writeText(u); b.textContent = 'Link copiado'; } catch { b.textContent = u; } }]]); };
 let entrando = false; window.entrarSozinho = async () => {
   if (dentro || entrando) return; const c = (await conta).lerConta(); if (!c || dentro || entrando) return; entrando = true; let virou = false;
   try { if (c.mestre && !(virou = !!mestre || await lembrarMestre())) { location.href = './?trocar' + location.hash; return; } entrarNaMesa(virou); } finally { entrando = false; }
 };
-$('outra').onclick = async () => { if (!$('outra').dataset.certeza) { $('outra').dataset.certeza = 1; $('outra').textContent = 'Toque de novo para sair'; setTimeout(() => { delete $('outra').dataset.certeza; $('outra').textContent = 'Sair desta conta neste aparelho'; }, 4000); return; } await (await conta).esquecerMestre(); localStorage.removeItem('dados-perfil'); location.href = './?trocar' + location.hash; };
+$('outra').onclick = async () => { if (!$('outra').dataset.certeza) { $('outra').dataset.certeza = 1; $('outra').textContent = 'Toque de novo para sair'; setTimeout(() => { delete $('outra').dataset.certeza; $('outra').textContent = 'Sair desta conta neste aparelho'; }, 4000); return; } await (await conta).esquecerMestre(); localStorage.removeItem('dados-perfil'); Ponte.topo('./?trocar' + location.hash); };
 function entrarNaMesa(virou) {
   abrir(false); pintar(); mostrarGente();
   if (dentro) { presenca('aqui'); if (virou) mandarSou(); } else { dentro = true; if (!virou && !mestre) trazerRecados(); ligarAudio(); conectar(); }
@@ -2427,7 +2430,7 @@ async function snAbrir() { pintarSinuca(); const m = await snCarregar(); if (!m 
 /* a tacada passa inteira em cada tela antes de o placar mudar; se chegarem duas, uma de cada vez */
 function snMostrar() {
   const v = snV; if (!v || !snMesa || !snAberta || snNoAr) return; const m = snMesa.SN;
-  if (v.tac && v.tac.n > snFeita && !document.hidden) {
+  if (v.tac && v.tac.n > snFeita && !document.hidden && !window.foraDeVista) {
     const { de, n, ...c } = v.tac; snFeita = n; snNoAr = true; snNoAr = { de, c }; if (!c.rk) snGirar('jg'); pintarSinuca();
     const ida = v.id; setTimeout(() => { if (snV?.id !== ida || !snMesa) return; m.joga({ ...de, som }, c, () => { snNoAr = false; m.mostra({ ...snV.E, som }, snPodeMirar()); pintarSinuca(); snMostrar(); }); }, c.rk ? 0 : 850);
   } else { snFeita = v.n; m.mostra({ ...v.E, som }, snPodeMirar()); pintarSinuca(); }
@@ -2460,7 +2463,7 @@ function montarSinuca(js, nome, grupo, marca) {
   return [el('p', 'Toque no nome para pôr na dupla 1, de novo para a dupla 2, e mais uma vez para tirar.', 'fraco'), grupo('Quem joga', ...(js.length ? js.map(([k,g]) => chip(k, nome(g))) : [el('span', 'Ninguém entrou ainda.', 'fraco')])), grupo('Seu Jair, jogado por você', marca('Fora', snJair === -1, () => snJair = -1), marca('Dupla 1', snJair === 0, () => snJair = 0), marca('Dupla 2', snJair === 1, () => snJair = 1)), el('p', ok ? A.map(x => x.n).join(' e ') + ' contra ' + B.map(x => x.n).join(' e ') : 'Falta gente em uma das duplas.', 'fraco'), ir];
 }
 $('voltaS').onclick = () => { snAberta = true; snAbrir(); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) snMostrar(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) snMostrar(); }); addEventListener('ponte', e => { if (e.detail) snMostrar(); });
 function virarMestre() { minha = null; document.querySelectorAll('[data-a=mestre]').forEach(b => b.hidden = false); mestreId = eu.id; ini = lerLocal('ini'); pedT = lerLocal('pedido'); trVoltar(); snVoltar(); for (const x of lerLocal('avisos') || []) if (!recados.some(y => y.id === x.id)) recados.push({ ...x, visto: true }); $('semRec').textContent = 'As mensagens dos jogadores e os avisos de NEX ficam guardados aqui.'; pintarRecados(); pintarFicha(); pintarMestre(); aba('mestre'); aba('teste'); aba('mestre'); if (ini) iniMudou(); }
 
 /* ---------- sons: feitos na hora, sem arquivo ---------- */
