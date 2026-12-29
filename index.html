@@ -854,16 +854,18 @@ button:active:not(:disabled){transform:scale(.96)}
 #porta img{view-transition-name:logo}
 #porta canvas{position:absolute;inset:0;width:100%;height:100%}
 #porta img{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));translate:-50% 0;width:min(440px,78vw);pointer-events:none;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
-#rodape{position:absolute;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:center;gap:10px;max-width:92vw}#rodape button{padding:8px 18px;min-height:44px;border-radius:999px;border:1px solid #ffffff40;background:#07040ad9;color:#fff;font:inherit;cursor:pointer}#rodape #abreAdm{border-color:#c49bff;background:#2a1245e6;font:700 18px/1.2 var(--titulo);padding:10px 24px}#rodape button:hover{border-color:#fff}
-#lados{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+#rodape{position:absolute;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:center;gap:10px;max-width:92vw}#rodape button{white-space:nowrap;padding:8px 18px;min-height:44px;border-radius:999px;border:1px solid #ffffff40;background:#07040ad9;color:#fff;font:inherit;cursor:pointer}#rodape button:hover{border-color:#fff}
+#lados{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}#lados.tres{grid-template-columns:1fr 1fr 1fr}#abreAdm{--b:#a04dff}#lados.tres b{font-size:clamp(17px,4.5vw,60px)}
+/* cadastro: o formulário fica por cima do menu principal */
+#porta.cad>:not(canvas){visibility:hidden}#porta>nav,#porta>img,#rodape{transition:opacity .5s}#porta.cad>:not(canvas){opacity:0}#entrar.noMenu{z-index:61;background:#0502081f}#entrar.noMenu form{background:#07040af2}
 #lados>*{display:grid;place-content:start center;justify-items:center;gap:8px;text-align:center;padding:max(250px,46vh) 14px 20px;border:0;border-radius:0;background:none;color:#fff;text-decoration:none;font:inherit;cursor:pointer;min-height:0}
 #lados b{font:700 clamp(23px,5.4vw,64px)/1.1 var(--titulo);text-shadow:0 0 26px var(--b),0 2px 10px #000;transition:scale .25s}
-#lados span{font-size:clamp(16px,1.6vw,21px);max-width:22ch;text-shadow:0 1px 6px #000}
+#lados>[hidden]{display:none}#lados span{font-size:clamp(16px,1.6vw,21px);max-width:22ch;text-shadow:0 1px 6px #000}
 #ladoT{--b:#ff2a3c}#ladoM{--b:#4d7dff}
 @media (hover:hover){#lados>:hover b{scale:1.07}}#lados>:focus-visible b{scale:1.07}#lados>:active b{scale:.95}#lados>:focus-visible{outline-offset:-8px}
 #lados>a{position:relative;overflow:hidden}
 @media (max-width:640px){#lados }
-@media (max-width:640px){#lados>*{padding-left:22px;padding-right:22px}}
+@media (max-width:640px){#lados>*{padding-left:22px;padding-right:22px}#lados.tres>*{padding-left:6px;padding-right:6px}#lados.tres span{font-size:14.5px}}
 @media (max-height:480px){#porta img{width:min(300px,50vw)}#lados>*{padding-top:52vh}}
 @media (prefers-reduced-motion:reduce){#porta,#lados b{transition:none}}
 </style>
@@ -969,66 +971,68 @@ button:active:not(:disabled){transform:scale(.96)}
  <button type="button" class="inst" hidden>Instalar como app</button>
  <p class="comoInst" hidden></p>
 </form></div>
-<div id="porta" hidden><canvas aria-hidden="true"></canvas><img alt="Masmorras Paranormais" src="p/logo.webp"><nav id="lados" aria-label="Para onde você quer ir"><button type="button" id="ladoT"><b>Tabuleiro</b><span>Dados, fichas e pistas</span></button><a id="ladoM" href="mapa.html"><b>Mesa</b><span>Mesa 3D ao vivo</span></a></nav><div id="rodape"><button type="button" id="abreAdm" hidden>Administração</button><button type="button" id="quemSou" hidden></button></div></div>
+<div id="porta" hidden><canvas aria-hidden="true"></canvas><img alt="Masmorras Paranormais" src="p/logo.webp"><nav id="lados" aria-label="Para onde você quer ir"><button type="button" id="ladoT"><b>Tabuleiro</b><span>Dados, fichas e pistas</span></button><button type="button" id="abreAdm" hidden><b>Admin</b><span>Controles do mestre</span></button><a id="ladoM" href="mapa.html"><b>Mesa</b><span>Mesa 3D ao vivo</span></a></nav><div id="rodape"><button type="button" id="quemSou" hidden></button></div></div>
 <script>
 /* entrada: na primeira vez a pessoa se cadastra; depois o aparelho lembra e ela só escolhe tabuleiro ou mesa. Quem recarrega a página ou vem do mapa cai direto no tabuleiro */
 (() => {
   const P = document.getElementById('porta'), T = document.getElementById('ladoT'), M = document.getElementById('ladoM'), E = document.getElementById('entrar'), C = P.querySelector('canvas'); M.href = 'mapa.html' + location.hash;
     window.buscaIni = location.search; const q = new URLSearchParams(location.search), direto = q.has('tabuleiro'), menu = q.has('menu'), trocar = q.has('trocar'), paraMesa = q.has('mesa'); if (direto || menu || trocar || paraMesa) history.replaceState(null, '', location.pathname + location.hash); const ler = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, conta = () => ler('dados-perfil') && ler('dados-eu')?.nome ? { nome: ler('dados-eu').nome, m: ler('dados-perfil').m } : null, cadastro = trocar || !conta(); if (paraMesa && !cadastro) location.replace(M.href); const inicioAberto = !cadastro && !direto && (menu || performance.getEntriesByType('navigation')[0]?.type !== 'reload');
-  let vivo = false, puxa = 0, vai = 0, tF, gira = () => {}; const A = document.getElementById('app');
+  let vivo = false, larg = 0, querLarg = 0, incha = 0, puxa = 0, vai = 0, tF, gira = () => {}; const A = document.getElementById('app');
   /* o menu abre por cima do tabuleiro: não recarrega a página nem derruba a conexão */
   const abrir = () => { clearTimeout(tF); vai = 0; P.classList.add('sai'); P.hidden = false; E.inert = true; A.dataset.i = A.inert ? 1 : ''; A.inert = true; if (!vivo) { vivo = true; gira(); } requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('sai'))); };
   const fechar = () => { vai = 26; E.inert = false; A.inert = !E.hidden; P.classList.add('sai'); tF = setTimeout(() => { vivo = false; P.hidden = true; puxa = vai = 0; }, 520); if (!E.hidden && matchMedia('(hover:hover)').matches) document.getElementById('nome')?.focus({ preventScroll: true }); };
   document.querySelectorAll('.irMenu').forEach(b => b.onclick = () => { const f = document.getElementById('gaveta'); if (f && !f.hidden) document.getElementById('fechaG').click(); abrir(); });
-  const Q = document.getElementById('quemSou'), dizer = () => { const c = conta(); Q.hidden = !c; if (c) Q.textContent = c.nome + (c.m ? ' (mestre)' : '') + ' · Trocar'; }; Q.onclick = () => location.href = './?trocar' + location.hash;
+  const Q = document.getElementById('quemSou'), Adm = document.getElementById('abreAdm'), dizer = () => { const c = conta(); Q.hidden = !c; Adm.hidden = !c?.m; Adm.parentNode.classList.toggle('tres', !!c?.m); querLarg = c?.m ? 1 : 0; if (c) Q.textContent = c.nome + (c.m ? ' (mestre)' : '') + ' · Trocar'; }; Q.onclick = () => location.href = './?trocar' + location.hash;
   const entra = () => { window.querEntrar = true; window.entrarSozinho?.(); };
-  window.cadastro = cadastro; window.cadastrou = () => { window.cadastro = false; if (paraMesa) return location.href = M.href; E.hidden = true; dizer(); abrir(); adianta(); window.naPorta?.(); };
-  if (!cadastro) { E.hidden = true; dizer(); if (!inicioAberto) window.querEntrar = true; }
+  window.cadastro = cadastro; window.cadastrou = () => { window.cadastro = false; if (paraMesa) return location.href = M.href; E.hidden = true; E.classList.remove('noMenu'); P.classList.remove('cad'); P.inert = false; dizer(); adianta(); window.naPorta?.(); };
+  if (cadastro) { P.hidden = false; P.inert = true; P.classList.add('cad'); E.classList.add('noMenu'); vivo = true; larg = querLarg = 1.25; }
+  if (!cadastro) { E.hidden = true; dizer(); larg = querLarg; if (!inicioAberto) window.querEntrar = true; }
   if (inicioAberto) { P.hidden = false; E.inert = true; vivo = true; } T.onclick = () => { entra(); fechar(); }; M.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); vai = -26; setTimeout(() => location.href = M.href, 300); };
   /* deixa o mapa meio baixado enquanto a pessoa escolhe */
-  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=22','mapa/cena.js?v=20','mapa/andar.js?v=13','mapa/pecas.js?v=3','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=2','mapa/conta.js?v=1']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
+  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=23','mapa/cena.js?v=20','mapa/andar.js?v=13','mapa/pecas.js?v=3','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=2','mapa/conta.js?v=1']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
+  Adm.onpointerenter = e => { if (e.pointerType === 'mouse') incha = .12; }; Adm.onfocus = () => { if (Adm.matches(':focus-visible')) incha = .12; }; Adm.onpointerleave = Adm.onblur = () => { incha = 0; };
   for (const [e, v] of [[T, 1.6], [M, -1.6]]) { e.onpointerenter = q => { if (q.pointerType === 'mouse' && Math.abs(vai) < 9) vai = v; }; e.onfocus = () => { if (e.matches(':focus-visible') && Math.abs(vai) < 9) vai = v; }; e.onpointerleave = e.onblur = () => { if (Math.abs(vai) < 9) vai = 0; }; }
   addEventListener('pageshow', e => { if (e.persisted) { vai = puxa = 0; if (!vivo && !P.hidden) { vivo = true; gira(); } } });
   const g = C.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!g) return;
   /* fumaça sem emenda, feita uma vez só: a placa de vídeo só consulta, por isso roda liso */
   const N = 256, px = new Uint8Array(N*N*4), acaso = (() => { let a = 90210; return () => { a = a*16807 % 2147483647; return a/2147483647; }; })();
   for (let c = 0; c < 2; c++) { const s = new Float32Array(N*N); for (let o = 0, q = 4, f = .5; o < 5; o++, q *= 2, f *= .5) { const G = Float32Array.from({ length: q*q }, acaso); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i/N*q, y = j/N*q, X = x|0, Y = y|0, w = v => v*v*v*(v*(v*6-15)+10), a = w(x-X), b = w(y-Y), h = (m, n) => G[(n%q)*q+m%q]; s[j*N+i] += f*((h(X,Y)*(1-a)+h(X+1,Y)*a)*(1-b)+(h(X,Y+1)*(1-a)+h(X+1,Y+1)*a)*b); } } for (let i = 0; i < s.length; i++) px[i*4+c] = Math.max(0, Math.min(255, (s[i]-.485)*2*255*.86+127)); }
-  const cabeca = `precision highp float; uniform vec2 R, L; uniform float t, k; uniform sampler2D T;
+  const cabeca = `precision highp float; uniform vec2 R, L; uniform float t, k, w; uniform sampler2D T;
 float linha(float y){ return .052*sin(y*3.7-t*.85)+.026*sin(y*7.9-t*1.5+1.3)+.011*sin(y*17.-t*2.9+sin(t*.7))+.07*(texture2D(T,vec2(y*.21-t*.10,t*.021)).r-.5); }
 float escala(){ return clamp(R.x/R.y,.62,1.); }`;
   const fonte = cabeca + `
 vec2 n(vec2 p){ return texture2D(T,p).rg; }
-void main(){ vec2 u=gl_FragCoord.xy/R; float asp=R.x/R.y, e=escala(); vec2 p=vec2((u.x-.5)*asp/e,u.y); float d=p.x-k*.05*asp/e-linha(u.y), a=abs(d), px=1.5/(R.y*e);
-float lado=smoothstep(-px,px,d), m=d<0.?0.:1.; vec2 s=vec2(m*.43,m*.27);
+void main(){ vec2 u=gl_FragCoord.xy/R; float asp=R.x/R.y, e=escala(); vec2 p=vec2((u.x-.5)*asp/e,u.y); float px=1.5/(R.y*e), x0=p.x-k*.05*asp/e, W=w*asp/e/6., d1=x0-linha(u.y)+W, d2=x0-mix(linha(u.y),linha(u.y*.93+2.6),min(1.,w))-W, a=min(abs(d1),abs(d2)); /* com o mestre, a rachadura abre em duas e o meio é o Admin */
+float ver=smoothstep(px,-px,d1), lado=smoothstep(-px,px,d2)*(1.-ver), meio=1.-ver-lado, m=d1<0.?0.:d2<0.?.61:1.; vec2 s=vec2(m*.43,m*.27);
 vec2 v=n(p*.34+s+vec2(0.,-t*.13))-.5, z=n(p*.8+s*2.+v*.3+vec2(t*.02,-t*.31))-.5; vec2 q=p+v*.20+z*.07;
 float larg=.055+.30*pow(n(vec2(q.y*.42-t*.23,.2+m*.5+t*.035)).r,1.7);
 float ling=n(vec2(a*.75-t*.05,q.y*.62-t*.52)+s+z*.22).g, fino=n(vec2(a*1.9-t*.16,q.y*1.5-t*.95)+s+v*.4).r;
 float calor=1.-a/larg+(ling-.5)*1.25+(fino-.5)*.55; float fogo=smoothstep(.02,1.05,calor)*smoothstep(.62,.02,a);
-vec3 V=vec3(1.,.05,.11), A=vec3(.11,.27,1.), X=vec3(.62,.2,1.), cor=mix(V,A,lado), quente=mix(vec3(1.,.45,.30),vec3(.45,.78,1.),lado);
-vec3 c=mix(vec3(.10,.007,.018),vec3(.010,.022,.12),lado)*(.35+1.1*n(p*.3+s+v*.5+vec2(m*t*.02,-t*.05)).r);
+vec3 V=vec3(1.,.05,.11), A=vec3(.11,.27,1.), X=vec3(.62,.2,1.), cor=V*ver+A*lado+vec3(.50,.07,.95)*meio, quente=vec3(1.,.45,.30)*ver+vec3(.45,.78,1.)*lado+vec3(.80,.50,1.)*meio; fogo*=1.-meio*.35;
+vec3 c=(vec3(.10,.007,.018)*ver+vec3(.010,.022,.12)*lado+vec3(.055,.008,.10)*meio)*(.35+1.1*n(p*.3+s+v*.5+vec2(m*t*.02,-t*.05)).r);
 c+=cor*fogo*(.35+.95*fino+.35*ling)+quente*pow(fogo,4.)*(.12+.85*fino*fino*1.6);
 c+=cor*pow(smoothstep(.45,.95,n(q*.55+s*3.+vec2(0.,-t*.2)).g),1.5)*exp(-a*4.5)*.35;
 float fio=1.-abs(n(q*vec2(1.05,.8)+s+vec2(0.,-t*.22)).r*2.-1.); c+=mix(cor,X,.45)*pow(fio,22.)*smoothstep(.36,.03,a)*.55;
 float ph=t*.85+m*.47, fr=fract(ph), so=fract(sin(floor(ph)*91.7+m*31.)*437.5); float bate=step(.35,so)*smoothstep(0.,.05,fr)*exp(-fr*5.5)*(.7+.3*sin(t*46.)); vec2 rq=p*vec2(1.5,1.1)+s*5.+floor(ph)*vec2(.37,.61); float ra=1.-abs(n(rq+z*.05).g*2.-1.); c+=mix(quente,vec3(1.),.4)*pow(ra,46.)*smoothstep(.42,.0,a)*bate*2.1;
 float pulso=.82+.18*sin(t*3.1+u.y*9.)*sin(t*1.7-u.y*5.), gr=.0032+.0042*n(vec2(u.y*1.1-t*.55,.7)).r;
-c+=vec3(1.,.93,1.)*smoothstep(gr+px*1.6,gr-px*.4,a)*1.1*pulso+mix(vec3(1.,.42,.48),vec3(.5,.62,1.),lado)*exp(-a*78.)*.95*pulso+X*exp(-a*15.)*.16;
+c+=vec3(1.,.93,1.)*smoothstep(gr+px*1.6,gr-px*.4,a)*1.1*pulso+(vec3(1.,.42,.48)*ver+vec3(.5,.62,1.)*lado+vec3(.76,.5,1.)*meio)*exp(-a*78.)*.95*pulso+X*exp(-a*15.)*.16;
 vec2 lg=vec2((u.x-.5)*R.x,(1.-u.y)*R.y-L.y)/L.x; c*=1.-.72*smoothstep(1.1,.45,length(lg*vec2(1.,2.1))); c*=1.-.45*pow(abs(u.x-.5)*2.,3.);
 c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; gl_FragColor=vec4(c,1.); }`;
   const fz = (v, f) => { const pr = g.createProgram(); for (const [y, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const o = g.createShader(y); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.warn(g.getShaderInfoLog(o)); g.attachShader(pr, o); } g.bindAttribLocation(pr, 0, 'p'); g.linkProgram(pr); return g.getProgramParameter(pr, g.LINK_STATUS) ? pr : null; };
   const pF = fz('attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }', fonte), pS = fz('attribute vec4 p; attribute vec3 c; varying vec4 v; void main(){ gl_Position=vec4(p.xy,0.,1.); gl_PointSize=p.z; v=vec4(c,p.w); }', 'precision mediump float; varying vec4 v; void main(){ float r=length(gl_PointCoord-.5)*2.; float b=max(0.,1.-r); gl_FragColor=vec4((v.rgb*b*b+vec3(1.,.95,.9)*pow(b,7.))*v.a,1.); }'); if (!pF || !pS) { C.remove(); return; } const aC = g.getAttribLocation(pS, 'c');
   g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, N, N, 0, g.RGBA, g.UNSIGNED_BYTE, px); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.REPEAT);
   const tri = g.createBuffer(), pts = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, tri); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), g.STATIC_DRAW);
-  const U = Object.fromEntries(['R','L','t','k'].map(n => [n, g.getUniformLocation(pF, n)])), Lg = P.querySelector('img'), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const U = Object.fromEntries(['R','L','t','k','w'].map(n => [n, g.getUniformLocation(pF, n)])), Lg = P.querySelector('img'), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
   /* faíscas: cada uma nasce na rachadura, voa com o próprio impulso, balança no vento e apaga */
   const QF = innerWidth < 700 ? 80 : 150, RAB = 6, F = [], buf = new Float32Array(QF*RAB*7); const eixo = (y, s) => .052*Math.sin(y*3.7-s*.85)+.026*Math.sin(y*7.9-s*1.5+1.3)+.011*Math.sin(y*17-s*2.9+Math.sin(s*.7));
   const nasce = (f, s, meio) => { const l = Math.random() < .5 ? -1 : 1, forte = Math.random() < .16; f.y = Math.random()*1.1-.08; f.x = eixo(f.y, s)+l*.008; f.vx = l*(.03+Math.random()*Math.random()*(forte ? .75 : .34)); f.vy = .05+Math.random()*.2+(forte ? .15 : 0); f.l = l; f.dura = forte ? .5+Math.random()*.7 : 1.4+Math.random()*2.6; f.v = meio ? Math.random()*f.dura : 0; f.tam = (forte ? 3.4 : 2)+Math.random()*3.4; f.fa = Math.random()*6.28; f.ve = 1.5+Math.random()*3; f.h = []; };
   for (let i = 0; i < QF; i++) { const f = {}; nasce(f, 0, true); F.push(f); }
   let nit = Math.min(devicePixelRatio || 1, 1150/Math.max(innerWidth, innerHeight)), ant = 0, tempo = 4, med = 16, conta_ = 0;
   const pinta = dt => { tempo += dt; const w = C.clientWidth*nit|0, a = C.clientHeight*nit|0; if (!w || !a) return; if (C.width !== w || C.height !== a) { C.width = w; C.height = a; g.viewport(0,0,w,a); } puxa += (vai-puxa)*(1-Math.exp(-dt*(Math.abs(vai) > 2 ? 3.2 : 5)));
-    g.disable(g.BLEND); g.useProgram(pF); g.bindBuffer(g.ARRAY_BUFFER, tri); g.enableVertexAttribArray(0); g.vertexAttribPointer(0,2,g.FLOAT,false,0,0); g.uniform2f(U.R,w,a); g.uniform1f(U.t,tempo); g.uniform1f(U.k,puxa); g.uniform2f(U.L, Math.max(1, Lg.offsetWidth*.5*nit), (Lg.offsetTop+Lg.offsetHeight*.5)*nit); g.drawArrays(g.TRIANGLES,0,3);
-    const asp = w/a, e = Math.max(.62, Math.min(1, asp)), des = puxa*.05*asp/e; let n = 0;
+    g.disable(g.BLEND); g.useProgram(pF); g.bindBuffer(g.ARRAY_BUFFER, tri); g.enableVertexAttribArray(0); g.vertexAttribPointer(0,2,g.FLOAT,false,0,0); g.uniform2f(U.R,w,a); g.uniform1f(U.t,tempo); g.uniform1f(U.k,puxa); larg += (querLarg*(1+incha)-larg)*(1-Math.exp(-dt*3.4)); if (calmo) larg = querLarg; g.uniform1f(U.w,larg); g.uniform2f(U.L, Math.max(1, Lg.offsetWidth*.5*nit), (Lg.offsetTop+Lg.offsetHeight*.5)*nit); g.drawArrays(g.TRIANGLES,0,3);
+    const asp = w/a, e = Math.max(.62, Math.min(1, asp)), des = puxa*.05*asp/e, W = larg*asp/e/6; let n = 0;
     for (const f of F) { f.v += dt; if (f.v > f.dura || f.y > 1.12) nasce(f, tempo); const at = Math.exp(-dt*1.15); f.vx = f.vx*at+Math.sin(tempo*f.ve+f.fa+f.y*7)*.16*dt; f.vy += (.17-f.vy)*dt*.7+Math.cos(tempo*f.ve*.8+f.fa)*.10*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.h.unshift(f.x, f.y); f.h.length = Math.min(f.h.length, RAB*2);
-      const vida = f.v/f.dura, br = Math.min(1, f.v*7)*Math.pow(1-vida, 1.3)*(.72+.28*Math.sin(tempo*(9+f.ve*3)+f.fa)); for (let j = 0; j < f.h.length/2; j++) { const q = 1-j/RAB; buf.set([(f.h[j*2]+des)*e/asp*2, f.h[j*2+1]*2-1, f.tam*(.45+q*.55)*a/250*(1-vida*.35), br*q*q*.95, ...(f.l < 0 ? [1,.36,.12] : [.32,.58,1])], n*7); n++; } }
+      const vida = f.v/f.dura, br = Math.min(1, f.v*7)*Math.pow(1-vida, 1.3)*(.72+.28*Math.sin(tempo*(9+f.ve*3)+f.fa)); for (let j = 0; j < f.h.length/2; j++) { const q = 1-j/RAB; buf.set([(f.h[j*2]+des+f.l*W)*e/asp*2, f.h[j*2+1]*2-1, f.tam*(.45+q*.55)*a/250*(1-vida*.35), br*q*q*.95, ...(f.l < 0 ? [1,.36,.12] : [.32,.58,1])], n*7); n++; } }
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.useProgram(pS); g.bindBuffer(g.ARRAY_BUFFER, pts); g.bufferData(g.ARRAY_BUFFER, buf.subarray(0,n*7), g.DYNAMIC_DRAW); g.vertexAttribPointer(0,4,g.FLOAT,false,28,0); g.enableVertexAttribArray(aC); g.vertexAttribPointer(aC,3,g.FLOAT,false,28,16); g.drawArrays(g.POINTS,0,n); g.disableVertexAttribArray(aC); };
   window.portaTeste = pinta; const volta = m => { if (!vivo) return; if (!calmo) requestAnimationFrame(volta); const cru = ant ? m-ant : 16; ant = m; pinta(calmo ? 0 : Math.min(cru, 50)/1000); if (cru < 200) med += (cru-med)*.06; if (++conta_ > 50 && med > 21 && nit > .28) { nit *= .8; conta_ = 0; med = 16; } }; gira = () => { ant = 0; requestAnimationFrame(volta); }; if (vivo) gira(); if (calmo) addEventListener('resize', () => vivo && pinta(0));
 })();
@@ -1497,7 +1501,7 @@ $('acab').onchange = e => { pele.f = e.target.value; marcar(); };
 const abrir = v => { alvoCor = null; pintarPaleta(); $('entrar').hidden = !v; $('app').inert = v; };
 let modoMestre = false, lembrado = false; const conta = import('./mapa/conta.js?v=1');
 function modoEntrada(m) {
-  modoMestre = m && !mestre; $('mdJog').setAttribute('aria-pressed', !modoMestre); $('mdMes').setAttribute('aria-pressed', modoMestre); $('modo2').hidden = !!mestre;
+  modoMestre = m && !mestre; $('mdJog').setAttribute('aria-pressed', !modoMestre); $('mdMes').setAttribute('aria-pressed', modoMestre); $('modo2').hidden = !!mestre || dentro;
   $('cxMestre').hidden = !modoMestre; $('visual').hidden = modoMestre; $('erroMestre').textContent = ''; $('cxMestre').classList.remove('erro');
   $('frase').textContent = modoMestre ? 'Iniciativa, fichas e recados secretos ficam com você.' : dentro ? 'Mude seu nome ou o visual dos seus dados.' : 'Coloque seu nome e monte seu dado. A ficha quem entrega é o mestre.';
   $('ok').textContent = window.cadastro ? 'Salvar e continuar' : modoMestre ? 'Entrar como mestre' : dentro ? 'Salvar' : 'Entrar na mesa'; $('lembra').hidden = dentro; $('outra').hidden = !dentro; $('senha').placeholder = modoMestre && lembrado ? 'Já lembrada' : '';
@@ -1520,11 +1524,11 @@ $('login').onsubmit = async e => {
 /* mestre lembrado neste aparelho (ou nesta aba) */
 async function lembrarMestre() { try { const g = sessionStorage.getItem('dados-mestre'), t = g && sessionStorage.getItem('dados-mestre-v') === COFRE.iv ? g : await (await conta).abrirLembrado(COFRE); if (!t) return false; await abrirCofre(JSON.parse(t)); return true; } catch (e) { console.error(e); return false; } }
 /* na tela de escolha: o jogador já aparece para o mestre, e o mestre ganha a administração */
-window.naPorta = async () => { const c = (await conta).lerConta(); if (!c || c.mestre && !mestre && !await lembrarMestre()) return; await ligarCine(); $('abreAdm').hidden = !mestre; };
-$('abreAdm').onclick = async () => { await ligarCine(); if (cine) (await conta).painelAdm(cine, [['Mapas e personagens', () => location.href = 'mapa.html' + location.hash], ['Vídeo para todos', d => { d.close(); cine.lista(); }], ['Copiar link do site', async d => { const u = location.origin + location.pathname + location.hash, b = d.querySelectorAll('.at button')[2]; try { await navigator.clipboard.writeText(u); b.textContent = 'Link copiado'; } catch { b.textContent = u; } }]]); };
+window.naPorta = async () => { const c = (await conta).lerConta(); if (!c || c.mestre && !mestre && !await lembrarMestre()) return; await ligarCine(); };
+$('abreAdm').onclick = async () => { if (!mestre && !await lembrarMestre()) return location.href = './?trocar' + location.hash; await ligarCine(); if (cine) (await conta).painelAdm(cine, [['Mapas e personagens', () => location.href = 'mapa.html' + location.hash], ['Vídeo para todos', d => { d.close(); cine.lista(); }], ['Copiar link do site', async d => { const u = location.origin + location.pathname + location.hash, b = d.querySelectorAll('.at button')[2]; try { await navigator.clipboard.writeText(u); b.textContent = 'Link copiado'; } catch { b.textContent = u; } }]]); };
 let entrando = false; window.entrarSozinho = async () => {
   if (dentro || entrando) return; const c = (await conta).lerConta(); if (!c || dentro || entrando) return; entrando = true; let virou = false;
-  try { if (c.mestre && !(virou = !!mestre || await lembrarMestre())) { $('entrar').hidden = false; $('entrar').inert = false; $('app').inert = true; lembrado = false; modoEntrada(true); $('erroMestre').textContent = 'Digite a senha de novo.'; return; } entrarNaMesa(virou); } finally { entrando = false; }
+  try { if (c.mestre && !(virou = !!mestre || await lembrarMestre())) { location.href = './?trocar' + location.hash; return; } entrarNaMesa(virou); } finally { entrando = false; }
 };
 $('outra').onclick = async () => { if (!$('outra').dataset.certeza) { $('outra').dataset.certeza = 1; $('outra').textContent = 'Toque de novo para sair'; setTimeout(() => { delete $('outra').dataset.certeza; $('outra').textContent = 'Sair desta conta neste aparelho'; }, 4000); return; } await (await conta).esquecerMestre(); localStorage.removeItem('dados-perfil'); location.href = './?trocar' + location.hash; };
 function entrarNaMesa(virou) {

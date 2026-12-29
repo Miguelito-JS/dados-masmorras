@@ -160,6 +160,7 @@ async function telaMestre() {
   if (!priv) try { const t = sessionStorage.getItem('dados-mestre'); if (t && sessionStorage.getItem('dados-mestre-v') === window.COFRE.iv) await usarCofre(t); } catch {}
   if (!priv && lerConta()?.mestre) try { const t = await abrirLembrado(window.COFRE); if (t) await usarCofre(t); } catch {}
   if (priv) return meusMapas();
+  if (lerConta()?.mestre) return irTrocar(); /* a senha só se digita no cadastro */
   const s = el('input', null, null, { type:'password', autocomplete:'current-password' }), e = el('p', '', 'erro', { role:'alert' }), b = el('button', 'Entrar como mestre', 'forte'), f = el('form', null, 'cx'); f.append(lbl('Senha do mestre (a mesma da mesa de dados)', s), e, b);
   f.onsubmit = async v => { v.preventDefault(); b.disabled = true; b.textContent = 'Conferindo…'; try { const t = await abrirComSenha(s.value, window.COFRE); if (!t) throw 0; await usarCofre(t); if (lerConta()) salvarConta(lerConta().nome, true); try { sessionStorage.setItem('dados-mestre', t); sessionStorage.setItem('dados-mestre-v', window.COFRE.iv); } catch {} meusMapas(); } catch { e.textContent = 'Senha errada.'; b.disabled = false; b.textContent = 'Entrar como mestre'; } };
   folha(volta(inicio), el('h1','Mestre'), f); s.focus();
