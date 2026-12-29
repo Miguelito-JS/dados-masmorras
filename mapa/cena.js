@@ -3,7 +3,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CATALOGO, pintarTexturas } from './pecas.js?v=3';
 import { Chao } from './andar.js?v=13';
-import { acharAberturas, soltasNaRegiao, montarVao, movimento } from './aberturas.js?v=2';
+import { acharAberturas, soltasNaRegiao, montarVao, movimento } from './aberturas.js?v=3';
 import { acharFolhas, acharJanelas, cabeNaFolha } from './folhas.js?v=2';
 
 const NADA = new Set(['porta','sangue','ritual','mato','lampada','alarme','neon','batente','quadro','fita','vela','telhado','correntes','som']);

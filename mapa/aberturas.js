@@ -5,6 +5,18 @@ const TX = b => [b[3]-b[0], b[4]-b[1], b[5]-b[2]], EIXOS = { 0:[2,1], 1:[0,2], 2
 /* o que abre e como, pelo nome do objeto */
 const GAVETA = /c[oô]moda|criado|gavet|arquivo|carrinho de medic|penteadeira/i, PORTA = /guarda ?roupa|arm[aá]rio|roupeiro|cristaleira|geladeira|frigobar|freezer|cofre|\brack\b|aparador|balc[aã]o|bancada|\bpia\b|gabinete|estufa/i, FORNO = /fog[aã]o|forno/i, TAMPA = /m[aá]quina de lavar|\bba[uú]\b|caixa de natal|lixeira|hamper|cesto de roupa/i, GELA = /geladeira|frigobar|freezer/i, NUNCA = /balan[cç]a|suporte|pia de|inox|fritadeira/i;
 
+/* Base da Ordem: nestes móveis a porta é só um desenho na frente da caixa, então o lugar de cada uma vai marcado à mão */
+function daBase(cena, poe) {
+  const O = new Map((cena.objs || []).map(o => [o[0], o[1]])); if (!['fichario','cofre de reliquias','mesa da dona odete','geladeira com cadeado'].every(n => O.has(n))) return; const dono = n => cena.idObj(O.get(n));
+  for (let k = 0; k < 6; k++) { const x = 2.19+2.52*(k*170+4)/1024; poe('armário', 0, k === 3, 2, 1, [x,.052,x+.398,1.928], 11.605, .48, { k:'gira', h:0 }); }
+  for (let k = 0; k < 6; k++) poe('armário', 0, 0, 2, 1, [4.738+k*.42,.1,5.142+k*.42,1.9], 11.605, .48, { k:'gira', h:0 });
+  const g = O.get('gaveta aberta'), nome = 'gaveta de arquivo'; for (let q = 0; q < 3; q++) for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) {
+    const u = (c, w) => [c-w/2+w*(i*256+6)/1024, 2.42-2.3*(j*204+198)/1024, c-w/2+w*(i*256+250)/1024, 2.42-2.3*(j*204+6)/1024], a = u(19.3+q*2.5, 2.48), b = u(-7.3+q*2, 1.98); b[2] = Math.min(b[2], -2.42);
+    if (!g || a[2] < g[0] || a[0] > g[3] || a[3] < g[1] || a[1] > g[4]) poe(nome, 0, 0, 2, 1, a, -8.915, .4, { k:'gaveta' }); poe(nome, 0, 0, 0, -1, b, 25.59, .36, { k:'gaveta' }); }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { const z = -7.2-k*.62-.14+i*.28, y = .1+j*.24; poe('gaveta do fichário', dono('fichario'), 0, 0, 1, [z-.125,y,z+.125,y+.2], 2.265, .42, { k:'gaveta' }); }
+  for (const x of [2.8,4]) for (const y of [.31,.51]) poe('gaveta da mesa', dono('mesa da dona odete'), 0, 2, 1, [x-.27,y-.085,x+.27,y+.085], -3.8, .5, { k:'gaveta' });
+  poe('geladeira', dono('geladeira com cadeado'), 1, 0, 1, [-11.65,.05,-10.95,1.75], -12.51, .6, { k:'gira', h:0, g:1, fundo:.06 });
+}
 export function acharAberturas(cena, livre) {
   const R = [], S = cena.pisos(), junta = (a,b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], area = a => (a[2]-a[0])*(a[3]-a[1]), cruz = (a,b) => Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
   const poe = (e, s, r, f, prof, extra) => { const [U,V] = EIXOS[e], w = r[2]-r[0], h = r[3]-r[1]; if (w < .1 || h < .06) return; const m = [0,0,0,0,0,0]; m[U] = r[0]; m[U+3] = r[2]; m[V] = r[1]; m[V+3] = r[3]; const a = f-s*(extra.fundo ?? .035), b = f+s*(extra.fora ?? .085); m[e] = Math.min(a,b); m[e+3] = Math.max(a,b); delete extra.fundo; delete extra.fora; R.push({ m:m.map(x => +x.toFixed(3)), v:{ e, s, f:+f.toFixed(3), d:+prof.toFixed(3), ...extra } }); };
@@ -33,6 +45,7 @@ export function acharAberturas(cena, livre) {
     L2.sort((a,b) => a[1]-b[1] || a[0]-b[0]); const cols = [...L2].sort((a,b) => a[0]-b[0]); for (const a of L2) { const linha = cols.filter(b => Math.abs(b[1]-a[1]) < .08), j = jeito(a, pux, nome, alto, linha.indexOf(a), linha.length); poe(e, s, a, f, prof, { ...j, ...(GELA.test(nome) && { g:1 }) }); } }
     R.slice(antes).forEach(a => { if (dono) a.dono = dono; a.n = nome; });
   }
+  daBase(cena, (n, dono, tr, ...a) => { const k = R.length; poe(...a); if (R[k]) { R[k].n = n; if (dono) R[k].dono = dono; if (tr) R[k].tr = 1; } });
   return R;
 }
 /* móvel sem nome no arquivo: chapa fina com um puxador na frente também é porta ou gaveta */
