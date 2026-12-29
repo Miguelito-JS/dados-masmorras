@@ -505,6 +505,7 @@ details.pasta{border:1px solid var(--linha,#ffffff22);border-radius:10px;padding
 .linhas .fala{margin:0;white-space:pre-wrap}
 .mesaJ{border:1px solid var(--linha);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
 .mesaJ strong{font:700 16px/1.2 var(--titulo)}
+.peCor{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--c)!important;border:2px solid #0000}.peCor[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #8a3ff0}.peR{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.peR>div{display:grid;gap:6px;align-content:start;text-align:center}.peI{position:relative;display:grid;gap:4px;padding:6px;border:1px solid var(--linha);border-radius:12px;background:#0f0817;cursor:pointer}.peI img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:8px}.peI input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.peI:focus-within{outline:3px solid #fff;outline-offset:2px}
 .mesaJ>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mesaJ .pino{min-width:0;overflow-wrap:anywhere}.mesaJ small{display:block;color:var(--fraco);font-size:14px;margin-left:14px}
 .mesaJ button{min-height:38px;font-size:15px;flex:none}.mesaJ button[data-certo]{background:#a80f22;border-color:#ff6072;font-weight:700}
@@ -992,7 +993,7 @@ button:active:not(:disabled){transform:scale(.96)}
   if (!cadastro) { E.hidden = true; dizer(); larg = querLarg; if (!inicioAberto) window.querEntrar = true; }
   if (inicioAberto) { P.hidden = false; E.inert = true; vivo = true; } T.onclick = () => { entra(); fechar(); }; M.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; if (Ponte.dentro || window.querEntrar) { e.preventDefault(); entra(); fechar(); return Ponte.ir(); } if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); vai = -26; setTimeout(() => location.href = M.href, 300); };
   /* deixa o mapa meio baixado enquanto a pessoa escolhe */
-  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=29','mapa/cena.js?v=25','mapa/andar.js?v=13','mapa/pecas.js?v=4','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=3','mapa/conta.js?v=3']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
+  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=30','mapa/cena.js?v=25','mapa/andar.js?v=13','mapa/pecas.js?v=4','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=3','mapa/conta.js?v=3']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
   Adm.onpointerenter = e => { if (e.pointerType === 'mouse') incha = .12; }; Adm.onfocus = () => { if (Adm.matches(':focus-visible')) incha = .12; }; Adm.onpointerleave = Adm.onblur = () => { incha = 0; };
   for (const [e, v] of [[T, 1.6], [M, -1.6]]) { e.onpointerenter = q => { if (q.pointerType === 'mouse' && Math.abs(vai) < 9) vai = v; }; e.onfocus = () => { if (e.matches(':focus-visible') && Math.abs(vai) < 9) vai = v; }; e.onpointerleave = e.onblur = () => { if (Math.abs(vai) < 9) vai = 0; }; }
   addEventListener('pageshow', e => { if (e.persisted) { vai = puxa = 0; if (!vivo && !P.hidden) { vivo = true; gira(); } } });
@@ -1209,6 +1210,7 @@ async function chegou(buf) {
     if (m.k === 'copia') { const g = gente.get(m.de); if (mestre && g?.pk) { const f = validarFicha(JSON.parse(td.decode(await decifrar(await combinar(g.pk), m.d)))); if (f && g.f?.id === f.id) conferir(f, m.de); } return; }
     if (m.k[0] === 'q' && ['qd','qr','qm','qp','qv'].includes(m.k)) return await qdChegou(m);
     if (m.k === 'mg') return mgAcao(m);
+    if (m.k === 'quer') { if (mestre && Array.isArray(m.ids)) mandarRostos(m.ids.slice(0,90)); return; }
     if (m.k === 'recebi') { chegaram.add(m.id); const eu1 = recados.find(x => x.id === m.id && x.minha); if (eu1) { eu1.chegou = true; pintarRecados(); } const v = enviadas.find(x => x.id === m.id); if (v && gente.has(m.de)) { v.ok.add(gente.get(m.de).nome); pintarEnviadas(); } return; }
   } catch (e) { console.error(e); return; }
   if (m.k === 'oi' || m.k === 'aqui') {
@@ -1623,7 +1625,25 @@ function rolarPericia(p, ini, x) {
 
 /* ---------- elenco: um retrato por personagem, sempre na tela ---------- */
 const ELENCO = [['brian','Brian','#f02a6a'],['trevor','Trevor','#d934a0'],['maki','Maki','#b53fe0'],['emma','Emma','#5f5bff'],['manuel','Manuel','#3d7bff'],['angela','Ângela','#2f9bff']];
-const imagem = (id, feicao = '') => 'p/' + id + feicao + '.webp' + (id === 'angela' || id + feicao === 'brian-f' ? '?2' : '');
+/* o mestre cria, muda e tira personagens pelo painel. A lista vai assinada para todos e os retratos seguem em pedaços; a Mesa 3D lê a mesma lista */
+const ELENCO0 = ELENCO.map(x => [...x]), ROSTO = /^r[0-9a-f]{18}$/, SOMBRA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 12c14 0 21 10 21 23 0 11-5 20-11 24v6c12 4 25 9 28 35H12c3-26 16-31 28-35v-6c-6-4-11-13-11-24 0-13 7-23 21-23z' fill='%23463560'/%3E%3C/svg%3E";
+function validarElenco(q) { if (!q || !Number.isFinite(q.seq) || !Array.isArray(q.L)) return null; const ids = new Set(); return { seq: q.seq, L: q.L.slice(0,30).filter(p => p && /^[a-z0-9]{2,20}$/.test(p.id) && !ids.has(p.id) && ids.add(p.id)).map(p => ({ id: p.id, n: String(p.n || '?').slice(0,24), c: /^#[0-9a-f]{6}$/i.test(p.c) ? p.c : '#8a3ff0', im: Object.fromEntries(['n','f','s'].filter(k => ROSTO.test(p.im?.[k])).map(k => [k, p.im[k]])), x: p.x ? 1 : 0 })) }; }
+let elencoM = validarElenco(lerLocal('elenco')) || { seq: 0, L: [] }; const rostos = new Map(), mudado = id => elencoM.L.find(p => p.id === id), ehBase = id => ELENCO0.some(x => x[0] === id);
+const montarElenco = () => ELENCO.splice(0, ELENCO.length, ...ELENCO0.filter(([id]) => !mudado(id)?.x).map(x => { const p = mudado(x[0]); return p ? [p.id, p.n, p.c] : [...x]; }), ...elencoM.L.filter(p => !p.x && !ehBase(p.id)).map(p => [p.id, p.n, p.c])); montarElenco();
+const lojaR = async (modo, f) => { const b = await new Promise((ok, no) => { const r = indexedDB.open('masmorras-rostos', 1); r.onupgradeneeded = () => r.result.createObjectStore('r'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); try { const t = b.transaction('r', modo), q = f(t.objectStore('r')); return await new Promise((ok, no) => { t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); }); } finally { b.close(); } };
+const usados = () => new Set(elencoM.L.flatMap(p => Object.values(p.im))), idRosto = async u => 'r' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u))).slice(0,9)].map(q => q.toString(16).padStart(2,'0')).join('');
+function refazerElenco() { montarElenco(); cartas.forEach(c => c.d.remove()); cartas.clear(); desenhoF = desenhoJ = ''; if (vendo && !ELENCO.some(([id]) => id === vendo)) vendo = null; pintarElenco(); pintarFicha(); pintarJogadores(); }
+async function lerRostos() { for (const h of usados()) if (!rostos.has(h)) { const u = await lojaR('readonly', s => s.get(h)).catch(() => null); if (typeof u === 'string') rostos.set(h, u); } }
+let tRosto, vezR = 0; function pedirRostos() { clearTimeout(tRosto); const f = [...usados()].filter(h => !rostos.has(h)); if (!f.length || vezR > 20) return; if (dentro && mestreId) { vezR++; enviar({ k:'quer', de: eu.id, ids: f }, 1); } tRosto = setTimeout(pedirRostos, 7000); }
+const saiuR = new Map(); let filaR = Promise.resolve(); function mandarRostos(ids) { for (const h of ids) { if (!rostos.has(h) || Date.now()-(saiuR.get(h) || 0) < 6000) continue; saiuR.set(h, Date.now()); filaR = filaR.then(async () => { const u = rostos.get(h), P = u.match(/.{1,30000}/gs); for (let i = 0; i < P.length; i++) { await mandar({ a:'rosto', h, i, t: P.length, d: P[i] }); await new Promise(r => setTimeout(r, 70)); } }).catch(e => console.error(e)); } }
+const chegaR = new Map(); async function chegaRosto(a) { if (!usados().has(a.h) || rostos.has(a.h) || !(a.t > 0 && a.t < 12) || !Number.isInteger(a.i) || a.i < 0 || a.i >= a.t || typeof a.d !== 'string') return; const P = chegaR.get(a.h) || []; chegaR.set(a.h, P); P[a.i] = a.d; if (P.filter(Boolean).length < a.t) return; chegaR.delete(a.h); const u = P.join(''); if (!/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(u) || await idRosto(u) !== a.h) return; rostos.set(a.h, u); lojaR('readwrite', s => s.put(u, a.h)).catch(() => {}); refazerElenco(); }
+const mandarElenco = () => { if (elencoM.seq) mandar({ a:'elenco', ...elencoM }); };
+async function chegaElenco(a) { const q = validarElenco(a); if (!q || q.seq <= elencoM.seq) return; elencoM = q; salvar('elenco', q); vezR = 0; await lerRostos(); refazerElenco(); pedirRostos(); }
+function mudarElenco(f) { f(elencoM.L); elencoM = validarElenco({ seq: Math.max(Date.now(), elencoM.seq+1), L: elencoM.L }); salvar('elenco', elencoM); refazerElenco(); mandarElenco(); }
+/* quem está com qual personagem: a Mesa entrega o boneco sozinha */
+let donos = lerLocal('donos') || {}; function anotarDonos() { if (!mestre) return; const n = { ...donos }; for (const [,g] of gente) { for (const id in n) if (n[id] === g.nome && g.f?.id !== id) delete n[id]; if (g.f?.id) n[g.f.id] = g.nome; } if (JSON.stringify(n) !== JSON.stringify(donos)) { donos = n; salvar('donos', n); } }
+const imagem = (id, feicao = '') => { const im = mudado(id)?.im, k = feicao[1] || 'n', h = im?.[k]; if (h) return rostos.get(h) || SOMBRA; if (feicao && (im?.n || !ehBase(id))) return imagem(id); if (id !== 'mike2' && !ehBase(id)) return SOMBRA; return arqRosto(id, feicao); };
+const arqRosto = (id, feicao = '') => 'p/' + id + feicao + '.webp' + (id === 'angela' || id + feicao === 'brian-f' ? '?2' : '');
 /* rosto: '' normal, '-f' ferido, '-s' sanidade baixa; com os dois, vale o que estiver pior */
 const feicao = f => { if (!f) return ''; const v = f.pvA/f.pv, s = f.sanA/f.san; return v <= 0 ? '-f' : v > .5 && s > .5 ? '' : s <= .5 && (v > .5 || s < v) ? '-s' : '-f'; };
 function retrato(id, cara = '') {
@@ -1639,7 +1659,7 @@ const estadoDe = d => !d ? 'off' : d.f.pvA <= 0 ? 'morto' : d.f.pvA <= d.f.pv/2 
 const cartas = new Map();
 /* apresentação: todos começam ocultos (sombra, ??? e sem números); só o mestre revela, com ordem assinada */
 let vista = (v => v && Number.isFinite(v.seq) && Array.isArray(v.ids) ? v : { seq: 0, ids: [] })(lerLocal('vista'));
-const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); if (vista.seq) mandar({ a:'vista', ...vista }); if (pedT) mandarPedido(); if (tr) trReenviar(); if (sn) snReenviar(); if (tirados.size) mandar({ a:'tirados', ids: [...tirados].slice(-60) }); };
+const aVista = id => vista.ids.includes(id), mandarSou = () => { mandar({ a:'sou' }); mandarElenco(); if (vista.seq) mandar({ a:'vista', ...vista }); if (pedT) mandarPedido(); if (tr) trReenviar(); if (sn) snReenviar(); if (tirados.size) mandar({ a:'tirados', ids: [...tirados].slice(-60) }); };
 function mudarVista(v) {
   const novos = v.ids.filter(id => !aVista(id)); vista = v; salvar('vista', v); pintarElenco(); if (mestre) { desenhoJ = ''; pintarJogadores(); }
   for (const id of novos) { const d = cartas.get(id)?.d; if (d) { d.classList.add('revela'); setTimeout(() => d.classList.remove('revela'), 1500); } }
@@ -1760,7 +1780,7 @@ function pintarFicha() {
 let rascunho = null, aoSalvar = null, soNex = false;
 let nexBase = 0, escolhas = null;
 function abrirEditor(f, salvarCb, so = false) { soNex = so; rascunho = validarFicha(JSON.parse(JSON.stringify(f))); nexBase = Math.min(f.nex, nexPend[f.id] ?? f.nex); escolhas = { atr: {}, grau: {}, hab: {} }; aoSalvar = salvarCb; $('app').inert = true; $('editor').hidden = false; pintarEditor(); $('edCorpo').scrollTop = 0; }
-const fecharEditor = () => { $('editor').hidden = true; $('edForm').replaceChildren(); rascunho = null; $('app').inert = !$('entrar').hidden || !$('pista').hidden; };
+const fecharEditor = () => { persona = null; $('editor').hidden = true; $('edForm').replaceChildren(); rascunho = null; $('app').inert = !$('entrar').hidden || !$('pista').hidden; };
 function pintarEditor() {
   const f = rascunho, rol = $('edCorpo')?.scrollTop || 0, foco = document.activeElement?.id, c = contas(f), muda = g => () => { g(); recalcular(f); pintarEditor(); };
   const sec = (t, ...x) => { const s = el('section'); s.append(el('h3', t), ...x); return s; };
@@ -1793,7 +1813,46 @@ function pintarEditor() {
   const rod = el('div', null, 'edB'), ok = el('button', soNex ? 'Salvar NEX' : 'Salvar ficha', 'forte'); rod.append(bt('Cancelar', fecharEditor), ok);
   $('edForm').replaceChildren(topo, corpo, rod); corpo.scrollTop = rol; if (foco && $(foco)) $(foco).focus({ preventScroll: true });
 }
-$('edForm').onsubmit = e => { e.preventDefault(); const f = validarFicha(rascunho), g = aoSalvar; fecharEditor(); g(f); };
+$('edForm').onsubmit = e => { e.preventDefault(); if (persona) return salvarPersona(); const f = validarFicha(rascunho), g = aoSalvar; fecharEditor(); g(f); };
+
+/* ---------- personagem: nome, cor e retratos, só para o mestre ---------- */
+let persona = null; const CORES_P = ['#f02a6a','#e0182f','#ff7a2e','#ffc24a','#38c172','#1f9ec4','#3d7bff','#5f5bff','#8a3ff0','#b53fe0','#d934a0','#b9abd0'];
+async function lerRosto(f) {
+  const u0 = URL.createObjectURL(f), im = new Image(); im.src = u0; try { await im.decode(); } catch { throw new Error('Não consegui abrir essa imagem. Use PNG, JPG ou WebP.'); } finally { URL.revokeObjectURL(u0); }
+  const l = Math.min(im.width, im.height), c = el('canvas'); c.width = c.height = Math.min(480, l); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, (im.width-l)/2, 0, l, l, 0, 0, c.width, c.height);
+  let u, q = .86; do { u = c.toDataURL('image/webp', q); q -= .12; } while (u.length > 200000 && q > .2); if (u.length > 300000) { c.width = c.height = 240; c.getContext('2d').drawImage(im, (im.width-l)/2, 0, l, l, 0, 0, 240, 240); u = c.toDataURL('image/png'); }
+  const h = await idRosto(u); rostos.set(h, u); await lojaR('readwrite', s => s.put(u, h)).catch(() => avisar('Não consegui guardar a imagem neste aparelho.')); return h;
+}
+function abrirPersona(id) {
+  const e = id && ELENCO.find(x => x[0] === id); persona = { id, novo: !id, n: e?.[1] || '', c: e?.[2] || CORES_P[ELENCO.length % CORES_P.length], im: { ...mudado(id)?.im }, erro: '' }; $('app').inert = true; $('editor').hidden = false; pintarPersona(); if (!id) $('peNome').focus();
+}
+function pintarPersona() {
+  const p = persona, topo = el('div', null, 'edT'), tt = el('div'), corpo = el('div', null, 'ed'), sec = (t, ...x) => { const s = el('section'); s.append(el('h3', t), ...x); return s; }; corpo.id = 'edCorpo'; tt.append(el('h2', p.novo ? 'Novo personagem' : 'Nome, cor e retratos'), el('span', p.novo ? 'Depois de salvar você monta a ficha' : p.n, 'fraco')); topo.append(tt);
+  const l = el('label', null, 'campo'), i = el('input'); i.type = 'text'; i.id = 'peNome'; i.maxLength = 24; i.required = true; i.value = p.n; i.placeholder = 'Como aparece na mesa, ex.: Raul'; i.oninput = () => p.n = i.value; l.append('Nome curto', i);
+  const co = el('div', null, 'chips'); for (const x of CORES_P) { const b = bt(null, () => { p.c = x; pintarPersona(); }, 'peCor'); b.style.setProperty('--c', x); b.setAttribute('aria-label', 'Cor ' + x); b.setAttribute('aria-pressed', p.c.toLowerCase() === x); co.append(b); }
+  const rs = el('div', null, 'peR'); for (const [k,t,fe] of [['n','Normal',''],['f','Ferido','-f'],['s','Sem sanidade','-s']]) { const d = el('div'), a = el('label', null, 'peI'), q = el('input'), g = el('img'); q.type = 'file'; q.accept = 'image/*'; q.setAttribute('aria-label', 'Retrato ' + t); g.alt = ''; g.src = p.im[k] ? rostos.get(p.im[k]) || SOMBRA : !p.novo && ehBase(p.id) && !(fe && p.im.n) ? arqRosto(p.id, fe) : fe && p.im.n ? rostos.get(p.im.n) || SOMBRA : SOMBRA; q.onchange = async () => { if (!q.files[0]) return; try { p.im[k] = await lerRosto(q.files[0]); p.erro = ''; } catch (e) { p.erro = e.message; } if (persona === p) pintarPersona(); }; a.append(g, el('span', p.im[k] ? 'Trocar' : 'Escolher'), q); d.append(el('b', t), a); if (p.im[k]) d.append(bt('Tirar', () => { delete p.im[k]; pintarPersona(); })); rs.append(d); }
+  corpo.append(sec('Quem é', l), sec('Cor', co), sec('Retratos', el('p', 'O retrato troca sozinho quando a vida ou a sanidade cai. Sem os outros dois, fica sempre o normal. A imagem é cortada em quadrado a partir do topo; fundo transparente fica melhor.', 'fraco'), rs)); if (p.erro) { const e = el('p', p.erro); e.setAttribute('role', 'alert'); e.style.color = '#ff8d98'; corpo.append(e); }
+  if (!p.novo) { const t = bt('Tirar do jogo', () => { if (!t.dataset.certo) { t.dataset.certo = 1; t.textContent = 'Toque de novo para tirar'; setTimeout(() => { delete t.dataset.certo; t.textContent = 'Tirar do jogo'; }, 4000); return; } const id = p.id, o = donoDe(id); if (o?.k) { const g = gente.get(o.k); if (g) g.f = null; mandar({ a:'semficha', para: o.k }); } fecharEditor(); porPersona(id, { x: 1 }); }); corpo.append(sec('Tirar', el('p', 'Some para todos. A ficha fica guardada e você pode trazer de volta no painel.', 'fraco'), t)); }
+  const rod = el('div', null, 'edB'); rod.append(bt('Cancelar', fecharEditor), el('button', p.novo ? 'Salvar e montar a ficha' : 'Salvar', 'forte')); $('edForm').replaceChildren(topo, corpo, rod);
+}
+const porPersona = (id, o) => mudarElenco(L => { let p = L.find(x => x.id === id); if (!p) { const b = ELENCO0.find(x => x[0] === id); L.push(p = { id, n: b?.[1] || '?', c: b?.[2], im: {} }); } Object.assign(p, o); });
+function salvarPersona() {
+  const p = persona, n = p.n.trim(); if (!n) return; let id = p.id; if (!id) { const b = n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12) || 'p'; id = b + uid().replace(/[^a-z0-9]/g,'').slice(0,4); }
+  if (p.novo) { if (ELENCO.length >= 24) { p.erro = 'O limite é de 24 personagens. Tire algum antes.'; return pintarPersona(); } const f = validarFicha({ id, nome: n, origem: '', classe: 'Mundano', nex: 0, atr: { AGI:1, FOR:1, INT:1, PRE:1, VIG:1 }, pv: 9, pe: 3, san: 8, def: 11, desl: '9m', per: {}, itens: [], hab: ['Empenho: 1 PE para somar +2 em um teste de perícia.'], hv: 999 }); recalcular(f); f.em = Date.now(); guardarCopia(f); }
+  fecharEditor(); porPersona(id, { n, c: p.c, im: p.im, x: 0 }); if (p.novo) editarDe(id);
+}
+function caixaPersonagens() {
+  const m = el('div', null, 'mesaJ'), l = el('div', null, 'chips'), fora = elencoM.L.filter(p => p.x), l2 = el('div', null, 'chips'), q = el('input'), s = el('select'), ls = el('label', null, 'lado'); const n = bt('Novo personagem', () => abrirPersona(null), 'forte'); n.style.flex = '1'; l.append(n); q.type = 'file'; q.accept = '.json,.personagens'; q.hidden = true; q.onchange = () => q.files[0] && abrirCopiaP(q.files[0]);
+  const a = bt('Baixar cópia', baixarCopiaP), b = bt('Abrir cópia', () => q.click()); for (const x of [a,b]) x.style.flex = '1'; l2.append(a, b, q); s.setAttribute('aria-label', 'Sessão atual'); for (let i = 1; i <= Math.max(6, SESSAO+1); i++) s.append(new Option('Sessão ' + i, i)); s.value = SESSAO; s.onchange = () => { SESSAO = +s.value; salvar('sessao', SESSAO); s.blur(); pintarJogadores(); }; ls.append('Pistas novas vão para', s);
+  m.append(el('strong', 'Personagens'), el('span', 'Crie, mude ou tire. Vale no Tabuleiro e na Mesa.', 'fraco'), l); if (fora.length) m.append(escolha('Trazer de volta…', fora.map(p => [p.id, p.n]), id => porPersona(id, { x: 0 }))); m.append(ls, el('span', 'As fichas e os retratos ficam guardados neste aparelho. A cópia leva tudo para outro.', 'fraco'), l2); return m;
+}
+async function baixarCopiaP() { await lerRostos(); const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ fichasMasmorras: 1, elenco: elencoM, copias, rostos: Object.fromEntries([...usados()].filter(h => rostos.has(h)).map(h => [h, rostos.get(h)])) })], { type: 'application/json' })); a.download = 'Fichas e personagens.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
+async function abrirCopiaP(f) {
+  try { const j = JSON.parse(await f.text()), q = validarElenco(j.elenco); if (!j.fichasMasmorras || !q) throw 0; for (const [h,u] of Object.entries(j.rostos || {})) if (ROSTO.test(h) && /^data:image\//.test(u) && await idRosto(u) === h) { rostos.set(h, u); await lojaR('readwrite', s => s.put(u, h)); }
+    let n = 0; for (const v of Object.values(j.copias || {})) { const x = validarFicha(v); if (x && (!copias[x.id] || x.em > copias[x.id].em)) { guardarCopia(x); n++; } } mudarElenco(L => { for (const p of q.L) { const i = L.findIndex(x => x.id === p.id); if (i < 0) L.push(p); else L[i] = p; } }); avisar('Cópia aberta. ' + n + (n === 1 ? ' ficha atualizada.' : ' fichas atualizadas.'));
+  } catch { avisar('Esse arquivo não é uma cópia de fichas.'); }
+}
+lerRostos().then(() => { if (elencoM.seq) refazerElenco(); }); 
 
 /* ================= SEGREDOS =================
    Tudo que o mestre manda é assinado: os outros só obedecem se a assinatura bater.
@@ -1827,14 +1886,16 @@ const ordensVistas = new Set();
 async function ordem(m) {
   if (typeof m.c !== 'string' || !await crypto.subtle.verify(ECDSA, await pubMestre, de64(m.s), te.encode(m.c))) return;
   const a = JSON.parse(m.c); if (ordensVistas.has(a.n)) return; ordensVistas.add(a.n);
-  if (a.a === 'sou') { mestreId = m.de; mostrarGente(); mandarCopia(); }
+  if (a.a === 'sou') { mestreId = m.de; mostrarGente(); mandarCopia(); vezR = 0; pedirRostos(); }
+  else if (a.a === 'elenco') await chegaElenco(a);
+  else if (a.a === 'rosto') await chegaRosto(a);
   else if (a.a === 'sair') {
     if (a.para !== eu.id) { expulsos.add(a.para); gente.delete(a.para); mostrarGente(); return; }
     dentro = false; cine?.desligar(); clientes.forEach(c => c.end(true)); clientes.length = 0; $('editor').hidden = $('gaveta').hidden = true; filaPistas = []; aberta = 'fora';
     const t = el('h2', 'Você saiu da mesa'); t.id = 'piTit'; $('piC').replaceChildren(t, el('p', 'O mestre desconectou esta tela. Se você tem o site aberto em outra aba ou no app, continue por lá.'), bt('Entrar de novo', () => location.reload(), 'forte')); $('pista').hidden = false; $('app').inert = true;
   }
   else if (a.a === 'semficha') { if (a.para === eu.id && minha) { minha = null; guardarFicha(); avisar('O mestre recolheu sua ficha.'); } }
-  else if (a.a === 'vista') { if (Number.isFinite(a.seq) && a.seq > vista.seq && Array.isArray(a.ids)) mudarVista({ seq: a.seq, ids: a.ids.filter(x => typeof x === 'string').slice(0,20) }); }
+  else if (a.a === 'vista') { if (Number.isFinite(a.seq) && a.seq > vista.seq && Array.isArray(a.ids)) mudarVista({ seq: a.seq, ids: a.ids.filter(x => typeof x === 'string').slice(0,40) }); }
   else if (a.a === 'pedido') chegaPedido(a);
   else if (a.a === 'sinuca') { if (!mestre) chegaSinuca(a.t); }
   else if (a.a === 'truco') { if (!mestre) chegaTruco(a.t); }
@@ -1875,7 +1936,7 @@ function guardarRecados() {
   } catch (e) { console.error(e); } }, 60);
 }
 /* a sessão em que a mesa está: pista e recado novos vão para a pasta dela */
-const SESSAO = 2, pastasVistas = new Set();
+let SESSAO = +lerLocal('sessao') || 2; const pastasVistas = new Set();
 const naoEMeu = new Set(), recados = [], enviadas = [], chegando = new Map(); let aberta = null, filaPistas = [];
 const PEDACO = 32000, LIMITE = 1500000;
 const guardaPedaco = id => { if (!chegando.has(id)) { if (chegando.size > 12) chegando.delete(chegando.keys().next().value); chegando.set(id, { p: [], h: null }); } return chegando.get(id); };
@@ -2192,9 +2253,9 @@ const escolha = (rot, ops, f) => { const s = el('select'); s.setAttribute('aria-
 let jogPendente = false, desenhoJ = '', dedoJ = false;
 addEventListener('pointerdown', e => { dedoJ = !!e.target.closest?.('#jogadores'); }, true); for (const ev of ['pointerup','pointercancel']) addEventListener(ev, () => setTimeout(() => { dedoJ = false; if (jogPendente) pintarJogadores(); }, 30), true);
 function pintarJogadores() {
-  if (!mestre) return; if (document.activeElement?.matches?.('#jogadores select')) { jogPendente = true; return; } jogPendente = false; pintarFicha();
+  if (!mestre) return; anotarDonos(); if (document.activeElement?.matches?.('#jogadores select')) { jogPendente = true; return; } jogPendente = false; pintarFicha();
   for (const [id] of ELENCO) { const o = donoDe(id); if (o) for (const [k] of VITAIS) vital('j-'+id+k, o.f[k+'A'], o.f[k]); }
-  const desenho = JSON.stringify([ELENCO.map(([id]) => { const o = donoDe(id); return [fichaDe(id)?.nome, o && [o.k, o.nome, o.f.pv, o.f.pe, o.f.san, situacao(o.f), estadoDe(o), feicao(o.f)]]; }), jogadores().map(([k,g]) => [k, g.nome, !!g.f]), nexPend]);
+  const desenho = JSON.stringify([ELENCO.map(([id]) => { const o = donoDe(id); return [fichaDe(id)?.nome, o && [o.k, o.nome, o.f.pv, o.f.pe, o.f.san, situacao(o.f), estadoDe(o), feicao(o.f)]]; }), jogadores().map(([k,g]) => [k, g.nome, !!g.f]), nexPend, elencoM.seq, SESSAO]);
   if (desenho === desenhoJ) return; if (dedoJ) { jogPendente = true; return; } desenhoJ = desenho; const js0 = jogadores(), topoJ = [];
   if (js0.length) { const m = el('div', null, 'mesaJ'); m.append(el('strong', 'Na mesa')); for (const [k,g] of js0) { const d = el('div'), dup = js0.filter(([,x]) => x.nome === g.nome).length > 1, n = el('span', g.nome, 'pino on');
     const quem = [g.f?.p, dup && 'nome repetido'].filter(Boolean).join(', '); if (quem) n.append(el('small', quem)); const b = bt('Desconectar', () => { if (b.dataset.certo) return desconectar(k); b.dataset.certo = 1; b.textContent = 'Confirmar'; setTimeout(() => { delete b.dataset.certo; b.textContent = 'Desconectar'; }, 4000); }); b.setAttribute('aria-label', 'Desconectar ' + g.nome); d.append(n, b); m.append(d); } topoJ.push(m); }
@@ -2204,10 +2265,11 @@ function pintarJogadores() {
   const foco = document.activeElement?.id, js = jogadores(), sem = js.filter(([,g]) => !g.f), livres = ELENCO.filter(([id]) => !donoDe(id)), out = [];
   if (sem.length) { const e = el('div', null, 'esp'); e.append(el('strong', 'Esperando ficha')); for (const [k,g] of sem) { const d = el('div'); d.append(el('span', g.nome, 'pino on'), escolha('Escolher personagem', livres.map(([id,n]) => [id,n]), id => darFicha(id, k))); e.append(d); } out.push(e); }
   else if (!js.length) out.push(el('p', 'Ninguém entrou ainda. Quando alguém entrar, aparece aqui para você entregar a ficha.', 'fraco'));
+  out.push(caixaPersonagens());
   for (const [id] of [...ELENCO].sort((a,b) => !!donoDe(b[0]) - !!donoDe(a[0]))) {
     const o = donoDe(id), e = estadoDe(o), f = fichaDe(id), c = el('div', null, 'jc '+e), cab = el('div', null, 'cabj'), q = el('div'); if (!f) continue;
     q.append(el('strong', f.nome), el('span', o ? o.nome + (situacao(o.f).length ? ', ' + situacao(o.f).join(', ').toLowerCase() : '') : 'Desconectado', 'pino' + (o ? ' on' : '')));
-    const ed = bt('Ver ficha', () => verFicha(id)); ed.id = 'ed-'+id; const vv = bt(aVista(id) ? 'Ocultar' : 'Revelar', () => trocarVista(id), aVista(id) ? '' : 'rev'), bs = el('div', null, 'doisb'); vv.id = 'vi-'+id; bs.append(vv, ed); cab.append(retrato(id, feicao(o?.f)), q, bs); c.append(cab);
+    const ed = bt('Ver ficha', () => verFicha(id)); ed.id = 'ed-'+id; const vv = bt(aVista(id) ? 'Ocultar' : 'Revelar', () => trocarVista(id), aVista(id) ? '' : 'rev'), bs = el('div', null, 'doisb'); vv.id = 'vi-'+id; bs.append(vv, ed); cab.append(retrato(id, feicao(o?.f)), q, bs); c.append(cab, bt('Nome, cor e retratos', () => abrirPersona(id)));
     if (o) {
       for (const [k,n,cor] of VITAIS) { const l = el('div', null, 'lv'), b = el('div'), i = el('i'), tx = el('span'), mu = x => { const z = bt((x > 0 ? '+' : '−')+Math.abs(x), () => ajustar1(id, k, x)); z.id = 'aj-'+id+k+x; z.setAttribute('aria-label', n+' de '+f.nome+': '+(x > 0 ? 'mais ' : 'menos ')+Math.abs(x)); return z; };
         i.style.setProperty('--b', cor); vital('j-'+id+k, o.f[k+'A'], o.f[k], { onde: 'jog', f: barraDe(i, tx, (a,z) => n+' '+a+'/'+z) }); b.append(i, tx); l.append(mu(-5), mu(-1), b, mu(1), mu(5)); c.append(l); }
