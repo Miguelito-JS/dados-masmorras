@@ -3,7 +3,7 @@ import { Cena } from './cena.js?v=20';
 import { CATALOGO, GRUPOS, ACAB } from './pecas.js?v=3';
 import { BASES, PRONTOS } from './prontos.js?v=4';
 import { Rede, uid, de64 } from './rede.js?v=8';
-import { Cinema } from './cinema.js?v=1';
+import { Cinema } from './cinema.js?v=2';
 import { Som, SONS, GRUPOS_SOM, PADRAO } from './som.js?v=1';
 
 const $ = id => document.getElementById(id), G90 = Math.PI/2, limpo = o => JSON.parse(JSON.stringify(o));
@@ -30,6 +30,7 @@ const faixa = (min, max, step, value, f, fim) => { const i = el('input', null, n
 let tAv; const avisar = (t, ms = 3800) => { $('aviso').textContent = t; $('aviso').classList.add('on'); clearTimeout(tAv); tAv = setTimeout(() => $('aviso').classList.remove('on'), ms); };
 const carga = (t, p) => { $('carga').hidden = t == null; if (t != null) { $('cargaT').textContent = t; $('carga').style.setProperty('--p', (p*100 || 3)+'%'); } };
 
+import { lerConta, salvarConta, abrirComSenha, abrirLembrado, ligarUsuarios } from './conta.js?v=1';
 /* ---------- guardar no aparelho ---------- */
 const banco = new Promise((ok, no) => { const r = indexedDB.open('masmorras-mapa', 2); r.onupgradeneeded = () => { for (const l of ['mapas','imgs','gente','bases']) if (!r.result.objectStoreNames.contains(l)) r.result.createObjectStore(l); }; r.onblocked = () => avisar('Feche as outras abas do mapa e recarregue esta.', 9000); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 banco.catch(() => avisar('Este navegador não deixa guardar mapas. Use "Baixar cópia" antes de sair.'));
@@ -132,8 +133,10 @@ const semSegredo = M => ({ id:M.id, nome:M.nome, base:M.base, baseL:M.baseL, cli
 /* ================= MENU ================= */
 const folha = (...f) => { const c = el('div', null, 'cx'); c.append(...f); $('menu').replaceChildren(c); $('menu').hidden = false; $('menu').scrollTop = 0; return c; };
 const opcao = (t, s, f, c = '') => { const b = bt(null, f, 'op ' + c); b.append(el('b', t), el('span', s)); return b; };
+const irTrocar = () => location.href = './?trocar&mesa' + location.hash;
 function inicio() {
-  sairTudo(); folha(el('img', null, null, { src:'p/logo.webp', alt:'Masmorras Paranormais' }), el('h1', 'Mesa 3D'), opcao('Entrar na sessão', 'Para jogadores: entre quando o mestre liberar.', telaJogador, 'forte'), opcao('Testar sozinho', 'Ande pelo mapa sem ninguém online.', telaSolo), opcao('Mestre', 'Monte mapas e abra a sessão.', telaMestre), lbl('Qualidade gráfica', qualidade()), li(bt('Créditos dos modelos 3D', creditos), bt('Menu inicial', irMenu)));
+  const eu = lerConta(); if (eu) meuNome = eu.nome;
+  sairTudo(); folha(el('img', null, null, { src:'p/logo.webp', alt:'Masmorras Paranormais' }), el('h1', 'Mesa 3D'), opcao('Entrar na sessão', eu ? 'Como ' + eu.nome + '. Entre quando o mestre liberar.' : 'Para jogadores: entre quando o mestre liberar.', eu ? entrar : telaJogador, eu?.mestre ? '' : 'forte'), opcao('Testar sozinho', 'Ande pelo mapa sem ninguém online.', telaSolo), ...(eu && !eu.mestre ? [] : [opcao('Mestre', 'Monte mapas e abra a sessão.', telaMestre, eu?.mestre ? 'forte' : '')]), ...(eu ? [li(el('span', 'Você é ' + eu.nome + (eu.mestre ? ' (mestre)' : ''), 'nota es'), bt('Trocar', irTrocar))] : []), lbl('Qualidade gráfica', qualidade()), li(bt('Créditos dos modelos 3D', creditos), bt('Menu inicial', irMenu)));
 }
 const irMenu = () => { const vai = async () => { const v = $('veu'); v.hidden = false; v.offsetWidth; v.classList.remove('sai'); await gravar(); sairTudo(); setTimeout(() => location.href = './?menu' + location.hash, 330); }; rede?.priv ? confirmar('Voltar ao menu inicial fecha a sessão para todos.', 'Fechar e voltar', vai) : vai(); };
 const nomeQ = () => ({ auto:`Automática (agora: ${alta ? 'alta' : 'baixa'})`, baixa:'Baixa: mais leve', alta:'Alta: sombras e texturas melhores' });
@@ -149,16 +152,16 @@ function telaSolo() { sairTudo(); folha(volta(inicio), el('h1','Testar sozinho')
 async function solo(M) { papel = 'solo'; editar = false; if (cena) { cena.quieta = false; } $('menu').hidden = true; await mostrar(semSegredo(limpo(M))); mostrarTudo(); avisar(movel ? 'Use "Andar até" e toque no chão para andar. Um dedo gira, dois movem e aproximam.' : 'Clique no boneco e depois Shift + clique no lugar. Esquerdo olha em volta, direito move, rolar aproxima.', 8000); }
 
 /* ---------- mestre ---------- */
-async function abrirCofre(senha) { const te = new TextEncoder(), C = window.COFRE, k = await crypto.subtle.deriveKey({ name:'PBKDF2', salt: de64(C.sal), iterations: C.n, hash:'SHA-256' }, await crypto.subtle.importKey('raw', te.encode(senha), 'PBKDF2', false, ['deriveKey']), { name:'AES-GCM', length:256 }, false, ['decrypt']); return new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: de64(C.iv) }, k, de64(C.ct))); }
 /* vídeo do mestre para todos */
-let cine = null; function ligarCine() { if (cine && !!cine.priv === !!(priv && papel !== 'jogador')) return; cine?.desligar(); cine = window.cineTeste = new Cinema({ mesa, pub: window.COFRE.pub, priv: papel === 'jogador' ? null : priv, nome: () => meuNome || 'Jogador', aviso: t => avisar(t, 7000) }); cine.ligar().catch(e => console.error(e)); }
+let cine = null; function ligarCine() { if (cine && !!cine.priv === !!(priv && papel !== 'jogador')) return; cine?.desligar(); cine = window.cineTeste = new Cinema({ mesa, pub: window.COFRE.pub, priv: papel === 'jogador' ? null : priv, nome: () => meuNome || 'Jogador', aviso: t => avisar(t, 7000) }); { const c = cine; Promise.resolve().then(() => c.r && ligarUsuarios(c, () => 'na Mesa')); } cine.ligar().catch(e => console.error(e)); }
 addEventListener('cinema', e => { som.volume(som.vol, e.detail || eMute); if (cena) cena.pausa = e.detail; if (!e.detail) cena?.acorda(10); });
 const usarCofre = async t => { priv = await crypto.subtle.importKey('pkcs8', de64(JSON.parse(t).pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); ligarCine(); };
 async function telaMestre() {
   if (!priv) try { const t = sessionStorage.getItem('dados-mestre'); if (t && sessionStorage.getItem('dados-mestre-v') === window.COFRE.iv) await usarCofre(t); } catch {}
+  if (!priv && lerConta()?.mestre) try { const t = await abrirLembrado(window.COFRE); if (t) await usarCofre(t); } catch {}
   if (priv) return meusMapas();
   const s = el('input', null, null, { type:'password', autocomplete:'current-password' }), e = el('p', '', 'erro', { role:'alert' }), b = el('button', 'Entrar como mestre', 'forte'), f = el('form', null, 'cx'); f.append(lbl('Senha do mestre (a mesma da mesa de dados)', s), e, b);
-  f.onsubmit = async v => { v.preventDefault(); b.disabled = true; b.textContent = 'Conferindo…'; try { const t = await abrirCofre(s.value); await usarCofre(t); try { sessionStorage.setItem('dados-mestre', t); sessionStorage.setItem('dados-mestre-v', window.COFRE.iv); } catch {} meusMapas(); } catch { e.textContent = 'Senha errada.'; b.disabled = false; b.textContent = 'Entrar como mestre'; } };
+  f.onsubmit = async v => { v.preventDefault(); b.disabled = true; b.textContent = 'Conferindo…'; try { const t = await abrirComSenha(s.value, window.COFRE); if (!t) throw 0; await usarCofre(t); if (lerConta()) salvarConta(lerConta().nome, true); try { sessionStorage.setItem('dados-mestre', t); sessionStorage.setItem('dados-mestre-v', window.COFRE.iv); } catch {} meusMapas(); } catch { e.textContent = 'Senha errada.'; b.disabled = false; b.textContent = 'Entrar como mestre'; } };
   folha(volta(inicio), el('h1','Mestre'), f); s.focus();
 }
 const novoMapa = k => ({ ...PRONTOS[k](), id: uid(), em: Date.now() });
@@ -636,7 +639,8 @@ const copiarLink = async () => { const u = location.origin + location.pathname +
 /* ---------- créditos ---------- */
 function creditos() { const L = [['Generic Sedan Car','Márcio Meireles','generic-sedan-car-58c33766470d46e7b2aed542650494e5'],['Hospital Bed','Ansh_Singla','hospital-bed-0e974ea6eb9a4c069c56f152ae5162a4'],['Commercial Fridge','Sean Thomas','commercial-fridge-2174e1e4f1f24f1a95aa110ee060f473'],['Plastic Chair','Jazavac','plastic-chair-be3d5131e634424e89ffd57ebb19804e'],['Pool Table Traditional','fizyman','pool-table-traditional-e0b938c0c2e74eb794a49ebde2543977'],['Waiting Room Chairs','Connor Wassall','waiting-room-chairs-fd6f2c8d76ef4a1a8b932516284d50b0'],['Yamaha YZF-R1 Race','dragos12_','yamaha-yzf-r1-race-8a020dc63e3e41139a4d5eea651bdcbc'],['Mango Tree','stealth86','mango-tree-4b186052228d43d8b3fbb63213677de8'],['Pub Interior','Kidney_02','pub-interior-a6534141c33343b382dd23d519c3de73'],['Kidman Room','Veterock','kidman-room-907ac12c61744803b22a49efd74ec40a'],['Duplex House','jimbogies','duplex-house-9bce4b9490ce43b18900e2e99e8ebe66'],['Old Kitchen','Orlando Vallés','old-kitchen-the-grandmas-kitchen-9cf1f9177c554799bc09bbc8a77efe76'],['Seven Stars, Brick Lane','artfletch','seven-stars-brick-lane-9a16438ddcd34a51a9e3b04e0ab04be7']], u = el('ul', null, null, { style:'padding-left:20px;margin:0' }); for (const [n,a,s] of L) { const i = el('li'); i.append(el('a', n, null, { href:'https://sketchfab.com/3d-models/' + s, target:'_blank', rel:'noopener', style:'color:#cdb4ff' }), ', de ' + a); u.append(i); } folha(volta(inicio), el('h1','Créditos'), el('p','Modelos do Sketchfab, sob licença CC BY 4.0. Foram reduzidos e adaptados para este site.','nota'), el('p','Sons: temporal de Digifish music (freesound 41739, CC BY); vento de felix.blume e água de gluckose (CC0); grilos de Lisa Redfern (domínio público). Os outros são da campanha ou feitos para este site.','nota'), u); }
 
-inicio(); requestAnimationFrame(() => requestAnimationFrame(() => $('veu').classList.add('sai'))); setTimeout(() => $('veu').hidden = true, 460);
+/* quem já se cadastrou neste aparelho entra direto; quem nunca se cadastrou passa antes pelo cadastro da página inicial */
+{ const eu = lerConta(); if (eu) { meuNome = eu.nome; eu.mestre ? telaMestre() : entrar(); } else if (window.SERVIDORES_TESTE) inicio(); else location.replace('./?mesa' + location.hash); } requestAnimationFrame(() => requestAnimationFrame(() => $('veu').classList.add('sai'))); setTimeout(() => $('veu').hidden = true, 460);
 addEventListener('pageshow', e => { if (e.persisted) { $('veu').hidden = true; } });
 
 /* ---------- saiu versão nova: avisa para recarregar ---------- */
