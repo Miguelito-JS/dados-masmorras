@@ -1,8 +1,9 @@
 /* Mapa 3D ao vivo: menu, editor do mestre, solo e sessão com os jogadores. */
-import { Cena } from './cena.js?v=18';
+import { Cena } from './cena.js?v=19';
 import { CATALOGO, GRUPOS, ACAB } from './pecas.js?v=3';
 import { BASES, PRONTOS } from './prontos.js?v=4';
 import { Rede, uid, de64 } from './rede.js?v=8';
+import { Cinema } from './cinema.js?v=1';
 import { Som, SONS, GRUPOS_SOM, PADRAO } from './som.js?v=1';
 
 const $ = id => document.getElementById(id), G90 = Math.PI/2, limpo = o => JSON.parse(JSON.stringify(o));
@@ -149,7 +150,10 @@ async function solo(M) { papel = 'solo'; editar = false; if (cena) { cena.quieta
 
 /* ---------- mestre ---------- */
 async function abrirCofre(senha) { const te = new TextEncoder(), C = window.COFRE, k = await crypto.subtle.deriveKey({ name:'PBKDF2', salt: de64(C.sal), iterations: C.n, hash:'SHA-256' }, await crypto.subtle.importKey('raw', te.encode(senha), 'PBKDF2', false, ['deriveKey']), { name:'AES-GCM', length:256 }, false, ['decrypt']); return new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: de64(C.iv) }, k, de64(C.ct))); }
-const usarCofre = async t => { priv = await crypto.subtle.importKey('pkcs8', de64(JSON.parse(t).pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); };
+/* vídeo do mestre para todos */
+let cine = null; function ligarCine() { if (cine && !!cine.priv === !!(priv && papel !== 'jogador')) return; cine?.desligar(); cine = window.cineTeste = new Cinema({ mesa, pub: window.COFRE.pub, priv: papel === 'jogador' ? null : priv, nome: () => meuNome || 'Jogador', aviso: t => avisar(t, 7000) }); cine.ligar().catch(e => console.error(e)); }
+addEventListener('cinema', e => { som.volume(som.vol, e.detail || eMute); if (cena) cena.pausa = e.detail; if (!e.detail) cena?.acorda(10); });
+const usarCofre = async t => { priv = await crypto.subtle.importKey('pkcs8', de64(JSON.parse(t).pk), { name:'ECDSA', namedCurve:'P-256' }, false, ['sign']); ligarCine(); };
 async function telaMestre() {
   if (!priv) try { const t = sessionStorage.getItem('dados-mestre'); if (t && sessionStorage.getItem('dados-mestre-v') === window.COFRE.iv) await usarCofre(t); } catch {}
   if (priv) return meusMapas();
@@ -214,7 +218,7 @@ function telaJogador() { const n = el('input', null, null, { type:'text', maxLen
 let ultimoVivo = 0, mudo = false, tEspera, tOi;
 const oi = () => rede?.mandar({ k:'oi', nome: meuNome });
 async function entrar() {
-  papel = 'jogador'; sv = -1; telaEspera('Procurando a sessão…'); await motor(); carga(null); rede = new Rede({ mesa, pub: window.COFRE.pub, ao: noJogador }); try { await rede.ligar(); } catch (e) { avisar(e.message); return inicio(); }
+  papel = 'jogador'; sv = -1; telaEspera('Procurando a sessão…'); await motor(); carga(null); rede = new Rede({ mesa, pub: window.COFRE.pub, ao: noJogador }); try { await rede.ligar(); } catch (e) { avisar(e.message); return inicio(); } ligarCine();
   tOi = setInterval(oi, 9000); tEspera = setInterval(() => { const s = Date.now()-ultimoVivo > 14000; if (s !== mudo) { mudo = s; if (s) pararSeguir(); pintarBarra(); if (mapa && s) avisar('O mestre ficou sem conexão. O mapa continua aqui; espere um pouco.', 6000); } if (!mapa && s && !$('menu').hidden) telaEspera('Esperando o mestre abrir a sessão…'); }, 2000);
 }
 const telaEspera = t => { if ($('esperaT')) $('esperaT').textContent = t; else folha(volta(inicio), el('img', null, null, { src:'p/logo.webp', alt:'Masmorras Paranormais' }), el('h1', t, null, { id:'esperaT' }), el('p','Deixe esta tela aberta. O mapa aparece sozinho quando o mestre liberar.','nota',{ style:'text-align:center' })); };
@@ -241,7 +245,7 @@ async function noJogador(k, a) {
 function recebi(tinha, novoMapa) { const L = meus(), N = L.filter(b => !tinha.has(chN(b.n))); if (N.length) { focar(); avisar(`${N.length > 1 ? 'Seus bonecos' : 'Seu boneco'}: ${N.map(b => b.n || 'sem nome').join(' e ')}. ` + (movel ? 'Use "Andar até" e toque no chão para andar.' : 'Segure Shift e clique no lugar para andar.'), 9000); } else if (novoMapa && L.length) focar(); else if (novoMapa) avisar('O mestre ainda vai te entregar um boneco. Enquanto isso, olhe o mapa à vontade.', 7000); }
 const focar = () => { if (!mapa) return; if (seguindo) return avisar('Você está seguindo a câmera do mestre.'); const b = mapa.bonecos.find(b => b.i === sel[0]) || meus()[0] || mapa.bonecos.find(b => b.d) || mapa.bonecos[0]; if (b) { const v = cena.cam.position.clone().sub(cena.ctl.target).setLength(12); if (v.y < 9) v.y = 9; cena.irPara([b.x,b.y+1,b.z], [b.x+v.x,b.y+1+v.y,b.z+v.z]); } };
 
-function sairTudo() { if (pp) sairPP(); if (rede) { rede.priv ? rede.ordem({ a:'fim' }) : rede.mandar({ k:'tchau' }); const r = rede; setTimeout(() => r.desligar(), 500); } rede = null; clearInterval(pulso); clearInterval(tEspera); clearInterval(tOi); noAr = null; chefe = false; recebendo?.fim(null); linhas.forEach(p => p.close()); linhas.clear(); if (cena) pararSeguir(); gravar(); som.calar(); papel = null; mapa = null; editar = false; trava = false; andando.clear(); mudo = false; ultimoVivo = 0; gente.clear(); if ($('dlg').open) $('dlg').close(); escondeTudo(); }
+function sairTudo() { if (cine && !cine.priv) { cine.desligar(); cine = null; } if (pp) sairPP(); if (rede) { rede.priv ? rede.ordem({ a:'fim' }) : rede.mandar({ k:'tchau' }); const r = rede; setTimeout(() => r.desligar(), 500); } rede = null; clearInterval(pulso); clearInterval(tEspera); clearInterval(tOi); noAr = null; chefe = false; recebendo?.fim(null); linhas.forEach(p => p.close()); linhas.clear(); if (cena) pararSeguir(); gravar(); som.calar(); papel = null; mapa = null; editar = false; trava = false; andando.clear(); mudo = false; ultimoVivo = 0; gente.clear(); if ($('dlg').open) $('dlg').close(); escondeTudo(); }
 addEventListener('pagehide', () => rede && !rede.priv && rede.mandar({ k:'tchau' }));
 
 /* ================= TELA ================= */
@@ -264,7 +268,7 @@ const acoes = () => pp || papel === 'jogador' && !meus().length ? [] : [bt('Prim
 /* andares e medida: na aba Estrutura do mestre e no painel da câmera do jogador */
 const estrutura = () => { const g = el('div', null, 'dois'); g.append(...CORTES.map(([n,v]) => bt(n, () => corte(v), null, { 'aria-pressed': String(corAtual.v === v) }))); return [el('p','Mostrar até','sub'), g, el('p','Ferramentas','sub'), bt('Medir distância', () => { usar(ferr === 'medir' ? 'mover' : 'medir'); if (papel !== 'mestre' && ferr === 'medir' && !$('camP').hidden) painelCamera(); }, null, { 'aria-pressed': String(ferr === 'medir') })]; };
 function abaEstrutura() { $('abEstrutura').replaceChildren(...estrutura(), el('p','Esconde o telhado e os andares de cima só na sua tela, para ver dentro das casas.','nota')); }
-function pintarVista() { if (!papel) return; pintarBarra(); if (editar && aba === 'Estrutura' && !$('ed').hidden) abaEstrutura(); const bSom = bt(papel === 'mestre' ? 'Sons' : 'Som', painelSom, null, { 'aria-pressed': String(!$('somP').hidden) }); if (pp) { $('vista').replaceChildren(bSom, bt('Sair da primeira pessoa', sairPP, 'forte')); return; } const claro = !!mapa?.clima?.claro; $('vista').replaceChildren(...(papel === 'mestre' ? [botoesModo()] : []), bSom, bt(papel === 'mestre' ? 'Câmera e gráficos' : 'Qualidade gráfica', painelCamera, null, { 'aria-pressed': String(!$('camP').hidden) }), ...(papel === 'mestre' ? [bt('Clarear para todos', () => { porClima({ claro: claro ? 0 : 1 }); pintarVista(); }, null, { 'aria-pressed': String(claro) })] : [])); }
+function pintarVista() { if (!papel) return; pintarBarra(); if (editar && aba === 'Estrutura' && !$('ed').hidden) abaEstrutura(); const bSom = bt(papel === 'mestre' ? 'Sons' : 'Som', painelSom, null, { 'aria-pressed': String(!$('somP').hidden) }); if (pp) { $('vista').replaceChildren(bSom, bt('Sair da primeira pessoa', sairPP, 'forte')); return; } const claro = !!mapa?.clima?.claro; $('vista').replaceChildren(...(papel === 'mestre' ? [botoesModo()] : []), bSom, ...(papel === 'mestre' && cine?.priv ? [bt('Vídeos', () => cine.lista())] : []), bt(papel === 'mestre' ? 'Câmera e gráficos' : 'Qualidade gráfica', painelCamera, null, { 'aria-pressed': String(!$('camP').hidden) }), ...(papel === 'mestre' ? [bt('Clarear para todos', () => { porClima({ claro: claro ? 0 : 1 }); pintarVista(); }, null, { 'aria-pressed': String(claro) })] : [])); }
 async function tirarFoto() { if (!mapa || papel !== 'mestre') return; try { escolher([]); cena.malha.visible = false; mapa.foto = cena.foto(); mapa.cam = [cena.ctl.target.toArray(), cena.cam.position.toArray()].map(v => v.map(x => +x.toFixed(2))); mudados.add(mapa); await gravar(); } catch (e) { console.error(e); } }
 
 

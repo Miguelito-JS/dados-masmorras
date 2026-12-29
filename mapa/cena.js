@@ -36,7 +36,7 @@ export class Cena {
     this.lancador = new T.Raycaster(); this.vel = 1; this.viva = .5; this.calma = 1; this.andar = V(); this.ceu(); this.chuva(); this.velocidade(1); this.clima({ hora: 21, chuva: 0, nevoa: .3 });
     this.quadros = 5; this.t0 = performance.now(); this.media = 16; this.conta = 0;
     this.ajustar(); addEventListener('resize', () => this.medir()); (this.olho = new ResizeObserver(() => this.medir())).observe(tela.parentElement);
-    this.vivo = true; const volta = t => { if (!this.vivo) return; requestAnimationFrame(volta); if (!document.hidden) this.passo(t); }; requestAnimationFrame(volta);
+    this.vivo = true; const volta = t => { if (!this.vivo) return; requestAnimationFrame(volta); if (!document.hidden && !this.pausa) this.passo(t); }; requestAnimationFrame(volta);
   }
   velocidade(v) { this.vel = Math.max(.2, Math.min(4, v)); const c = this.ctl; c.rotateSpeed = .85*Math.pow(this.vel,.75); c.panSpeed = this.vel; c.zoomSpeed = .9*Math.pow(this.vel,.8); }
   girarPor(m) { this.modoGiro = m; this.ctl.mouseButtons.LEFT = m === 'olhar' ? null : T.MOUSE.ROTATE; }
@@ -316,14 +316,16 @@ gl_FragColor=vec4(c,.74+fr*.2);
   }
   /* de onde a pessoa escuta: os olhos dela, o boneco dela ou o ponto que está olhando */
   ouvido(meu) { const o = V(); if (this.pp || this.cam.fov === 64) return o.copy(this.cam.position); const b = meu && this.bonecos.get(meu); if (b) return o.copy(b.g.position).setY(b.g.position.y+1.5); o.copy(this.ctl.target); if (this.cam.position.distanceTo(o) < 5) return o.copy(this.cam.position); o.y += 1.4; return o; }
+  /* onde a chuva é medida: na câmera de quem olha de cima; no ponto olhado só quando o teto está cortado, porque aí a pessoa está olhando lá dentro */
+  ouvidoChuva(meu, o) { if (this.pp || this.cam.fov === 64 || meu && this.bonecos.get(meu)) return o; const c = this.cam.position; return this.u.uCorte.value < 50 && c.y > this.u.uCorte.value ? o : V().copy(c); }
   /* bate em alguma coisa nesse caminho? */
   tapa(o, d, max) { const n = d.clone().normalize(); if (this.blocos.length && this.pisos().raio(o, n, max)) return true; const L = this.lancadorS ||= new T.Raycaster(); L.set(o, n); L.far = max; for (const t of ['parede','laje','telhado','piso','muro','porta']) for (const m of this.tipos[t]?.ms || []) if (m.count && L.intersectObject(m,false).length) return true; if (this.soltos?.size && max < 30) { const S = [...this.soltos.values()].filter(g => g.visible && this.pecas.get(g.userData.i)?.porta); if (S.length && L.intersectObjects(S, true).length) return true; } return false; }
   /* quanto do lado de fora chega ali, 0 a 1: sorteia caminhos para cima e para os lados, poucos por vez */
   escuta(meu) {
     const o = this.ouvido(meu), R = this.raiosS ||= (() => { const L = [[0,1,0,3]]; for (let i = 0; i < 6; i++) L.push([Math.cos(i*1.047)*.62,.78,Math.sin(i*1.047)*.62,1.2]); for (let i = 0; i < 8; i++) L.push([Math.cos(i*.785+.3)*.98,.17,Math.sin(i*.785+.3)*.98,.55]); return L.map(([x,y,z,p]) => ({ d:V(x,y,z), p, v:1 })); })();
-    const longe = !this.ouviu || this.ouviu.distanceTo(o) > 2.5, n = longe ? R.length : 3; this.ouviu = o.clone(); for (let i = 0; i < n; i++) { const r = R[this.iS = ((this.iS||0)+1)%R.length]; r.v = this.tapa(o, r.d, 26) ? 0 : 1; } let s = 0, t = 0; for (const r of R) { s += r.v*r.p; t += r.p; }
+    const oc = this.ouvidoChuva(meu, o), longe = !this.ouviu || this.ouviu.distanceTo(oc) > 2.5, n = longe ? R.length : 3; this.ouviu = oc.clone(); for (let i = 0; i < n; i++) { const r = R[this.iS = ((this.iS||0)+1)%R.length]; r.v = this.tapa(oc, r.d, 26) ? 0 : 1; } let ci = 0, ct = 0, la = 0, lt = 0; R.forEach((r,i) => { if (i < 7) { ci += r.v*r.p; ct += r.p; } else { la += r.v*r.p; lt += r.p; } }); /* quem manda é o que tem em cima da cabeça: fio, galho e muro do lado não abafam a chuva de quem está na rua */ const U = Math.max(0, Math.min(1, (ci/ct-.2)/.35)), fora = U*U*(3-2*U), aberto = fora*(.88+.12*la/lt) + (1-fora)*la/lt*.4;
     const L = []; for (const p of this.pecas.values()) { if (p.t !== 'som' || !p.so || p.ap) continue; const d = V(p.x-o.x, p.y+.4-o.y, p.z-o.z), q = d.length(), al = p.al || 9; if (q > al) continue; const k = this.tapasS ||= new Map(), c = k.get(p.i) || { n:0, b:0 }; if (--c.n <= 0) { c.n = 5; c.b = q > .6 && this.tapa(o, d, q-.35) ? 1 : 0; k.set(p.i, c); } const f = this.frente(), a = Math.atan2(d.x, d.z)-f; L.push({ i:p.i, id:p.so, v:(p.vo ?? .8)*Math.pow(1-q/al, 1.35)*(c.b ? .42 : 1), corte:c.b ? 750 : 20000, lado:-Math.sin(a)*Math.min(.75, q/4) }); }
-    return { aberto: s/t, chuva: this.at?.chuva || 0, agua: this.at?.agua || 0, lugares: L };
+    return { aberto, chuva: this.at?.chuva || 0, agua: this.at?.agua || 0, lugares: L };
   }
   ceu() {
     this.matCeu = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uZ:{ value:new T.Color() }, uH:{ value:new T.Color() }, uSol:{ value:V(0,1,0) }, uDia:{ value:0 }, uLua:{ value:1 }, uNuv:{ value:0 }, uLimpo:{ value:1 }, uVento:{ value:.3 }, uRaio:{ value:0 }, uRA:{ value:0 }, uTc:{ value:0 } },

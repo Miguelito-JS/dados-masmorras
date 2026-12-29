@@ -908,7 +908,7 @@ button:active:not(:disabled){transform:scale(.96)}
    <div id="vazio">Ninguém rolou ainda.</div><ol id="lista"></ol></div>
   <div id="pRec" class="rola"><form id="msgF" class="cx"><label for="msgT" id="msgL">Mensagem para o mestre</label><textarea id="msgT" maxlength="2000" placeholder="Só o mestre vai ler"></textarea><div class="chips"><button type="button" id="msgX" hidden>Cancelar</button><button class="forte" id="msgE">Enviar para o mestre</button></div><p class="fraco" id="msgS" role="status"></p></form><p class="fraco" id="semRec">O que o mestre mostrar para você fica guardado aqui.</p><button type="button" id="limpaR" hidden>Limpar tudo</button><ul class="linhas" id="recados"></ul><div id="recP" class="pilha"></div></div>
   <div id="pMestre" class="rola">
-   <div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sCar">Minigames</button></div>
+   <button type="button" id="abreCine" style="width:100%;margin-bottom:12px">Vídeo para todos</button><div class="so2" id="subs"><button type="button" data-s="sJog">Jogadores</button><button type="button" data-s="sIni">Testes</button><button type="button" data-s="sPis">Pistas</button><button type="button" data-s="sCar">Minigames</button></div>
    <div id="sJog"><div id="jogadores" style="display:grid;gap:12px"></div></div>
    <div id="sIni" hidden class="pilha"><div id="mPed" class="cx"></div><h2 style="margin:0">Iniciativa</h2><div id="mIni" class="cx" style="border:0;padding:0"></div></div>
    <div id="sCar" hidden class="pilha"></div>
@@ -979,7 +979,7 @@ button:active:not(:disabled){transform:scale(.96)}
   document.querySelectorAll('.irMenu').forEach(b => b.onclick = () => { const f = document.getElementById('gaveta'); if (f && !f.hidden) document.getElementById('fechaG').click(); abrir(); });
   if (inicioAberto) { P.hidden = false; E.inert = true; vivo = true; } T.onclick = fechar; M.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); vai = -26; setTimeout(() => location.href = M.href, 300); };
   /* deixa o mapa meio baixado enquanto a pessoa escolhe */
-  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=19','mapa/cena.js?v=18','mapa/andar.js?v=13','mapa/pecas.js?v=3','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
+  const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=20','mapa/cena.js?v=19','mapa/andar.js?v=13','mapa/pecas.js?v=3','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=1']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
   for (const [e, v] of [[T, 1.6], [M, -1.6]]) { e.onpointerenter = q => { if (q.pointerType === 'mouse' && Math.abs(vai) < 9) vai = v; }; e.onfocus = () => { if (e.matches(':focus-visible') && Math.abs(vai) < 9) vai = v; }; e.onpointerleave = e.onblur = () => { if (Math.abs(vai) < 9) vai = 0; }; }
   addEventListener('pageshow', e => { if (e.persisted) { vai = puxa = 0; if (!vivo && !P.hidden) { vivo = true; gira(); } } });
   const g = C.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!g) return;
@@ -1156,6 +1156,12 @@ async function andar() {
   }
   ocupado = false;
 }
+
+/* ---------- vídeo do mestre para todos (o mesmo da Mesa) ---------- */
+let cine = null;
+async function ligarCine() { if (!window.mqtt || !crypto.subtle || cine && !!cine.priv === !!mestre) return; const { Cinema } = await import('./mapa/cinema.js?v=1'); if (cine && !!cine.priv === !!mestre) return; cine?.desligar(); cine = window.cineTeste = new Cinema({ mesa, pub: COFRE.pub, priv: mestre || null, nome: () => eu.nome, aviso: t => avisar(t) }); cine.ligar().catch(e => console.error(e)); }
+$('abreCine').onclick = async () => { await ligarCine(); cine?.lista(); };
+addEventListener('cinema', e => { try { e.detail ? audio?.suspend() : audio?.resume(); } catch {} });
 
 /* ---------- ao vivo: mensagens cifradas com o nome da mesa ---------- */
 const mesa = decodeURIComponent(location.hash.slice(1)).trim().slice(0,60) || MESA_PADRAO;
@@ -1504,7 +1510,7 @@ $('login').onsubmit = async e => {
   } else if (!mestre && !dentro) { try { const g = sessionStorage.getItem('dados-mestre'); if (g && sessionStorage.getItem('dados-mestre-v') === COFRE.iv) { await abrirCofre(JSON.parse(g)); virou = true; } } catch {} }
   eu.nome = n; eu.pele = { ...pele }; salvar('eu', { nome: n, pele: eu.pele }); abrir(false); pintar(); mostrarGente();
   if (dentro) { presenca('aqui'); if (virou) mandarSou(); } else { dentro = true; if (!virou && !mestre) trazerRecados(); ligarAudio(); conectar(); }
-  if (virou) virarMestre();
+  if (virou) virarMestre(); ligarCine();
   $('normal').focus({ preventScroll: true });
 };
 marcar(); pintar(); pintarSom(); filtrar(); setTimeout(() => modoEntrada(false), 0);
@@ -1797,7 +1803,7 @@ async function ordem(m) {
   if (a.a === 'sou') { mestreId = m.de; mostrarGente(); mandarCopia(); }
   else if (a.a === 'sair') {
     if (a.para !== eu.id) { expulsos.add(a.para); gente.delete(a.para); mostrarGente(); return; }
-    dentro = false; clientes.forEach(c => c.end(true)); clientes.length = 0; $('editor').hidden = $('gaveta').hidden = true; filaPistas = []; aberta = 'fora';
+    dentro = false; cine?.desligar(); clientes.forEach(c => c.end(true)); clientes.length = 0; $('editor').hidden = $('gaveta').hidden = true; filaPistas = []; aberta = 'fora';
     const t = el('h2', 'Você saiu da mesa'); t.id = 'piTit'; $('piC').replaceChildren(t, el('p', 'O mestre desconectou esta tela. Se você tem o site aberto em outra aba ou no app, continue por lá.'), bt('Entrar de novo', () => location.reload(), 'forte')); $('pista').hidden = false; $('app').inert = true;
   }
   else if (a.a === 'semficha') { if (a.para === eu.id && minha) { minha = null; guardarFicha(); avisar('O mestre recolheu sua ficha.'); } }
