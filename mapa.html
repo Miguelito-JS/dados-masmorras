@@ -74,7 +74,7 @@ details{border:1px solid var(--linha);border-radius:10px;padding:8px 10px}summar
 #manche{position:fixed;z-index:8;left:22px;bottom:calc(76px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#110a1899;border:2px solid #8a3ff099;display:grid;place-items:center;touch-action:none}#manche i{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#b4122a,#7a2bd0 55%,#2f57e8);box-shadow:0 2px 12px #000a;pointer-events:none}
 .pp #gente,.pp #ed,.pp #prop,.pp #dica{display:none!important}
 #altura{position:fixed;z-index:8;right:10px;top:36%;display:grid;gap:8px}#altura button{width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;background:#110a18d9;touch-action:none}.ed #altura{top:19%}
-#irTab{position:fixed;z-index:21;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top))}#menu[hidden]~#irTab{z-index:9;right:auto;left:calc(16px + env(safe-area-inset-left));top:calc(var(--ab,56px) + 8px)}#gente{left:calc(88px + env(safe-area-inset-left))!important;top:calc(var(--ab,56px) + 8px)!important}@media (min-width:761px){#ed{top:calc(var(--ab,56px) + 6px)!important}.ed:not(.pp) #menu[hidden]~#irTab{left:366px}}
+#irTab{display:none}#menu[hidden]~#barra:not([hidden])~#irTab,#barra:not([hidden])~#menu[hidden]~#irTab{display:block;position:fixed;z-index:9;left:calc(16px + env(safe-area-inset-left));top:calc(var(--ab,56px) + 8px)}#gente{left:calc(88px + env(safe-area-inset-left))!important;top:calc(var(--ab,56px) + 8px)!important}@media (min-width:761px){#ed{top:calc(var(--ab,56px) + 6px)!important}.ed:not(.pp) #menu[hidden]~#irTab{left:366px}}
 @media (max-height:520px){#manche{bottom:calc(18px + env(safe-area-inset-bottom))}}
 #camP{right:10px;bottom:64px;width:290px;max-height:60vh}
 #somP{right:10px;bottom:64px;width:330px;max-height:calc(100dvh - 140px)}#somP .aba{gap:10px}.pilha{display:grid;gap:6px}.cel.som{grid-template-columns:1fr 84px auto}.cel.dois2{grid-template-columns:1fr auto}.cel.som3{grid-template-columns:minmax(0,1fr) 92px}.som3 .li{grid-column:1/-1}.som3 .li button[aria-pressed=true]{background:#5a2fb0;color:#fff}.som3 .nm{text-align:left;padding:2px 0;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
@@ -97,14 +97,14 @@ dialog{background:var(--painel);color:var(--texto);border:1px solid var(--roxo);
  #ed{left:0;right:0;bottom:0;top:auto;width:auto;height:46dvh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
  #camP,#somP{left:10px;right:10px;width:auto;bottom:calc(66px + env(safe-area-inset-bottom));z-index:12}
  #prop{left:0;right:0;top:auto;bottom:0;width:auto;max-height:46dvh;border-radius:14px 14px 0 0;z-index:11}
- #aviso{bottom:auto;top:112px;width:max-content}.ed #vista{bottom:calc(46dvh + 8px)}.gr{grid-template-columns:repeat(4,1fr)}#titulo{display:none}#dica{max-width:80vw;top:112px}#barra{flex-wrap:wrap;row-gap:6px}#barra .vao{display:none}#gente{top:112px}
+ #aviso{bottom:auto;top:calc(var(--ab,56px) + 82px);width:max-content}.ed #vista{bottom:calc(46dvh + 8px)}.gr{grid-template-columns:repeat(4,1fr)}#titulo{display:none}#dica{max-width:80vw;top:112px}#barra{flex-wrap:wrap;row-gap:6px}#barra .vao{display:none}#gente{top:112px}
  #vista{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:10px;scrollbar-width:none}#vista button{flex:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}@view-transition{navigation:none}}
 </style>
 </head>
 <body>
-<script src="mapa/ponte.js?v=1"></script>
+<script src="mapa/ponte.js?v=2"></script>
 <div id="veu"><img src="p/logo.webp" alt="Masmorras Paranormais"><i></i></div>
 <div id="palco"><canvas id="tela" tabindex="0" aria-label="Mapa 3D"></canvas></div>
 <div id="barra" hidden></div>
@@ -130,7 +130,7 @@ window.COFRE = {"pub":"BNs7z6bOTZujbTOVZpE+ZViX0V699pBs7aUoKgyMla/E4hsAXp9J254NA
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="mapa/cena.js?v=25"><link rel="modulepreload" href="mapa/andar.js?v=13"><link rel="modulepreload" href="mapa/aberturas.js?v=6"><link rel="modulepreload" href="mapa/pecas.js?v=4"><link rel="modulepreload" href="mapa/prontos.js?v=4"><link rel="modulepreload" href="mapa/rede.js?v=8"><link rel="modulepreload" href="mapa/som.js?v=1"><link rel="modulepreload" href="mapa/conta.js?v=3"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
-<script type="module" src="mapa/app.js?v=30"></script>
+<script type="module" src="mapa/app.js?v=31"></script>
 <script>setTimeout(() => { const v = document.getElementById('veu'); if (v && !document.querySelector('#menu .cx')) v.querySelector('i').insertAdjacentHTML('afterend', '<p style="position:absolute;left:0;right:0;top:60%;text-align:center">Demorando mais que o normal. Confira a internet ou recarregue.</p>'); }, 15000);</script>
 </body>
 </html>
