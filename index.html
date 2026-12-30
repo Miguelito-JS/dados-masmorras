@@ -13,7 +13,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Masmorras">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&family=Cinzel:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preload" as="image" href="p/logo.webp" fetchpriority="high">
+<!-- as letras chegam por fora: a tela e os efeitos não esperam por elas -->
+<link rel="stylesheet" id="letras" media="print" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@500;700&family=Cinzel:wght@700&display=swap"><script>window.letras = new Promise(ok => { const l = document.getElementById("letras"); l.onload = () => { l.media = "all"; ok(); }; l.onerror = ok; setTimeout(ok, 4000); });</script>
 <style>
 :root{color-scheme:dark;--fundo:#07040a;--painel:#110a18;--campo:#1d1329;--linha:#43305c;--texto:#f5f1fb;--fraco:#b9abd0;--sangue:#e0182f;--energia:#2f57e8;--roxo:#8a3ff0;--titulo:Cinzel,Georgia,serif;--marca:linear-gradient(135deg,#e0182f,#8a3ff0 55%,#2f57e8)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -875,10 +877,10 @@ button:active:not(:disabled){transform:scale(.96)}
 .cdBs button{width:64px;min-height:52px;font-size:28px}.cdLbl{font-size:24px;min-width:120px}
 }
 /* ---- entrada dividida: tabuleiro de um lado, mapa do outro ---- */
-#porta{position:fixed;inset:0;z-index:60;isolation:isolate;background:linear-gradient(90deg,#2a040a,#0a0410 50%,#060b2c);overflow:hidden;opacity:1;transition:opacity .42s ease-out}
+#porta{position:fixed;inset:0;z-index:60;isolation:isolate;background:radial-gradient(38% 70% at 42% 50%,#c01a3a66,#0000),radial-gradient(38% 70% at 58% 50%,#2f57e866,#0000),radial-gradient(9% 90% at 50% 50%,#c58bff70,#0000),linear-gradient(90deg,#2a040a,#0a0410 50%,#060b2c);overflow:hidden;opacity:1;transition:opacity .42s ease-out}
 #porta.sai{opacity:0;pointer-events:none}
 #porta img{view-transition-name:logo}
-#porta canvas{position:absolute;inset:0;width:100%;height:100%}
+#porta canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}#porta canvas.on{opacity:1}
 #porta img{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));translate:-50% 0;width:min(440px,78vw);pointer-events:none;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
 #rodape{position:absolute;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:center;gap:10px;max-width:92vw}#rodape button{white-space:nowrap;padding:8px 18px;min-height:44px;border-radius:999px;border:1px solid #ffffff40;background:#07040ad9;color:#fff;font:inherit;cursor:pointer}#rodape button:hover{border-color:#fff}
 #lados{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}#lados.tres{grid-template-columns:1fr 1fr 1fr}#abreAdm{--b:#a04dff}#lados.tres b{font-size:clamp(17px,4.5vw,60px)}
@@ -1006,10 +1008,12 @@ button:active:not(:disabled){transform:scale(.96)}
 (() => {
   const P = document.getElementById('porta'), T = document.getElementById('ladoT'), M = document.getElementById('ladoM'), E = document.getElementById('entrar'), C = P.querySelector('canvas'); M.href = 'mapa.html' + location.hash;
     window.buscaIni = location.search; const q = new URLSearchParams(location.search), direto = q.has('tabuleiro'), menu = q.has('menu'), trocar = q.has('trocar'), paraMesa = q.has('mesa'); if (direto || menu || trocar || paraMesa) history.replaceState(null, '', location.pathname + location.hash); const ler = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, conta = () => ler('dados-perfil') && ler('dados-eu')?.nome ? { nome: ler('dados-eu').nome, m: ler('dados-perfil').m } : null, cadastro = trocar || !conta(); if (paraMesa && !cadastro) location.replace(M.href); const inicioAberto = !cadastro && !direto && (menu || performance.getEntriesByType('navigation')[0]?.type !== 'reload');
+  /* a mesa 3D dos dados só é montada quando o menu sai da frente: montar escondida travava os efeitos */
+  window.menuFora = new Promise(ok => window.menuSaiu = ok);
   let vivo = false, larg = 0, querLarg = 0, incha = 0, puxa = 0, vai = 0, tF, gira = () => {}; const A = document.getElementById('app');
   /* o menu abre por cima do tabuleiro: não recarrega a página nem derruba a conexão */
   const abrir = () => { clearTimeout(tF); vai = 0; P.classList.add('sai'); P.hidden = false; E.inert = true; A.dataset.i = A.inert ? 1 : ''; A.inert = true; if (!vivo) { vivo = true; gira(); } requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('sai'))); };
-  const fechar = () => { vai = 26; E.inert = false; A.inert = !E.hidden; P.classList.add('sai'); tF = setTimeout(() => { vivo = false; P.hidden = true; puxa = vai = 0; }, 520); if (!E.hidden && matchMedia('(hover:hover)').matches) document.getElementById('nome')?.focus({ preventScroll: true }); };
+  const fechar = () => { vai = 26; E.inert = false; A.inert = !E.hidden; P.classList.add('sai'); tF = setTimeout(() => { vivo = false; P.hidden = true; puxa = vai = 0; window.menuSaiu(); }, 520); if (!E.hidden && matchMedia('(hover:hover)').matches) document.getElementById('nome')?.focus({ preventScroll: true }); };
   document.querySelectorAll('.irMenu').forEach(b => b.onclick = () => { const f = document.getElementById('gaveta'); if (f && !f.hidden) document.getElementById('fechaG').click(); abrir(); });
   const Q = document.getElementById('quemSou'), Adm = document.getElementById('abreAdm'), dizer = () => { const c = conta(); Q.hidden = !c; Adm.hidden = !c?.m; Adm.parentNode.classList.toggle('tres', !!c?.m); querLarg = c?.m ? 1 : 0; if (c) Q.textContent = c.nome + (c.m ? ' (mestre)' : '') + ' · Trocar'; }; Q.onclick = () => Ponte.topo('./?trocar' + location.hash);
   const entra = () => { window.querEntrar = true; window.entrarSozinho?.(); };
@@ -1021,11 +1025,12 @@ button:active:not(:disabled){transform:scale(.96)}
   const adianta = () => { for (const u of ['mapa.html','mapa/app.js?v=31','mapa/cena.js?v=25','mapa/andar.js?v=13','mapa/pecas.js?v=4','mapa/prontos.js?v=4','mapa/rede.js?v=8','mapa/som.js?v=1','mapa/cinema.js?v=3','mapa/conta.js?v=3']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', href:u })); }; if (inicioAberto) addEventListener('load', () => setTimeout(adianta, 900));
   Adm.onpointerenter = e => { if (e.pointerType === 'mouse') incha = .12; }; Adm.onfocus = () => { if (Adm.matches(':focus-visible')) incha = .12; }; Adm.onpointerleave = Adm.onblur = () => { incha = 0; };
   for (const [e, v] of [[T, 1.6], [M, -1.6]]) { e.onpointerenter = q => { if (q.pointerType === 'mouse' && Math.abs(vai) < 9) vai = v; }; e.onfocus = () => { if (e.matches(':focus-visible') && Math.abs(vai) < 9) vai = v; }; e.onpointerleave = e.onblur = () => { if (Math.abs(vai) < 9) vai = 0; }; }
+  if (P.hidden) window.menuSaiu();
   addEventListener('pageshow', e => { if (e.persisted) { vai = puxa = 0; if (!vivo && !P.hidden) { vivo = true; gira(); } } });
   const g = C.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!g) return;
   /* fumaça sem emenda, feita uma vez só: a placa de vídeo só consulta, por isso roda liso */
   const N = 256, px = new Uint8Array(N*N*4), acaso = (() => { let a = 90210; return () => { a = a*16807 % 2147483647; return a/2147483647; }; })();
-  for (let c = 0; c < 2; c++) { const s = new Float32Array(N*N); for (let o = 0, q = 4, f = .5; o < 5; o++, q *= 2, f *= .5) { const G = Float32Array.from({ length: q*q }, acaso); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i/N*q, y = j/N*q, X = x|0, Y = y|0, w = v => v*v*v*(v*(v*6-15)+10), a = w(x-X), b = w(y-Y), h = (m, n) => G[(n%q)*q+m%q]; s[j*N+i] += f*((h(X,Y)*(1-a)+h(X+1,Y)*a)*(1-b)+(h(X,Y+1)*(1-a)+h(X+1,Y+1)*a)*b); } } for (let i = 0; i < s.length; i++) px[i*4+c] = Math.max(0, Math.min(255, (s[i]-.485)*2*255*.86+127)); }
+  for (let c = 0; c < 2; c++) { const s = new Float32Array(N*N); for (let o = 0, q = 4, f = .5; o < 5; o++, q *= 2, f *= .5) { const G = new Float32Array(q*q); for (let i = 0; i < q*q; i++) G[i] = acaso(); const X0 = new Uint16Array(N), X1 = new Uint16Array(N), A = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i*q/N, X = x|0, v = x-X; X0[i] = X; X1[i] = (X+1)%q; A[i] = v*v*v*(v*(v*6-15)+10); } for (let j = 0; j < N; j++) { const g0 = X0[j]*q, g1 = X1[j]*q, b = A[j]; for (let i = 0; i < N; i++) { const m = X0[i], n = X1[i], a = A[i], y0 = G[g0+m]+(G[g0+n]-G[g0+m])*a, y1 = G[g1+m]+(G[g1+n]-G[g1+m])*a; s[j*N+i] += f*(y0+(y1-y0)*b); } } } for (let i = 0; i < s.length; i++) px[i*4+c] = Math.max(0, Math.min(255, (s[i]-.485)*2*255*.86+127)); }
   const cabeca = `precision highp float; uniform vec2 R, L; uniform float t, k, w; uniform sampler2D T;
 float linha(float y){ return .052*sin(y*3.7-t*.85)+.026*sin(y*7.9-t*1.5+1.3)+.011*sin(y*17.-t*2.9+sin(t*.7))+.07*(texture2D(T,vec2(y*.21-t*.10,t*.021)).r-.5); }
 float escala(){ return clamp(R.x/R.y,.62,1.); }`;
@@ -1063,7 +1068,7 @@ c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; g
     for (const f of F) { f.v += dt; if (f.v > f.dura || f.y > 1.12) nasce(f, tempo); const at = Math.exp(-dt*1.15); f.vx = f.vx*at+Math.sin(tempo*f.ve+f.fa+f.y*7)*.16*dt; f.vy += (.17-f.vy)*dt*.7+Math.cos(tempo*f.ve*.8+f.fa)*.10*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.h.unshift(f.x, f.y); f.h.length = Math.min(f.h.length, RAB*2);
       const vida = f.v/f.dura, br = Math.min(1, f.v*7)*Math.pow(1-vida, 1.3)*(.72+.28*Math.sin(tempo*(9+f.ve*3)+f.fa)); for (let j = 0; j < f.h.length/2; j++) { const q = 1-j/RAB; buf.set([(f.h[j*2]+des+f.l*W)*e/asp*2, f.h[j*2+1]*2-1, f.tam*(.45+q*.55)*a/250*(1-vida*.35), br*q*q*.95, ...(f.l < 0 ? [1,.36,.12] : [.32,.58,1])], n*7); n++; } }
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.useProgram(pS); g.bindBuffer(g.ARRAY_BUFFER, pts); g.bufferData(g.ARRAY_BUFFER, buf.subarray(0,n*7), g.DYNAMIC_DRAW); g.vertexAttribPointer(0,4,g.FLOAT,false,28,0); g.enableVertexAttribArray(aC); g.vertexAttribPointer(aC,3,g.FLOAT,false,28,16); g.drawArrays(g.POINTS,0,n); g.disableVertexAttribArray(aC); };
-  window.portaTeste = pinta; const volta = m => { if (!vivo) return; if (!calmo) requestAnimationFrame(volta); const cru = ant ? m-ant : 16; ant = m; pinta(calmo ? 0 : Math.min(cru, 50)/1000); if (cru < 200) med += (cru-med)*.06; if (++conta_ > 50 && med > 21 && nit > .28) { nit *= .8; conta_ = 0; med = 16; } }; gira = () => { ant = 0; requestAnimationFrame(volta); }; if (vivo) gira(); if (calmo) addEventListener('resize', () => vivo && pinta(0));
+  window.portaTeste = pinta; const volta = m => { if (!vivo) return; if (ant) C.classList.add('on'); if (!calmo) requestAnimationFrame(volta); const cru = ant ? m-ant : 16; ant = m; if (calmo) C.classList.add('on'); pinta(calmo ? 0 : Math.min(cru, 50)/1000); if (cru < 200) med += (cru-med)*.06; if (++conta_ > 50 && med > 21 && nit > .28) { nit *= .8; conta_ = 0; med = 16; } }; gira = () => { ant = 0; requestAnimationFrame(volta); }; if (vivo) gira(); if (calmo) addEventListener('resize', () => vivo && pinta(0));
 })();
 </script>
 
@@ -2587,14 +2592,20 @@ pintarFicha(); pintarElenco(); pintarRecados(); if (minha && !celular.matches) a
 
 /* ================= CENA 3D ================= */
 async function criarCena() {
+  if (!$('porta').hidden) { /* com o menu aberto, só deixa as peças baixadas */
+    setTimeout(() => { for (const u of [CDN+'three@0.170.0/build/three.module.js', CDN+'three@0.170.0/examples/jsm/geometries/ConvexGeometry.js', CDN+'three@0.170.0/examples/jsm/environments/RoomEnvironment.js', CDN+'@dimforge/rapier3d-compat@0.14.0/rapier.es.js']) document.head.append(Object.assign(document.createElement('link'), { rel:'prefetch', as:'script', crossOrigin:'anonymous', href:u })); }, 1200);
+    await window.menuFora;
+  }
+  if (window.foraDeVista) await new Promise(ok => { const v = e => { if (e.detail) { removeEventListener('ponte', v); ok(); } }; addEventListener('ponte', v); });
+  const folga = () => new Promise(ok => { const k = setTimeout(ok, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(k); ok(); }, 0)); }); // devolve a tela entre um pedaço e outro
   const [T, { ConvexGeometry }, { RoomEnvironment }, R0] = await Promise.all([
     import(CDN+'three@0.170.0/build/three.module.js'),
     import('three/addons/geometries/ConvexGeometry.js'),
     import('three/addons/environments/RoomEnvironment.js'),
     import(CDN+'@dimforge/rapier3d-compat@0.14.0/rapier.es.js'),
-    document.fonts.load('700 60px Cinzel', '0123456789').catch(() => {})
+    window.letras.then(() => document.fonts.load('700 60px Cinzel', '0123456789')).catch(() => {})
   ]);
-  const R = R0.default?.init ? R0.default : R0; await R.init();
+  const R = R0.default?.init ? R0.default : R0; await R.init(); await folga();
   const V = (x,y,z) => new T.Vector3(x,y,z), caixa = $('tela');
   const rd = new T.WebGLRenderer({ antialias: true });
   rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap;
@@ -2602,6 +2613,7 @@ async function criarCena() {
   caixa.prepend(rd.domElement); rd.domElement.setAttribute('aria-hidden','true');
   const cn = new T.Scene(); cn.background = new T.Color('#07040a');
   const pm = new T.PMREMGenerator(rd); cn.environment = pm.fromScene(new RoomEnvironment(), .04).texture; cn.environmentIntensity = .35;
+  await folga();
   const cam = new T.PerspectiveCamera(32, 1, .1, 200);
   cn.add(new T.HemisphereLight('#e6dcff', '#1a0a26', .7));
   const luz = new T.SpotLight('#fff0e6', 1080, 0, .6, .7, 2); luz.position.set(-9, 22, -7); luz.castShadow = true;
@@ -2698,7 +2710,7 @@ async function criarCena() {
     });
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor,3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv,2));
-    solidos[t] = { vs, ordem, g, corpo: new ConvexGeometry(todos), casco: new Float32Array(todos.flatMap(p => [p.x,p.y,p.z])), esc };
+    solidos[t] = { vs, ordem, g, corpo: new ConvexGeometry(todos), casco: new Float32Array(todos.flatMap(p => [p.x,p.y,p.z])), esc }; await folga();
   }
 
   /* --- tinta dos números --- */

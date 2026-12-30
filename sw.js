@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
     /* rede primeiro; sem internet (ou demorando demais), abre a última versão guardada */
     const pag = u.pathname.endsWith('/mapa.html') ? 'mapa.html' : './';   // cada página guarda a sua cópia
     const rede = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(x => guardar(pag, x));   // sem isso o navegador segura a versão velha por até 10 minutos
-    const espera = new Promise(ok => setTimeout(ok, 1500)).then(() => caches.match(pag)).then(x => x || rede);
+    const espera = new Promise(ok => setTimeout(ok, 900)).then(() => caches.match(pag)).then(x => x || rede);
     e.respondWith(Promise.race([rede, espera]).catch(() => caches.match(pag)));
   } else if (FIXOS.test(r.url)) {
     e.respondWith(caches.match(r).then(x => x || fetch(r).then(y => guardar(r, y))));
